@@ -33,7 +33,7 @@ void fragment() {
 		// Meadow colour only where something reads it (the meadow weight, the grass mask or a fan toe): far mountains skip it.
 		vec3 meadow = vec3(0.0);
 		if (w[0] + sb.g > 0.001) {
-			meadow = meadowColor(tone(xz), 1.0, light, wave, xz) * vec3(0.6, 0.68, 0.54) * mix(SH_K, 1.0, msh);
+			meadow = meadowColor(tone(xz), 1.0, light, wave, xz) * turf_tone(dist) * mix(SH_K, 1.0, msh);
 			meadow *= mix(S_TINT, vec3(1.0), msh);
 		}
 		float turf_slope = smoothstep(0.74, 0.94, gn.y);

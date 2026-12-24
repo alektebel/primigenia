@@ -47,30 +47,4 @@ func _run() -> void:
 	await shot("end-card-es")
 	c.queue_free()
 	game.modal_open = false
-	# 3. old save line
-	game.settings.language = "en"
-	game.settings["classic_menu"] = true
-	var Scenario = load("res://devtools/scenario.gd")
-	DirAccess.make_dir_recursive_absolute(Scenario.save_dir)
-	var base := "%s/%s" % [Scenario.save_dir, Scenario.SAVE_SLOT]
-	var old := PackedByteArray()
-	old.resize(48)
-	for i in 7:
-		old[i] = "CPSTAGE".unicode_at(i)
-	old.encode_u32(8, 3)
-	old.encode_u32(12, 1)
-	var f := FileAccess.open(base + ".cpstate", FileAccess.WRITE)
-	f.store_buffer(old)
-	f = null
-	f = FileAccess.open(base + ".json", FileAccess.WRITE)
-	f.store_string(JSON.stringify({"format": "primigenia.scenario/1", "name": "t", "stage": "creature", "kind": "save", "state": "slot1.cpstate", "tick": 1, "hash": "0", "setup": {}}))
-	f = null
-	var MainMenu = load("res://game/menu/main_menu.gd")
-	var mm = MainMenu.new()
-	root.add_child(mm)
-	await process_frame
-	mm.continue_game()
-	await shot("old-save-line")
-	DirAccess.remove_absolute(base + ".json")
-	DirAccess.remove_absolute(base + ".cpstate")
 	quit(0)

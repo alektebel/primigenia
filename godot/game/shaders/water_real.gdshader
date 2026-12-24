@@ -20,6 +20,7 @@ render_mode ambient_light_disabled, specular_disabled, blend_mix, depth_draw_opa
 #include "res://game/shaders/look.gdshaderinc"
 #include "res://game/shaders/terrain_maps.gdshaderinc"
 #include "res://game/shaders/world_light.gdshaderinc"
+#include "res://game/shaders/pond_edge.gdshaderinc"
 
 uniform sampler2D screen_tex : hint_screen_texture, filter_linear, repeat_disable;
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest, repeat_disable;
@@ -45,6 +46,7 @@ varying vec3 wp;
 varying float shore;   // lake quads: 1 inside, 0 on the outer corners of the dilation ring (sea and plain meshes: 1)
 varying vec2 st;
 varying vec3 rcol;
+varying float tail;   // ribbons: COLOR.a, 1 falling to 0 where the stream runs out inside a pond
 
 void vertex() {
 #ifdef WATER_FLOW
@@ -57,6 +59,7 @@ void vertex() {
 	shore = COLOR.r;
 	st = UV;
 	rcol = COLOR.rgb;
+	tail = COLOR.a;
 }
 
 // View-space position of the scene behind a screen point.
@@ -212,6 +215,11 @@ void fragment() {
 	// Clear water a few tens of cm deep over pale ground read as wet sand (the valley's west marsh): real marsh and pond water carries
 	// dissolved colour, so any real water column counts as at least 0.6 m of optical path (full from 25 cm of depth).
 	path += 0.6 * smoothstep(0.03, 0.25, path);
+	// From ~10 m on a marsh half a metre deep still read as sand (alpha-art A4): as the streams above, far shallow water counts as deeper and
+	// reflects at least a quarter of the sky. Full at 45 m; starting values.
+	float far_pond = smoothstep(10.0, 45.0, cam_d) * smoothstep(0.02, 0.2, hdepth);
+	path = max(path, 2.0 * far_pond);
+	F = max(F, 0.25 * far_pond);
 #endif
 	vec3 bed_w = (INV_VIEW_MATRIX * vec4(vr, 1.0)).xyz;
 	float bed_depth = max(wp.y - bed_w.y, 0.0);
@@ -300,7 +308,14 @@ void fragment() {
 		ssr_w = 0.0;
 	}
 
+#ifdef WATER_FLOW
+	float alpha = smoothstep(-0.06, 0.04, hdepth) * smoothstep(0.0, 0.6, shore) * tail;
+#else
 	float alpha = smoothstep(-0.06, 0.04, hdepth) * smoothstep(0.0, 0.6, shore);
+	if (has_ground && wp.y > 0.5) {
+		alpha *= edge_cover(q, wp.y, hdepth) * edge_shore(q, shore);   // lakes: a soft wandering edge instead of the ground's straight triangles (alpha-art A4)
+	}
+#endif
 	vec3 ray = wp - CAMERA_POSITION_WORLD;
 	float far_t = smoothstep(5000.0, 11500.0, length(ray));
 
@@ -319,8 +334,8 @@ void fragment() {
 	alb /= max(1.0 - tl, 0.05);
 	through = vec3(0.0);
 #endif
-	ALBEDO = godot_albedo(mix(alb, srgb_decode(horizon_color(normalize(ray))), far_t));
-	EMISSION = through * (1.0 - far_t);
+	ALBEDO = lit_albedo(mix(alb, srgb_decode(horizon_color(normalize(ray))), far_t));
+	EMISSION = through * (1.0 - far_t) + lit_fill(mix(alb, srgb_decode(horizon_color(normalize(ray))), far_t));
 	SPECULAR = debug_mode == 1 ? 0.0 : 0.5 * (1.0 - ssr_w * 0.85) * (1.0 - foam);
 	ROUGHNESS = mix(mix(0.03, 0.09, gust), 0.6, foam);
 	ROUGHNESS = mix(ROUGHNESS, 0.4, far_t);

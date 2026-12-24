@@ -118,6 +118,16 @@ func restore_from(bytes: PackedByteArray) -> int:
 	start_snapshot = bytes
 	return 0
 
+# A save made before the giant of the pass (A257) has nothing solid there: `at` is pass_places.gd obstacle() of the island. The log starts again from the world with the giant.
+# Returns CporeWorld.giant_add's code: 1 added, 0 not needed.
+func add_giant(at: Array) -> int:
+	if at.is_empty() or (cur.get("pack", []).is_empty() and world.get_setup().get("nests", []).is_empty()):
+		return 0
+	var rc: int = world.giant_add(at[0].x, at[0].z, at[0].r)
+	if rc == 1:
+		restore_from(world.snapshot())
+	return rc
+
 # Debug ops (teleport, spawn, tuning...) are queued and applied at the start of the next tick, before that
 # tick's input, so the order is the same here, in world_cli and in cp_stage_replay_ex.
 func queue_debug(op: Dictionary) -> void:
@@ -155,6 +165,9 @@ func replay_recipe(parsed: Dictionary) -> int:
 # Replaces the input of one upcoming tick (FIFO). The input is validated by CporeWorld.step like any other.
 func queue_order(input: Dictionary) -> void:
 	_order_queue.append(input)
+
+func has_orders() -> bool:
+	return not (_order_queue.is_empty() and _debug_queue.is_empty())
 
 ## Applies the orders that are queued for the next ticks now, one tick each (a save must not leave a reward payment in memory only).
 func drain_orders() -> void:

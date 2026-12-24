@@ -47,6 +47,7 @@ func _ready() -> void:
 		if a == "--arena=pointer" or a.begins_with("--arena=pointer:"):
 			Game.pointer_mode = true
 			Game.pointer_arena = true
+			Game.autosave_allowed = false
 			var arena := StageSetup.parse_arena(a)
 			Game.pointer_arena_foes = int(arena.foes)
 			Game.pointer_arena_friends = int(arena.friends)
@@ -104,4 +105,5 @@ func _ready() -> void:
 	if not _skips_menu():
 		Game.goto_menu.call_deferred()
 		return
+	Game.autosave_allowed = false
 	Game.enter_island()       # the terrain cache or generation and the island build, under the one loading screen

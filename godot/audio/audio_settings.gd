@@ -5,6 +5,7 @@ const DEFAULTS := {"master": 0.7, "music": 0.4, "sfx": 0.75, "ambience": 0.5, "m
 const BUSES: Array[String] = ["master", "music", "sfx", "ambience"]
 
 const TestIsolation := preload("res://devtools/test_isolation.gd")
+const SafeFile := preload("res://game/safe_file.gd")
 var path := TestIsolation.user("settings.cfg")
 var values: Dictionary = DEFAULTS.duplicate()
 
@@ -15,7 +16,7 @@ func _init(p: String = "") -> void:
 func load_file() -> void:
 	values = DEFAULTS.duplicate()
 	var cf := ConfigFile.new()
-	if cf.load(path) != OK:
+	if cf.load(SafeFile.readable(path)) != OK:
 		return
 	for k in DEFAULTS:
 		if cf.has_section_key("audio", k):
@@ -34,7 +35,7 @@ func set_value(key: String, v, save_now: bool = true) -> void:
 func save_file() -> int:
 	# Keep other sections of the shared settings file untouched.
 	var cf := ConfigFile.new()
-	cf.load(path)
+	cf.load(SafeFile.readable(path))
 	for k in values:
 		cf.set_value("audio", k, values[k])
-	return cf.save(path)
+	return OK if SafeFile.write(path, cf.encode_to_text()) else FAILED

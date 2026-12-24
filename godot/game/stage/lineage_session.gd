@@ -58,6 +58,12 @@ static func generations(world) -> Array:
 	var d = JSON.parse_string(world.lineage())
 	return d.get("generations", []) if d is Dictionary else []
 
+## The name of an older generation as the player knows it: without the count of the C record, and "" while the creature still has the name of the starter's file.
+static func shown_name(name: String) -> String:
+	var cut := name.rfind(" gen ")
+	var own := name.substr(0, cut) if cut >= 0 and name.substr(cut + 5).is_valid_int() else name
+	return "" if own.begins_with("Starter ") else own
+
 static func cousin(world, id: int) -> Dictionary:
 	for g in generations(world):
 		if int(g.cousin_id) == id:

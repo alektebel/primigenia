@@ -24,6 +24,7 @@ const FrameProfile := preload("res://devtools/frame_profile.gd")
 ## type, home, hang, hip_bone, foot_target, foot_yaw, foot_pitch.
 
 const Morph = preload("loco_morphology.gd")
+const LongTail := preload("res://creature/long_tail.gd")
 
 ## Provisional part masses: mass = density * k * size^3 (size in metres).
 ## Not measured; replace when the part catalogue has masses.
@@ -78,13 +79,14 @@ static func loco_describe(creature, unit: float, density := 1000.0) -> Dictionar
 	var spine: Array = []
 	var n: int = creature.rest.size()
 	var go: float = creature.ground_offset
+	var tail_k: int = LongTail.nodes_of(creature.genome) if creature.get("genome") != null else 0
 	var i := 0
 	while i < n:
 		var last: bool = i + 4 >= n
 		var idx := n - 1 if last else i
 		var t := float(idx) / float(max(n - 1, 1))
 		var p: Vector3 = (creature.rest[idx] + Vector3(0.0, go, 0.0)) * unit
-		spine.append({"pos": p, "radius": float(creature.rad[idx]) * unit, "region": region_for(t, idx == n - 1)})
+		spine.append({"pos": p, "radius": float(creature.rad[idx]) * unit, "region": region_for(LongTail.body_t(t, tail_k, n, 6), idx == n - 1)})
 		if last:
 			break
 		i += 4
@@ -109,7 +111,7 @@ static func loco_describe(creature, unit: float, density := 1000.0) -> Dictionar
 		var foot_size: float = SOLE * w / fi.ankle
 		var toe := _mesh_toe(l) * unit
 		legs.append({"toe": toe, "hip": hip, "upper": l.upper_length * unit * reach_k, "lower": l.lower_length * unit * reach_k, "radius": w * 0.5,
-			"foot": kind, "foot_size": foot_size, "foot_rest": l.home * unit, "side": l.side})
+			"foot": kind, "foot_size": foot_size, "foot_rest": l.home * unit, "side": l.side, "knee": signf(l.rest_knee.z), "bones": Vector2(l.upper_length, l.lower_length) * unit})
 		leg_ids.append(k)
 		# 2. axes: side +1 is +X (left); a mirrored mesh would show up here
 		if abs(hip.x) > 1e-4 and sign(hip.x) != float(l.side):
@@ -264,14 +266,25 @@ static func _bend_spine(creature, pose: Dictionary, desc: Dictionary) -> void:
 		from_creature = int(creature.neck_bones[0])
 	var extra := PackedFloat32Array()
 	var clear_on: bool = not act.is_empty() and pose.has("ground_y") and creature.get("head_bone") != null and not (desc.leg_ids as Array).is_empty()
-	_pose_bones(sk, nb, yaw_abs, pit_abs, act, extra, root_b, from_creature)
+	if not act.is_empty() and creature.get("genome") != null and LongTail.nodes_of(creature.genome) > 0:
+		for b in creature.tail_bones:     # a long club tail is not driven down by an action (cower, lunge): the club would sink into the ground
+			act.bone_dp[b] = maxf(act.bone_dp[b], 0.0)
+	if not act.is_empty() and from_creature < nb and not (desc.leg_ids as Array).is_empty():
+		act = _turn_upright(creature, sk, yaw_abs, act, from_creature)
+	_pose_bones(sk, nb, yaw_abs, pit_abs, act, extra, root_b, from_creature, _jaw_of(creature))
 	if clear_on:
 		_head_clear(creature, sk, nb, yaw_abs, pit_abs, act, root_b, from_creature, float(pose.ground_y), desc, extra)
 
+## Mouth v3: the lower jaw is a bone but not a spine bone (no ring, not in the head chain); the action layer (ActionRig) poses it. -1 without one.
+static func _jaw_of(creature) -> int:
+	return int(creature.get("jaw_bone")) if creature.get("jaw_bone") != null else -1
+
 ## Writes every bone's pose rotation: the loco pose (absolute yaw/pitch per bone) plus the action layer's deltas plus `extra_dp` (extra pitch per bone, may be empty).
-static func _pose_bones(sk, nb: int, yaw_abs: PackedFloat32Array, pit_abs: PackedFloat32Array, act: Dictionary, extra_dp: PackedFloat32Array, root_b, from_creature: int) -> void:
+static func _pose_bones(sk, nb: int, yaw_abs: PackedFloat32Array, pit_abs: PackedFloat32Array, act: Dictionary, extra_dp: PackedFloat32Array, root_b, from_creature: int, jaw_b := -1) -> void:
 	var gpose := {}
 	for b in range(nb):
+		if b == jaw_b:
+			continue
 		var par: int = sk.get_bone_parent(b)
 		var rest_q: Quaternion = (sk.get_bone_rest(b) as Transform3D).basis.get_rotation_quaternion()
 		var q: Quaternion
@@ -308,8 +321,10 @@ static func _head_clear(creature, sk, nb: int, yaw_abs: PackedFloat32Array, pit_
 	var chain: Array = []
 	for nbn in creature.neck_bones:
 		chain.append(int(nbn))
+	var jaw_b := _jaw_of(creature)
 	for hb in range(int(creature.head_bone), nb):
-		chain.append(hb)
+		if hb != jaw_b:
+			chain.append(hb)
 	if chain.size() < 2:
 		return
 	var unit: float = desc.unit
@@ -349,7 +364,7 @@ static func _head_clear(creature, sk, nb: int, yaw_abs: PackedFloat32Array, pit_
 			left -= lever * sin(a)
 			if left <= 0.002:
 				break
-		_pose_bones(sk, nb, yaw_abs, pit_abs, act, extra, root_b, from_creature)
+		_pose_bones(sk, nb, yaw_abs, pit_abs, act, extra, root_b, from_creature, jaw_b)
 
 ## Head level (L1, docs/briefs/l1-posture.md). The generated rest mesh itself points the head up (the spine
 ## centreline rises ~19 deg over the last bones on every body, 37 deg on the longneck), so the head is counter-rotated
@@ -398,6 +413,55 @@ static func _stabilise_head(creature, pose: Dictionary, sk, yaw_abs: PackedFloat
 		pit_abs[bn] += c * float(neck_k[bn])
 	for b in range(hb, nb):
 		pit_abs[b] += c
+
+## A long upright neck (Zanco) turns its head about the creature's UP axis. The action layer spreads a head turn as a yaw about each bone's own axis; on a
+## neck that stands up and then bends forward those axes lean, and five turns of ~30 deg each came out as pitch and roll: the head hung nose-down at
+## -70 to -85 deg whenever it looked at something while it moved (docs/briefs/alpha-art-result.md, A3). The same turn is moved into the carriage's
+## absolute yaw, capped at UPRIGHT_TURN_MAX in all. Only necks that rise more than NECK_RISE_MAX at rest; every other creature is unchanged. Look only.
+const UPRIGHT_FULL := 0.3           # rad of rise above NECK_RISE_MAX for the full effect; starting value
+const UPRIGHT_TURN_MAX := 1.2       # rad, whole neck and head; starting value (check: head_up in the walk with a target beside and behind)
+
+const LONG_BEAK_CURL := 0.35        # share of an action's downward bend kept by the neck and head of a long-beaked animal; starting value (check: eval_collide zanco)
+const LONG_BEAK_SWING := 0.6        # share of a strike's sideways swing kept, same reason; starting value (with both: 4 faults; with the curl alone: 14)
+
+static func _turn_upright(creature, sk, yaw_abs: PackedFloat32Array, act: Dictionary, n0: int) -> Dictionary:
+	var hb: int = int(creature.get("head_bone") if creature.get("head_bone") != null else -1)
+	if hb < n0:
+		return act
+	var a: Vector3 = (sk.get_bone_global_rest(n0) as Transform3D).origin
+	var h: Vector3 = (sk.get_bone_global_rest(hb) as Transform3D).origin
+	var rise := atan2(h.y - a.y, maxf(Vector2(h.x - a.x, h.z - a.z).length(), 1e-4))
+	# A strike turns one joint hard and fast: about the up axis that made the neck whip (actions suite, 25 rad/s), so a strike fades this out.
+	var w := smoothstep(NECK_RISE_MAX, NECK_RISE_MAX + UPRIGHT_FULL, rise) * (1.0 - smoothstep(0.0, 0.5, float((act.get("parts", {}) as Dictionary).get("strike", 0.0))))
+	if w <= 0.0 and not creature.has_meta("long_beak"):
+		return act
+	var jaw_b := _jaw_of(creature)
+	var dy: PackedFloat32Array = (act.bone_dy as PackedFloat32Array).duplicate()
+	var total := 0.0
+	for b in range(n0, yaw_abs.size()):
+		if b != jaw_b:
+			total += w * dy[b]
+	var k := UPRIGHT_TURN_MAX * tanh(absf(total) / UPRIGHT_TURN_MAX) / absf(total) if absf(total) > 1e-5 else 1.0
+	var run := 0.0
+	for b in range(n0, yaw_abs.size()):
+		if b == jaw_b:
+			continue
+		run += w * dy[b] * k
+		dy[b] *= 1.0 - w
+		yaw_abs[b] += run
+	var hit := smoothstep(0.0, 0.5, float((act.get("parts", {}) as Dictionary).get("strike", 0.0)))
+	var out := act.duplicate()
+	out["bone_dy"] = dy
+	if creature.has_meta("long_beak"):     # the beak itself does part of the reaching: the neck and head curl down less, or it stabs its own chest
+		var dp: PackedFloat32Array = (act.bone_dp as PackedFloat32Array).duplicate()
+		for b in range(n0, dp.size()):
+			if b != jaw_b and dp[b] > 0.0:
+				dp[b] *= LONG_BEAK_CURL
+			if b != jaw_b:
+				dy[b] *= lerpf(1.0, LONG_BEAK_SWING, hit)
+		out["bone_dp"] = dp
+		out["bone_dy"] = dy
+	return out
 
 static func _wave(w: Dictionary, u: float) -> float:
 	return w.amp * (0.4 + 0.6 * (1.0 - u)) * sin(TAU * (w.waves * u + w.phase))

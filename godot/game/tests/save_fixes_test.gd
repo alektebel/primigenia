@@ -3,12 +3,10 @@ extends "res://game/tests/first_quest_e2e.gd"
 #   island.save_game: (1) a queued quest reward is paid before the file is written, (2) the file never carries `paused`,
 #   (3) a lost lineage is refused with words and the last good save is left as it is.
 #   stage_world.drain_orders: the queue is empty afterwards and each order took one tick.
-#   Continue: (4) a save the game cannot read says so on the menu (English and Spanish) and starts nothing,
-#             (5) a save whose state cannot be restored says so on the island the player lands in.
+#   Continue: (4) a save whose state cannot be restored goes back to the start screen, its file set aside. (The menu's side: save_slot_test.gd.)
 # Run with an isolated user dir (it writes the Continue slot):
 #   XDG_DATA_HOME=build/xdg nice -n 10 timeout 600 godot --headless --audio-driver Dummy --path godot --script res://game/tests/save_fixes_test.gd
 const Scenario := preload("res://devtools/scenario.gd")
-var MainMenuScript
 const V_QUEST_VERB := 21
 
 func _slot() -> String:
@@ -16,7 +14,6 @@ func _slot() -> String:
 
 func _run() -> void:
 	wall_limit_s = 600.0
-	MainMenuScript = load("res://game/menu/main_menu.gd")
 	game = root.get_node("Game")
 	root.get_node("Dev").enabled = false
 	root.size = Vector2i(1280, 720)
@@ -31,11 +28,13 @@ func _run() -> void:
 		return _finish()
 	island = current_scene
 	await frames(5)
+	island.autosave.on = false                    # here only the player saves
 	DirAccess.make_dir_recursive_absolute(Scenario.save_dir)
 	for ext in [".json", ".cpstate"]:
 		DirAccess.remove_absolute(_slot() + ext)
 
 	# --- stage_world.drain_orders ---------------------------------------------------------------------------------------
+	await until(func(): return tick() >= 3, 600)      # the scout is in sight at the hatch: the DNA for seeing its species is paid on the first tick, not here
 	game.stage.paused = true                      # nothing consumes the queue by itself
 	var t0 := tick()
 	game.stage.queue_order({"verb": V_QUEST_VERB, "target": 30, "move": 7})
@@ -63,56 +62,31 @@ func _run() -> void:
 	check(not bool(parsed.dict.get("time", {}).get("paused", true)), "the file does not say paused")
 	check(game.stage.paused, "saving does not unpause the running game")
 	var good_json := FileAccess.get_file_as_bytes(_slot() + ".json")
-	var good_state := FileAccess.get_file_as_bytes(_slot() + ".cpstate")
 
 	# --- save_game: a lost lineage is refused ---------------------------------------------------------------------------
 	state().parts["lost"] = true
 	var msg: String = island.save_game()
 	check(msg == Strings.t("save_lost") and msg != "", "a lost lineage: save_game answers with the words '%s'" % msg)
-	check(FileAccess.get_file_as_bytes(_slot() + ".json") == good_json and FileAccess.get_file_as_bytes(_slot() + ".cpstate") == good_state,
+	check(FileAccess.get_file_as_bytes(_slot() + ".json") == good_json,
 		"a lost lineage: the last good save is untouched")
 	game.settings.language = "es"
 	check(island.save_game() == Strings.t("save_lost") and Strings.t("save_lost").begins_with("Tu linaje"), "a lost lineage: the Spanish line")
 	game.settings.language = "en"
 	state().parts["lost"] = false
 
-	# --- Continue on the menu: unreadable save --------------------------------------------------------------------------
-	var sp := _slot() + ".cpstate"
-	DirAccess.remove_absolute(sp)                 # the json is there, its state file is gone (a half-written or cleaned folder)
-	var mm = MainMenuScript.new()
-	root.add_child(mm)
-	await process_frame
-	game.pending_scenario = {}
-	mm.continue_game()
-	check(mm.notice_label.text == Strings.t("continue_failed") and mm.notice_label.text.begins_with("That save could not be loaded"), "menu: a save with a missing state file says so ('%s')" % mm.notice_label.text)
-	check(game.pending_scenario.is_empty(), "menu: nothing is loaded")
-	game.settings.language = "es"
-	mm.notice_label.text = ""
-	mm.continue_game()
-	check(mm.notice_label.text.begins_with("No se pudo cargar"), "menu: the Spanish line")
-	game.settings.language = "en"
-	mm.notice_label.text = ""
-	var f := FileAccess.open(_slot() + ".json", FileAccess.WRITE)
-	f.store_string("{ not json")
-	f = null
-	mm.continue_game()
-	check(mm.notice_label.text == Strings.t("continue_failed"), "menu: a half-written file says so")
-	mm.queue_free()
-	await process_frame
-
 	# --- Continue lands on the island but the state cannot be restored -------------------------------------------------
-	var bad := {"ok": true, "dict": parsed.dict, "state": good_state.slice(0, 120), "recipe": "", "path": _slot() + ".json", "error": ""}
-	check(not Scenario.state_is_old(bad.state), "the cut state still looks like this version (it is the island's error path that must speak)")
-	var old_island = island
+	var bad := parsed.duplicate(true)
+	bad.dict["hash"] = "0"                        # everything the start screen checks is right; the world itself does not agree
+	bad["slot"] = true
+	island.autosave.on = false
 	game.pending_scenario = bad
 	game.enter_island("menu")
-	var swapped := await until_ms(func(): return _scene_is("island.gd") and current_scene != old_island, 120000)
-	check(swapped, "the island is built again for the broken Continue")
-	if swapped:
-		island = current_scene
+	var back := await until_ms(func(): return _scene_is("main_menu.gd"), 180000)
+	check(back, "a save that does not load after all: back to the start screen, not a world built around it")
+	if back:
 		await frames(5)
-		check(island.stage_ui != null and island.stage_ui.ui.words.whisper_text == Strings.t("continue_failed"),
-			"island: the player is told the save could not be loaded ('%s')" % (island.stage_ui.ui.words.whisper_text if island.stage_ui != null else "no ui"))
+		check(current_scene.play_button != null and not FileAccess.file_exists(_slot() + ".json"), "the file is set aside")
+		check(bool(game.settings.first_loop) and str(game.settings.island) == "greybox", "the next new game keeps its own settings")
 		check(game.startup_error != "", "island: the error is also kept in Game.startup_error")
 	for ext in [".json", ".cpstate"]:
 		DirAccess.remove_absolute(_slot() + ext)

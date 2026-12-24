@@ -28,6 +28,7 @@ const FlightMode := preload("res://game/player/flight_mode.gd")
 const ActorHost := preload("res://game/actors/actor_host.gd")
 const StageUI := preload("res://game/stage/stage_ui.gd")
 const Scenario := preload("res://devtools/scenario.gd")
+const SaveSlot := preload("res://game/stage/save_slot.gd")
 const StrategicIcons := preload("res://game/island/strategic_icons.gd")
 const GroundMarks := preload("res://game/island/ground_marks.gd")
 const CellLegacy := preload("res://cell/cell_legacy.gd")
@@ -38,6 +39,10 @@ const MODEL_OFF_Z := 0.85
 const DEN_SEEN := 60.0
 const ActionFeed := preload("res://actions/action_feed.gd")
 const PlantGaze := preload("res://game/island/plant_gaze.gd")
+const NestEgg := preload("res://game/island/egg.gd")
+const EggTask := preload("res://game/stage/egg_task.gd")
+const TuskGrip := preload("res://game/island/tusk_grip.gd")
+var _carried: MeshInstance3D = null     # the egg in the scout's mouth
 const CameraOccluders := preload("res://game/player/camera_occluders.gd")
 
 var terrain_chunks: Node3D
@@ -57,7 +62,10 @@ var stage: Node
 var player_input
 var chase
 var stage_ui
+var first_steps: Node            # FirstSteps: the guided start (game/stage/first_steps.gd)
 var first_quest                  # FirstQuest: the task chain, the dig verb and the flame's burn (game/stage/first_quest.gd)
+var autosave: Node             # Autosave (game/stage/autosave.gd)
+var _save_failed := false      # the save that was to be continued did not load: back to the start screen
 var ground_marks               # GroundMarks: the white circle where you click, the rings under creatures
 var _had_dest := false
 var _hover_id := -1            # the creature under the pointer (7.16): its ring shows after 0.25 s
@@ -92,6 +100,8 @@ var valley_props: Node3D
 var paint_forest: PaintForest   # PW-1 painted trees of the alpha valley; absent in the bare grey view
 var _nest := Vector2.ZERO
 var family: Node3D                  # Family: the siblings at the nest (visual only, no C slots)
+var _open_z := -1.0                 # the zoom of the widened opening shot while it holds; -1 = released
+const FL1_OPEN_M := 11.8            # least opening camera distance: 10 body heights of the former starter (1.17 m), which held the family
 var _den = null
 var _den_seen := false
 var action_feed := ActionFeed.new()   # C state -> action signals (read only)
@@ -124,10 +134,45 @@ func set_sun_shadows(on: bool) -> void:
 func _nest_scale() -> float:
 	return props.nest_scale_for(float(Profile.body_radius_cm(_genome.get("nodes", []))))
 
+var _grip: TuskGrip
+var _grip_host = null
+var _grip_body = null
+## The eggs in the bowl are the lives left; the one a scout stole is in its mouth.
+func _nest_eggs(delta: float) -> void:
+	var ents: Array = stage.cur.get("entities", [])
+	var thief: int = EggTask.carrier(stage.cur, EggTask.mound(stage.cur))
+	var who: int = thief if thief > 0 else 0       # a scout took it, or the player hatched from it
+	props.set_eggs(int(stage.cur.get("parts", {}).get("eggs", 3)), Vector2(float(ents[who].x), float(ents[who].z)) if not ents.is_empty() else null)
+	props.make_way(ents, delta)
+
+## The stolen egg goes with the scout, in its tusks. After the bodies have moved: the grip is on the pose of this frame.
+func _carry_egg() -> void:
+	var thief: int = EggTask.carrier(stage.cur, EggTask.mound(stage.cur))
+	var host = hosts.get(thief) if thief > 0 else null
+	if host == null or not is_instance_valid(host) or not host.visible:
+		if _carried != null:
+			_carried.visible = false
+		return
+	if _carried == null:
+		_carried = NestEgg.make()
+		_carried.name = "CarriedEgg"
+		add_child(_carried)
+	_carried.visible = true
+	if _grip_host != host or _grip_body != host.body:
+		_grip_host = host
+		_grip_body = host.body
+		_grip = TuskGrip.new()
+		_grip.setup(host.body, host.scale.y, NestEgg.HEIGHT)
+	if _grip.ok:
+		_carried.global_transform = _grip.carry(NestEgg.HEIGHT)
+	else:                                # a mouth without tusks
+		_carried.global_position = host.global_position + (host.mouth_world() - host.global_position) * host.scale.y - Vector3.UP * 0.046
+
 ## After the body changed (evolution, a loaded creature): rebuild only the nest if its size no longer fits.
 func refit_nest() -> void:
-	if props != null and props.get_child_count() > 0 and _nest != Vector2.ZERO:
+	if props != null and props.has_node("Nest"):      # (the valley's nest is at the origin: a test for ZERO here meant it never grew)
 		props.set_nest_scale(_nest_scale(), Game.data, _nest, int(Game.terrain.seed))
+		grass.material.set_shader_parameter("nest_clear", props.clear_radii())
 
 ## The bare playability view (`--grey`, setting look = grey): no painted trees. Set by the I1-1 tier work; read here as plain settings.
 func _bare_view() -> bool:
@@ -142,7 +187,12 @@ func _props_tier() -> int:
 func _place_props(setup: Dictionary, records_in = null) -> void:
 	_nest = setup.nest
 	grass.material.set_shader_parameter("nest_center", _nest)
+	if first_loop_markers != null:
+		first_loop_markers.grass = grass.material
+		first_loop_markers.tell_grass()
+	NestEgg.wear(_genome)
 	props.nest_scale = _nest_scale()
+	grass.material.set_shader_parameter("nest_clear", props.clear_radii())
 	if valley_props != null:
 		if records_in == null:
 			records_in = props.records_for(Game.data, setup, int(Game.terrain.seed), _props_tier(), Game.settings)
@@ -223,6 +273,7 @@ func build() -> void:
 	Clouds.apply(Game.settings.get("weather", ""))
 	world_env = WorldEnvironment.new()
 	world_env.environment = EnvironmentFactory.make_environment()
+	RenderTier.world_look = str(Game.settings.get("world_look", "clear"))
 	RenderTier.apply_world_environment(world_env.environment)   # engine-lit tier only (CPORE_LIT, Forward+)
 	add_child(world_env)
 	sun = EnvironmentFactory.make_sun()
@@ -283,6 +334,12 @@ func build() -> void:
 		grass.name = "Grass"
 		add_child(grass)
 		grass.build(data, int(Game.settings.grass))
+		if water.pond_tex != null:
+			grass.material.set_shader_parameter("pond_tex", water.pond_tex)
+			grass.material.set_shader_parameter("use_pond", 1.0)
+			if RenderTier.lit():      # the engine-lit ground is wet where these lakes are, and nowhere else
+				terrain_chunks.set_uniform("pond_tex", water.pond_tex)
+				terrain_chunks.set_uniform("has_ponds", true)
 		_frame_phase = "grass"
 		await _slice()
 		_phase("grass")
@@ -326,6 +383,9 @@ func build() -> void:
 	Game.island_ready.emit()
 	Game.loop_event.emit("island_ready", {"ms": int(Game.entry_log[-1].ms) if not Game.entry_log.is_empty() else int(build_ms.get("total", 0)),
 		"phases": Game.entry_log[-1].phases if not Game.entry_log.is_empty() else build_ms, "entry": Game.entry_log.size()})
+	if _save_failed:
+		Game.forget_scenario()
+		Game.goto_menu.call_deferred()
 
 ## Dev builds: the player owns every part of the creature it brought (C debug op GRANT, part ids = the manifest order).
 func _grant_genome_parts(genome: Dictionary) -> void:
@@ -395,7 +455,12 @@ func _build_stage() -> void:
 		first_loop_markers = preload("res://game/island/nest_markers.gd").new()
 		first_loop_markers.name = "NestMarkers"
 		add_child(first_loop_markers)
-		first_loop_markers.build(Game.data, first_loop_sites)
+		var homes := first_loop_sites.duplicate()
+		for w in setup.wild:                  # drawn only: the first Zanco group's home and Garfio's
+			var who: String = {1: "zanco", 3: "garfio"}.get(int(w.species), "")
+			if who != "" and not homes.has(who):
+				homes[who] = {"pos": Vector2(w.home_x, w.home_z)}
+		first_loop_markers.build(Game.data, homes, setup.nest, clampi(_props_tier() - 1, 0, 2))
 		if Game.data.island_id == "greybox":
 			valley_props = preload("res://game/island/valley_props.gd").new()
 			valley_props.name = "ValleyProps"
@@ -484,10 +549,7 @@ func _build_stage() -> void:
 		h.name = "Wild%d" % (i + 1)
 		add_child(h)
 		h.setup(_species_body(int(setup.wild[i].species)), i + 1, setup.wild[i].profile, ground, Game.creature_cache)
-		var species_scale := _species_scale(int(setup.wild[i].species))
-		if bool(Game.settings.get("first_loop", false)) and int(setup.wild[i].species) == 2:
-			species_scale *= float(setup.wild[i].profile.radius_cm) / 60.0
-		h.set_meta("base_scale", species_scale)
+		h.set_meta("base_scale", _drawn_scale(setup.wild[i]))
 		hosts[i + 1] = h
 		await _slice()
 	_frame_phase = "creatures"
@@ -504,10 +566,24 @@ func _build_stage() -> void:
 		var centre: Vector2 = (first_loop_sites.grazer.pos + first_loop_sites.raider.pos) * 0.5
 		chase.view_yaw = atan2(setup.nest.x - centre.x, setup.nest.y - centre.y)
 		chase.yaw = chase.view_yaw
-		CameraSettings.apply_look(chase, Game.settings, {"camera/fov": 85.0, "camera/distance": 2.5, "z": 0.15})
+		CameraSettings.apply_look(chase, Game.settings, VALLEY_LOOK)
+		# The camera's distance is in body heights, but the family stands at fixed metres behind the start (up to 7 m): a small body
+		# (A251) would leave the last one under the bottom edge. The opening shot never comes nearer than FL1_OPEN_M; it is let go at the
+		# first step (_release_opening), so a small body is as big on screen while it walks as any other.
+		var zz := 0.15
+		while zz < 0.4 and chase.curve_distance(zz) * chase.dist_mul < FL1_OPEN_M:
+			zz += 0.005
+		if zz > 0.15:
+			chase.set_zoom(zz, true)
+			chase.cut()
+			_open_z = chase.z_target
+	chase.fight_ref = chase.curve_distance(ChaseCamera.Z_CHASE) if first_loop_sites.is_empty() else chase.curve_distance(VALLEY_LOOK.z) * VALLEY_LOOK["camera/distance"]      # the automatic view: a player's own zoom is measured against it
+	chase.fight_auto_fov = 0.0 if first_loop_sites.is_empty() else VALLEY_LOOK["camera/fov"]
 	chase.free_orbit = bool(Game.settings.get("camera/free_orbit", false))
 	var occ := CameraOccluders.new()          # trunks, bushes and rocks as camera-only proxies (the flora has no physics)
 	occ.build(props.records, props)
+	if first_loop_markers != null and first_loop_markers.markers.has("raider"):
+		occ.set_mound(first_loop_markers.markers["raider"].position, first_loop_markers.MOUND_R, first_loop_markers.MOUND_H)
 	chase.occluders = occ
 	icons = StrategicIcons.new()
 	icons.camera = camera
@@ -568,6 +644,10 @@ func _build_stage() -> void:
 	first_quest.name = "FirstQuest"
 	add_child(first_quest)
 	first_quest.setup(self)
+	first_steps = preload("res://game/stage/first_steps.gd").new()
+	first_steps.name = "FirstSteps"
+	add_child(first_steps)
+	first_steps.setup(self)
 	_update_actors(0.0)
 	await _slice()
 	_update_camera(0.0)
@@ -579,15 +659,25 @@ func _build_stage() -> void:
 	camera.cull_mask = 0xFFFFF
 	await _slice()
 	_phase("shader_warmup")
-	if not Game.pending_scenario.is_empty():
+	autosave = preload("res://game/stage/autosave.gd").new()
+	autosave.name = "Autosave"
+	add_child(autosave)
+	autosave.setup(self)
+	if Game.pending_scenario.is_empty():
+		if Game.autosave_allowed:
+			autosave.begin(true)
+	else:
 		var parsed: Dictionary = Game.pending_scenario
 		Game.pending_scenario = {}
 		var err := load_scenario(parsed)
 		if err != "":
 			Game.startup_error = err
 			push_error(err)
-			if stage_ui != null:
-				stage_ui.ui.show_message(Strings.t("continue_failed"), "warn")      # EV-3: the player used to land in a fresh world with no word
+			if bool(parsed.get("slot", false)):      # this world was built around the save's settings and body: it is no new game either
+				SaveSlot.set_aside(str(parsed.path), err)
+				_save_failed = true
+		elif bool(parsed.get("slot", false)) and Game.autosave_allowed:
+			autosave.begin(false)
 
 # --- scenarios and saves (devtools/scenario.gd) ------------------------------------------------------
 
@@ -615,10 +705,13 @@ func scenario_ctx() -> Dictionary:
 	var isl := {}
 	if stage.world.has_field():
 		var info: Dictionary = stage.world.field_info()
-		isl = {"id": Game.data.island_id, "seed": info.seed, "terrain_version": CporeTerrain.version(), "terrain_hash": info.hash}
+		isl = {"id": Game.data.island_id, "seed": info.seed, "terrain_version": CporeTerrain.version(), "terrain_hash": info.hash,
+			"desc": SaveSlot.island_desc(int(info.seed), str(Game.data.island_id))}
 	var ctx := {"first_loop": bool(Game.settings.get("first_loop", false)), "pack": Game.pack_enabled(), "genome": _genome, "legacy": Game.applied_legacy, "island": isl, "camera": camera_state(), "plants": gaze.to_list()}
 	if first_quest != null:
 		ctx["quest"] = first_quest.to_dict()
+	if stage_ui != null:
+		ctx["facts"] = stage_ui.ui.facts.to_dict()
 	var dev = get_tree().root.get_node_or_null("Dev")
 	if dev != null and dev.has_method("tuning_state"):
 		ctx["tuning"] = dev.tuning_state()
@@ -632,24 +725,35 @@ func save_game() -> String:
 	if bool(stage.cur.get("parts", {}).get("lost", false)):
 		return Strings.t("save_lost")                # a lost lineage saved over the last good save made "return to the last save" load the end card again, for ever
 	stage.drain_orders()                              # the quest's reward payment is queued for the next tick; the file would hold the task done and the DNA unpaid
-	var ctx := scenario_ctx()
-	ctx["time"] = {"timescale": stage.timescale, "paused": false}      # saved during the editor or the hatch (the sim waits there): Continue must not start frozen
-	return Scenario.save(stage, ctx, "%s/%s" % [Scenario.save_dir, Scenario.SAVE_SLOT], "save", "")
+	autosave.save(true, true)
+	return "" if SaveSlot.last_ok else Strings.t("save_failed")
 
+## What a save holds beside the world. The sim waits during the creator and the hatch, and a kill plays in slow motion: Continue starts at the normal pace.
+func save_ctx() -> Dictionary:
+	var ctx := scenario_ctx()
+	ctx["time"] = {"timescale": 1.0, "paused": false}
+	var ed = stage_ui.nest_editor
+	if is_instance_valid(ed) and not ed.applied_genome.is_empty():
+		ctx["genome"] = ed.applied_genome        # a free repaint is in the world already, the body on the island is not rebuilt until the creator closes
+	return ctx
+
+## Back to the safe point: the last task done or the player's own Save.
 func load_game() -> String:
-	var parsed := Scenario.read("%s/%s" % [Scenario.save_dir, Scenario.SAVE_SLOT])
-	if not parsed.ok:
-		return parsed.error
-	return load_scenario(parsed)
+	var parsed: Dictionary = SaveSlot.open(true)
+	return load_scenario(parsed) if not parsed.is_empty() else "no save"
 
 # Applies a read() scenario to the running island. Returns "" or one readable sentence.
 func load_scenario(parsed: Dictionary) -> String:
+	if autosave != null and (parsed.has("alpha_beat") or str(parsed.dict.get("kind", "")) != "save"):
+		autosave.on = false                      # a dev scenario from here on: not the player's game
 	if parsed.has("alpha_beat"):
 		return Dev.fast_playtest.load_beat(parsed.alpha_beat) if Dev.fast_playtest != null else "alpha scenarios require dev tools"
 	var res := Scenario.load_into(parsed, stage, scenario_ctx())
 	if not res.ok:
 		return res.error
 	var d: Dictionary = parsed.dict
+	if bool(Game.settings.get("first_loop", false)):
+		stage.add_giant(preload("res://game/stage/pass_places.gd").obstacle(String(Game.data.island_id)))
 	Game.applied_legacy = d.get("legacy", {})
 	var genome: Dictionary = d.get("genome", {})
 	var setup: Dictionary = stage.world.get_setup()
@@ -686,9 +790,14 @@ func load_scenario(parsed: Dictionary) -> String:
 		player_input.clear_destination()
 	if stage_ui != null:
 		stage_ui.ui.clear_selection()
+		if d.has("facts"):
+			stage_ui.ui.facts.from_dict(d.facts)
+		stage_ui.reloaded()
 	gaze.from_list(d.get("plants", []))
 	if first_quest != null:
 		first_quest.from_dict(d.get("quest", {}))
+	if first_steps != null:
+		first_steps.reloaded()
 	if chase != null:
 		restore_camera(d.get("camera", {}))
 	_update_actors(0.0)
@@ -714,6 +823,17 @@ func _species_body(species: int) -> Dictionary:
 func _species_scale(species: int) -> float:
 	return SPECIES_SCALE[clampi(species, 0, SPECIES_SCALE.size() - 1)]
 
+## The raiders of the first loop are drawn by their own circle (stage_setup.gd 0.42 / 0.48 / 0.67 m), but for the scouts: at 0.455 the egg was wider than the head that carried it
+## (A263.1). Drawn only: the circle stays 0.42 m, which is how the core knows a scout. thief_look_test.gd measures head, egg, clicks and bites.
+const SCOUT_CM := 42
+const THIEF_SCALE := 0.726           # as the raiders' leader, and as in the cinematic. STARTING VALUE
+func _drawn_scale(spawn: Dictionary) -> float:
+	var k := _species_scale(int(spawn.species))
+	if not bool(Game.settings.get("first_loop", false)) or int(spawn.species) != 2:
+		return k
+	var cm := int(spawn.profile.radius_cm)
+	return THIEF_SCALE if cm == SCOUT_CM else k * cm / 60.0
+
 # Creatures that appear after the build (console spawn, restored scenarios) get a body when their species has one.
 func _sync_hosts() -> void:
 	var es: Array = stage.cur.entities
@@ -730,7 +850,7 @@ func _sync_hosts() -> void:
 			body = _genome
 			profile = stage.world.get_setup().wild[i - 1].profile
 		h.setup(body, i, profile, Callable(Game, "visual_ground"), Game.creature_cache)
-		h.set_meta("base_scale", 1.0 if bool(es[i].get("family", false)) else _species_scale(int(es[i].species)))
+		h.set_meta("base_scale", 1.0 if bool(es[i].get("family", false)) else _drawn_scale(stage.world.get_setup().wild[i - 1]))
 		if not cousin.is_empty():
 			h.set_meta("lineage_body", str(cousin.body_json))
 		hosts[i] = h
@@ -845,6 +965,8 @@ func _profile__update_actors(dt: float) -> void:
 			sm["jumping"] = bool(stage.cur.get("player", {}).get("jumping", false)) or (bool(stage.prev.get("player", {}).get("jumping", false)) and stage.alpha() < 1.0)
 			sm["intent"] = player_input.intent_yaw()      # head and shoulders lead the body
 		var d: float = (sm.pos as Vector3).distance_to(p0)
+		if id > 0:
+			_stand_beside(id, sm, dt)
 		var sig: Dictionary = action_signals.get(id, {})
 		var ctx := {"sig": sig, "tick": tick, "alpha": alpha, "beat_phase": (7 * id) % 12, "lod": 0 if d < 40.0 else (1 if d < 80.0 else 2), "mode": "", "attend": false}
 		if duel_modes.has(id):
@@ -905,6 +1027,11 @@ func _profile__update_actors(dt: float) -> void:
 		occ.append(Vector4(0, -999, 0, 0))
 	terrain_chunks.apply_occluders(player_pos, occ)
 	grass.apply_occluders(player_pos, occ)
+	var tread := []
+	for id in hosts:
+		if tread.size() < 12 and hosts[id].visible and (id == 0 or hosts[id].global_position.distance_to(player_pos) < 24.0):
+			tread.append(Vector4(hosts[id].global_position.x, hosts[id].global_position.z, Grass.tread_radius(hosts[id].height()), 0.0))
+	grass.apply_tread(tread)
 	grass.set_center(player_pos)
 
 # A landing after a fall: a small, short camera shake (presentation only: a decaying sine, no random numbers).
@@ -978,8 +1105,15 @@ func _profile__update_camera(dt: float) -> void:
 		var lt = PlayerInput.lock_target(state)       # the foe the player's fighter faces (A164), else the wild one the fight is with
 		var e: Dictionary = state.entities[int(lt) if lt != null else state.active + 1]
 		enemy = {"x": e.x, "z": e.z}
+		_frame_fight(state, enemy, int(lt) if lt != null else int(state.active) + 1)
 	var vp := get_viewport().get_visible_rect().size
 	chase.kick = bool(Game.settings.get("camera/kick", true))
+	if stage_ui != null and stage_ui.pack_slots != null and stage_ui.pack_slots.is_visible_in_tree():
+		chase.panel_r = clampf(1.0 - stage_ui.pack_slots.column.global_position.x / maxf(vp.x, 1.0), 0.0, 0.3)
+		chase.panel_l = chase.panel_r * 0.35       # the column of verbs on the left is a third as wide
+	else:
+		chase.panel_r = 0.0
+		chase.panel_l = 0.0
 	CameraSettings.apply(chase, Game.settings)          # the player's camera settings, live (a slider drag shows at once)
 	chase.top_speed = _run_top_speed()
 	chase.mouse_walk = player_input.destination != null      # walking to a click or following the mouse: the camera does not turn for it
@@ -988,6 +1122,7 @@ func _profile__update_camera(dt: float) -> void:
 	if _cam_prev_player != null and here.distance_to(_cam_prev_player) > CAM_CUT_M:
 		chase.cut()
 	_cam_prev_player = here
+	_release_opening(float(p.speed))
 	var r: Dictionary = chase.update({"x": p.pos.x, "z": p.pos.z, "yaw": p.yaw, "speed": p.speed, "vx": p.vel.x, "vz": p.vel.z}, enemy, fighting, dt, vp.x / maxf(vp.y, 1.0))
 	camera.fov = chase.fov_base + float(r.fov_add)
 	camera.near = clampf(float(r.distance) * 0.012, 0.05, 40.0)       # keep the depth buffer precise at 3 km
@@ -1008,6 +1143,48 @@ func _profile__update_camera(dt: float) -> void:
 	player_input.view_yaw = chase.view_yaw
 	_apply_zoom_budget(chase.z)
 	icons.update_alpha(chase.icon_alpha())
+
+## review-feel F1, the picture only: in the sim your own may stand in the same spot as the foe they bite (0.0 to 0.2 m measured), and the two bodies drew one inside the other.
+## Here such a body is drawn one body away from the foe, on the side it already faces the foe from, and never between the foe and the camera. The sim keeps its position.
+var _beside := {}                    # id -> eased offset, Vector2 metres
+const BESIDE_TAU := 0.12             # s
+const BESIDE_CLEAR := 0.9            # rad: how far from the line foe-camera it stands (STARTING VALUE, fight_frame_test 'covered')
+func _stand_beside(id: int, sm: Dictionary, dt: float) -> void:
+	var want := Vector2.ZERO
+	var foe := int(stage.cur.active) + 1
+	var ents: Array = stage.cur.entities
+	if foe > 0 and foe != id and foe < ents.size() and camera != null and not bool(ents[id].get("dead", false)) and stage.cur.get("pack", []).any(func(m): return int(m.id) == id):
+		var at: Vector3 = stage.sample(foe).pos
+		var off := Vector2(sm.pos.x - at.x, sm.pos.z - at.z)
+		var room := (float(ents[foe].get("radius_cm", 60)) + float(ents[id].get("radius_cm", 60))) * 0.01
+		if off.length() < room:
+			var dir := -Vector2(sin(float(sm.yaw)), cos(float(sm.yaw)))
+			var to_cam := Vector2(camera.global_position.x - at.x, camera.global_position.z - at.z)
+			var a := to_cam.angle_to(dir)
+			if absf(a) < BESIDE_CLEAR:
+				dir = to_cam.normalized().rotated(BESIDE_CLEAR if a >= 0.0 else -BESIDE_CLEAR)
+			want = dir * room - off
+	var now: Vector2 = _beside.get(id, Vector2.ZERO)
+	now = now.lerp(want, 1.0 - exp(-dt / BESIDE_TAU))
+	if want == Vector2.ZERO and now.length() < 0.01:
+		_beside.erase(id)
+		return
+	_beside[id] = now
+	var p: Vector3 = sm.pos
+	sm["pos"] = Vector3(p.x + now.x, p.y + Game.ground(p.x + now.x, p.z + now.y) - Game.ground(p.x, p.z), p.z + now.y)
+
+const VALLEY_LOOK := {"camera/fov": 85.0, "camera/distance": 2.5, "z": 0.15}      # FL1: the first loop's automatic view
+
+## What the fight framing (chase_camera.gd FIGHT_SHARE) needs to know: how tall the foe is and where your own stand.
+func _frame_fight(state: Dictionary, enemy: Dictionary, foe: int) -> void:
+	if hosts.has(foe):
+		enemy["h"] = hosts[foe].height()
+	chase.family.clear()
+	for m in state.get("pack", []):
+		var id := int(m.id)
+		if id > 0 and id != foe and hosts.has(id) and not bool(state.entities[id].get("dead", false)):
+			var at: Vector3 = hosts[id].global_position
+			chase.family.append(Vector3(at.x, hosts[id].height(), at.z))
 
 # Inside the hidden cave the chase camera is replaced by a close one under the roof: 6.5 m back along the chase direction and 2.4 m
 # up, pulled toward the player until it is inside the shell (or in front of the mouth, in the open air), no higher than the roof.
@@ -1075,6 +1252,17 @@ func _sync_controls() -> void:
 		player_input.facing_yaw = atan2(e.fx, e.fz)
 		player_input.position = Vector2(e.x, e.z)
 
+## The widened opening shot (FL1_OPEN_M) ends when the player first walks: the camera eases in to the default zoom with the wheel's own easing.
+## A zoom the player chose in between is theirs and stays.
+func _release_opening(speed: float) -> void:
+	if _open_z < 0.0:
+		return
+	if absf(chase.z_target - _open_z) > 1e-4:
+		_open_z = -1.0
+	elif speed > 0.4:                 # the camera's own "moving" (chase_camera.gd update)
+		chase.set_zoom(0.15)
+		_open_z = -1.0
+
 func _process(delta: float) -> void:
 	if not FrameProfile.enabled:
 		_profile__process(delta)
@@ -1087,10 +1275,16 @@ func _profile__process(delta: float) -> void:
 	Clouds.set_time(Time.get_ticks_msec() * 0.001)
 	if first_loop_markers != null and stage != null and not stage.cur.is_empty():
 		first_loop_markers.apply_state(stage.cur.get("nests", []))   # FL2: the raider mound's bar and remains
+		if chase != null and chase.occluders != null and first_loop_markers.broken.has("raider"):
+			chase.occluders.set_mound(first_loop_markers.markers["raider"].position, 0.0, 0.0, false)
 	if stage == null or _building:
 		return
+	if props != null:
+		_nest_eggs(delta)
 	_sync_controls()
 	_update_actors(delta)
+	if props != null:
+		_carry_egg()
 	_update_camera(delta)
 	_update_lock_marker(delta)
 	gesture.tick(delta)
@@ -1213,7 +1407,7 @@ func _on_button(e: InputEventMouseButton) -> void:
 			if e.button_index == MOUSE_BUTTON_MIDDLE and _mid_travel < Gesture.DRAG_PX:
 				if stage_ui == null or not stage_ui.lock_next():     # CR-1: in a fight with several foes the wheel click moves the lock; otherwise it recentres the camera
 					chase.reset_behind()
-			elif e.button_index == MOUSE_BUTTON_RIGHT and _mid_travel < Gesture.DRAG_PX and stage_ui != null and (stage_ui.verb_is_armed() or stage_ui.locked_id > 0):
+			elif e.button_index == MOUSE_BUTTON_RIGHT and _mid_travel < Gesture.DRAG_PX and stage_ui != null and (stage_ui.verb_is_armed() or stage_ui.locked_id > 0 or stage_ui.mound_biting()):
 				stage_ui.cancel_verb()          # a right click that was not an orbit drag cancels the verb and the lock
 
 func _on_motion(e: InputEventMouseMotion) -> void:
@@ -1279,11 +1473,11 @@ func _update_pointer_feel(delta: float) -> void:
 			var sc: Vector3 = PointerFeel.squash_scale(float(q.t), float(q.k))
 			if id == 0:
 				sc *= (h.layer().lunge_scale() if h.layer() != null else Vector3.ONE)
-			h.scale = sc
+			h.scale = sc * float(h.get_meta("base_scale", 1.0))      # on top of its own size: without it a hit scout swelled to full size for a moment (A263.1)
 		if float(q.t) <= 0.0:
 			_squash.erase(id)
 			if h != null and not (id == 0 and _lunge_on):
-				h.scale = Vector3.ONE
+				h.scale = Vector3.ONE * float(h.get_meta("base_scale", 1.0))
 
 ## Put Engine.time_scale back (leaving the island, pausing): the kill slow motion never outlives the scene.
 func pointer_restore() -> void:
@@ -1346,16 +1540,24 @@ func _click(pos: Vector2, _double: bool) -> void:
 func _click_ground(allow_pick: bool, mouse: Vector2, follow: bool = false) -> void:
 	var ground := Callable(Game, "visual_ground")
 	var verb_first: bool = allow_pick and stage_ui != null and stage_ui.verb_is_armed()
+	var picked := Pointer.pick_entity(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse), stage.cur.entities, ground) if allow_pick else {}
+	if stage_ui != null:
+		stage_ui.leave_mound()           # a click on the mound itself takes it up again below
+	if allow_pick and stage_ui != null and stage_ui.verb in [&"", &"attack", &"eat"] and _click_solid(mouse, picked):
+		last_click = mouse               # Attack stays armed after a fight: it must not lock one of your own beside the mound (hostile review 2, n30)
+		return
 	if verb_first:
 		# verb first, then the creature: the nearest valid creature to the click in screen space (generous radius) is locked
 		var vid: int = stage_ui.pick_for_verb(mouse)
+		if (vid <= 0 or stage_ui.is_mate(vid)) and stage_ui.social_miss(mouse):
+			last_click = mouse               # nobody to befriend there, and stage_ui said why
+			return
 		if vid > 0 and stage_ui.lock_target(vid):
 			player_input.clear_destination()
 			last_click = mouse
 			ground_marks.clear_move(false)
 			return
 	elif allow_pick:
-		var picked := Pointer.pick_entity(camera.project_ray_origin(mouse), camera.project_ray_normal(mouse), stage.cur.entities, ground)
 		if not picked.is_empty():
 			# Selecting a creature is not an order: the click-walk / sprint in progress goes on (playtest 2d7828). A verb the player
 			# then picks replaces it (stage_ui clears the destination when it sends one).
@@ -1380,6 +1582,63 @@ func _click_ground(allow_pick: bool, mouse: Vector2, follow: bool = false) -> vo
 		else:
 			player_input.set_destination(Vector2(hit.x, hit.z))
 			ground_marks.move_marker(hit)
+
+const SOLID_MIN_PX := 22.0      # STARTING VALUE: a reed far away still has this half width for the mouse (half of Apple's 44 pt target); review2_test
+
+## The reed, the egg and the mound answer anywhere on what is drawn of them, not only at their foot. What stands in front wins; one of your own standing inside the mound
+## is not in front of it.
+func _click_solid(mouse: Vector2, picked: Dictionary) -> bool:
+	if first_loop_markers == null:
+		return false
+	var from := camera.project_ray_origin(mouse)
+	var dir := camera.project_ray_normal(mouse)
+	var best := {}
+	var best_t := INF
+	for s: Dictionary in first_loop_markers.solids(stage.cur.get("nests", [])):
+		var least: float = 0.0 if s.kind == "mound" else from.distance_to(s.foot) * tan(deg_to_rad(camera.fov) * 0.5) * SOLID_MIN_PX * 2.0 / maxf(get_viewport().get_visible_rect().size.y, 1.0)
+		var t := Pointer.hit_solid(from, dir, s.foot, maxf(s.radius, least), s.height)
+		if t < best_t:
+			best_t = t
+			best = s
+	if best.is_empty() or (not picked.is_empty() and float(picked.t) < best_t):
+		return false
+	var land = Pointer.march(from, dir, Callable(Game, "visual_ground"))
+	if land != null and from.distance_to(land) < best_t - 0.5:
+		return false                     # a rise stands before it
+	return _click_nest(best.foot) or _walk_to_mound(best.foot, int(best.id)) if best.kind == "mound" else _click_reed(best.foot)
+
+## Too far for the bite's straight walk: the planner walks to the near side of the mound first.
+func _walk_to_mound(at: Vector3, id: int) -> bool:
+	var side := Vector2(player_pos.x - at.x, player_pos.z - at.z).normalized() * NEST_CLICK_R
+	var to := Vector2(at.x, at.z) + side
+	player_input.set_destination(to)
+	ground_marks.move_marker(Vector3(to.x, Game.visual_ground(to.x, to.y), to.y))
+	stage_ui.bite_mound(id, true)        # and bites it when it gets there
+	return true
+
+const BITE_LEAD_S := 0.12       # the bite clip starts this long before its contact (action_layer.gd bite_at): the hit is seen and heard when the mouth lands
+
+## A bite landed on the mound: the player bites, dust and splinters fly, the mound shakes, its bar drops, and it is heard. Visual only.
+func on_nest_bite(id: int) -> void:
+	for n in stage.cur.get("nests", []):
+		if int(n.id) != id or first_loop_markers == null:
+			continue
+		var from := Vector3(player_pos.x - float(n.x), 0.0, player_pos.z - float(n.z)).normalized()
+		var at := Vector3(float(n.x), 0.0, float(n.z)) + from * 1.5
+		var host = hosts.get(0)
+		var tall: float = float(host.height()) if host != null else 1.0
+		at.y = Game.visual_ground(at.x, at.z) + clampf(tall * 0.6, 0.3, 1.2)
+		if host != null and host.layer() != null:
+			host.layer().bite_at(at)
+		var land := func() -> void:
+			ImpactFx.contact(self, {"pos": at, "dir": -from, "size": tall, "amount": 13.0})
+			first_loop_markers.hit(str(n.kind))
+			if chase != null:
+				chase.add_trauma(PointerFeel.trauma_for("light", false))
+			var au = get_tree().root.get_node_or_null("Audio")
+			if au != null:
+				au.pointer_cue("hit_heavy", at)
+		create_tween().tween_callback(land).set_delay(BITE_LEAD_S)
 
 # The first click walks to the reeds; a click in reach picks through C's EAT verb.
 func _click_reed(hit: Vector3) -> bool:
@@ -1410,7 +1669,7 @@ func _click_nest(hit: Vector3) -> bool:
 			if Vector2(player_pos.x - float(n.x), player_pos.z - float(n.z)).length() > NEST_BITE_FROM:
 				return false     # too far for a straight walk into the hollow: the click walks there by the planner first
 			player_input.clear_destination()
-			stage_ui._send({"verb": 5, "target": int(n.id), "move": 0}, "bite nest")
+			stage_ui.bite_mound(int(n.id))
 			return true
 	return false
 

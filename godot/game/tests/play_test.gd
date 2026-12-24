@@ -376,13 +376,14 @@ func _stage() -> void:
 	var Scenario = load("res://devtools/scenario.gd")
 	Scenario.save_dir = "user://play-test/saves"
 	_clean(Scenario.save_dir)
+	island.autosave.on = false               # here only the player saves
 	var gui = island.stage_ui.ui
 	gui.set_paused(true)
 	check(not gui.menu.item_enabled("load") and gui.menu.open, "Load is unavailable while the slot is empty")
 	var hash_saved: String = game.stage.world.hash()
 	var tick_saved: int = game.stage.cur.tick
 	gui.menu.activate("save")
-	check(FileAccess.file_exists(Scenario.save_dir + "/slot1.json") and FileAccess.file_exists(Scenario.save_dir + "/slot1.cpstate"), "Save game writes the slot")
+	check(FileAccess.file_exists(Scenario.save_dir + "/slot1.json") and FileAccess.file_exists(Scenario.save_dir + "/slot1.safe.json"), "Save game writes the slot")
 	check(not gui.paused, "saving returns to the game")
 	island.player_input.keys_override = {"forward": true, "back": false, "left": false, "right": false, "sprint": true}
 	await sim_ticks(40)

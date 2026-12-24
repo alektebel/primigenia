@@ -369,7 +369,12 @@ func _t_plumbing() -> void:
 	h.layer.inst.append(h.layer._new_inst(Data.compile({"id": "t_jaw", "class": "combat", "driver": {"kind": "cosmetic"}, "ticks": {"w": 1, "a": 100, "r": 1}, "settle": 0.1, "fade": {"in": 0.0},
 		"tracks": [{"ch": "jaw.open", "keys": [["a", 0, 1.0]]}]}), "stance"))
 	h.run(0.3)
-	check(absf(jn.rotation.x - 0.51) < 0.02, "jaw.open = 1 sets the fauces jaw to 0.51 (%.3f)" % jn.rotation.x)
+	# A skull mouth (CPORE_NEW_MOUTH) names its own largest opening (mouth_looks.gd `gape`, stored as the jaw's gape_max): jaw.open = 1 opens it
+	# to that angle (ActionRig.apply_parts). The classic mouth opens to 0.06 + 0.75 x GAPE.fauces = 0.51.
+	var want := 0.51
+	if float(jn.get_meta("gape_max", 0.0)) > 0.0:
+		want = float(jn.get_meta("gape_max"))
+	check(absf(jn.rotation.x - want) < 0.02, "jaw.open = 1 sets the fauces jaw to %.2f (%.3f)" % [want, jn.rotation.x])
 	h.free_all()
 	await process_frame
 

@@ -9,7 +9,7 @@ extends Control
 const Palette := preload("res://ui/palette.gd")
 const Style := preload("res://ui/style.gd")
 const Strings := preload("res://ui/strings.gd")
-const Scenario := preload("res://devtools/scenario.gd")
+const SaveSlot := preload("res://game/stage/save_slot.gd")
 const NoteStore := preload("res://devtools/notes/note_store.gd")
 const CameraSettings := preload("res://game/player/camera_settings.gd")
 
@@ -91,6 +91,7 @@ func _page_rows(which: String) -> Array:
 		{"key": "sfx", "label": "sfx", "kind": "slider", "min": 0.0, "max": 1.0},
 		{"key": "ambience", "label": "ambience", "kind": "slider", "min": 0.0, "max": 1.0},
 		{"key": "mute", "label": "mute", "kind": "choice", "options": ["off", "on"]},
+		{"key": "first_steps", "label": "first_steps", "kind": "choice", "options": ["off", "on"]},
 		{"key": "show_hints", "label": "show_hints", "kind": "action"},
 	]
 	if not OS.is_debug_build():
@@ -121,7 +122,7 @@ func bind_audio(a) -> void:
 # --- state (also what the tests read) ----------------------------------------------------------------------------------
 
 func slot_exists() -> bool:
-	return FileAccess.file_exists("%s/%s.json" % [Scenario.save_dir, Scenario.SAVE_SLOT])
+	return SaveSlot.exists()
 
 func item_enabled(id: String) -> bool:
 	match id:
@@ -451,16 +452,16 @@ func _draw() -> void:
 		Style.text(self, fm if focused else f, Vector2(Style.u(LIST_X), y), Strings.t(label_key), s, col)
 		var kh: String = ITEMS[i][2]
 		if id == "questions":
-			kh = "" if notes_slot() else "(%d)" % question_count()
+			kh = "N" if notes_slot() else "(%d)" % question_count()      # N writes a note at any moment
 		if kh != "":
-			Style.text(self, f, Vector2(Style.u(KEY_X), y), kh, Style.u(13.5), Color(Palette.FOG, a))
+			var kx := maxf(Style.u(KEY_X), Style.u(LIST_X) + Style.text_width(fm if focused else f, Strings.t(label_key), s) + Style.u(12.0))
+			Style.text(self, f, Vector2(kx, y), kh, Style.u(13.5), Color(Palette.FOG, a))
 		if not on and id == "loadout":
 			Style.text(self, Style.font_italic(), Vector2(Style.u(KEY_X + 34.0), y), Strings.t("at_nest"), Style.u(14.0), Color(Palette.FOG, _alpha * 0.8))
 	var hy := list_y(ITEMS.size() - 1) + Style.u(30.0)
-	Style.text(self, Style.font_italic(), Vector2(Style.u(LIST_X), hy), Strings.t("note_how"), Style.u(14.0), Color(Palette.FOG, _alpha * 0.9))
 	var url := str(get_node("/root/Game").FEEDBACK_URL)
 	if url != "":
-		Style.text(self, Style.font_italic(), Vector2(Style.u(LIST_X), hy + Style.u(18.0)), url, Style.u(14.0), Color(Palette.FOG, _alpha * 0.9))
+		Style.text(self, Style.font_italic(), Vector2(Style.u(LIST_X), hy), url, Style.u(14.0), Color(Palette.FOG, _alpha * 0.9))
 	if column == 1:
 		_draw_settings()
 

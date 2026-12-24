@@ -87,9 +87,6 @@ func _save() -> void:
 		m = lab.mound()
 		var rk := int(m.get("raid_kind", 0))
 		var held := int(m.get("eggs_held", 0))
-		if rk == 1 and not seen.has("home"):
-			seen["home"] = true
-			save_point(lab, "c01_scout_on_its_way", out)
 		if rk == 2 and held > 0 and not seen.has("carry"):
 			seen["carry"] = true
 			save_point(lab, "c02_egg_on_the_scout", out)
@@ -116,7 +113,7 @@ func _save() -> void:
 	# the bot plays the quest; a save as each task is done
 	var lab3 = Lab.new(SEED)
 	var bot = Bots.new(lab3, SEED)
-	for t in ["egg_back", "friend", "recruit", "nest", "evolve"]:
+	for t in ["egg_back", "friend", "recruit", "nest", "evolve"]:      # the save points before the walk to the giant; after it: test_giant_seen.gd
 		bot.play(16000, Callable(), t)
 		if lab3.task_tick(t) < 0:
 			printerr("the competent bot did not finish ", t)

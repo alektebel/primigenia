@@ -215,7 +215,7 @@ func _run() -> void:
 			found_row = r
 	check(not found_row.is_empty(), "a found part joins the list of discovered parts")
 	sui._social_event({"type": 21, "target": int(found_row.index), "move": 0, "value": 0, "x": 0.0, "z": 0.0}, stage.cur)
-	check(ui.nest_prompt.new_parts.has("fire gland"), "a found part is named under the prompt (%s)" % ui.nest_prompt.extra())
+	check(ui.nest_prompt.new_parts.has("glándula ígnea" if preload("res://ui/strings.gd").language() == "es" else "fire gland"), "a found part is named under the prompt, in the player's language (%s)" % ui.nest_prompt.extra())
 	await settle(30)
 	await shot("nest_prompt_new_part")
 

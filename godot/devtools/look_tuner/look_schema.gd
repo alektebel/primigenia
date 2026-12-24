@@ -54,6 +54,13 @@ const MOUTH_GROUPS := [
 		["corner", "Esquina de la mandíbula", "Altura de la esquina de atrás de la mandíbula (ángulo del maxilar, el músculo masetero): 0 mandril, 1 oso o gato grande.", "f"],
 		["cheek", "Ancho de la mejilla", "Anchura de la mejilla sobre las muelas de atrás.", "f"],
 		["under", "Largo de la mandíbula inferior", "Mandíbula inferior entre la superior: menos de 1 normal, 1 borde con borde, más de 1 mordida de bulldog.", "f"],
+		["gape", "Apertura máxima", "Cuánto se abre la mandíbula como mucho, en radianes (herbívoros poco, gatos y cocodrilos mucho).", "f"],
+		["mand_depth", "Grosor del hueso de la mandíbula", "Altura del hueso a media mandíbula / largo de la mandíbula (hiena 0,29; caballo 0,18).", "f"],
+		["mand_back", "Final de la mandíbula", "Dónde acaba la mandíbula por detrás: más cerca de la bisagra, la rama sube recta (caballo).", "f"],
+		["mand_chin", "Altura del mentón", "Altura en el mentón / altura a media mandíbula.", "f"],
+		["mand_cor", "Altura de la apófisis coronoides", "Punta de la rama sobre la fila de dientes / largo de la mandíbula.", "f"],
+		["mand_vee", "Apertura en V de la mandíbula", "Ancho de la mandíbula en el mentón / ancho detrás (la V vista desde abajo).", "f"],
+		["mand_con", "Altura de la bisagra", "Bisagra (cóndilo) sobre la fila de dientes / largo de la mandíbula (hiena 0,23; caballo 0,47).", "f"],
 		["smile", "Sonrisa", "Curva de la línea de dientes: positivo las comisuras suben (sonrisa), negativo caen.", "f"],
 	]},
 	{"title": "Dientes", "fields": [
@@ -71,6 +78,7 @@ const MOUTH_GROUPS := [
 	]},
 	{"title": "Labios y nariz", "fields": [
 		["lip", "Labios", "Cuánto tapan los labios los dientes en reposo.", "f"],
+		["nose_kind", "Forma de la nariz", "Forma de la almohadilla de la nariz: perro, oso, pequeña, gato, disco, caballo o cocodrilo.", "nose"],
 		["nose", "Tamaño de la nariz", "Tamaño de la almohadilla de la nariz (0 ninguna).", "f"],
 	]},
 	{"title": "Colores", "fields": [

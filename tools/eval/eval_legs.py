@@ -12,7 +12,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 GODOT = os.environ.get("GODOT") or shutil.which("godot") or "/home/diego/.local/bin/godot"
-CONF = {"old": (1, -1), "ratite": (0, 0), "paw": (0, 1), "hoof": (0, 2)}
+CONF = {"standard": (0, -1), "old": (1, -1), "ratite": (0, 0), "paw": (0, 1), "hoof": (0, 2)}
 
 
 def probe(ids, legacy, form, types, walk, slope, quality, out):
@@ -37,10 +37,20 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag", default="now")
     ap.add_argument("--types", default="zanca")
-    ap.add_argument("--configs", default="old,ratite,paw,hoof")
+    ap.add_argument("--configs")
     ap.add_argument("--allow-fail", action="store_true")
     a = ap.parse_args()
     spec = json.loads((REPO / "tools/eval/looks/legs.json").read_text())
+    if a.types == "pata":
+        data = REPO / "godot/game/data"
+        spec["creatures"] = {}
+        for path in sorted(data.rglob("*.json")):
+            g = json.loads(path.read_text())
+            if isinstance(g, dict) and any(isinstance(p, dict) and p.get("type") == "pata" for p in g.get("parts", [])):
+                key = path.relative_to(data).with_suffix("").as_posix()
+                spec["creatures"][key] = {"id": key}
+    if not a.configs:
+        a.configs = "standard" if a.types == "pata" else "old,ratite,paw,hoof"
     ids = [c["id"] for c in spec["creatures"].values()]
     names = list(spec["creatures"])
     tmp = REPO / "build/eval-looks"

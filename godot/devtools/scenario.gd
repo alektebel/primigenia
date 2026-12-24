@@ -54,6 +54,7 @@ static func build(stage, ctx: Dictionary, kind: String, scenario_name: String, n
 		"camera": ctx.get("camera", {}),
 		"plants": ctx.get("plants", []),
 		"quest": ctx.get("quest", {}),
+		"facts": ctx.get("facts", {}),
 		"tuning": ctx.get("tuning", {}),
 		"time": ctx.get("time", {"timescale": stage.timescale, "paused": stage.paused}),
 	}
@@ -134,18 +135,43 @@ static func save(stage, ctx: Dictionary, path: String, kind: String, note: Strin
 		r.close()
 	return ""
 
+## One text with the world inside it: the player's save is one file, so a kill cannot leave half of one and half of another (game/stage/save_slot.gd).
+static func pack(built: Dictionary) -> String:
+	var d: Dictionary = built.json
+	var bytes: PackedByteArray = built.state
+	d["state_size"] = bytes.size()
+	d["state_md5"] = _md5(bytes)
+	d["state_z"] = Marshalls.raw_to_base64(bytes.compress(FileAccess.COMPRESSION_ZSTD))
+	return JSON.stringify(d)
+
+static func _md5(bytes: PackedByteArray) -> String:
+	var c := HashingContext.new()
+	c.start(HashingContext.HASH_MD5)
+	c.update(bytes)
+	return c.finish().hex_encode()
+
 static func read(path: String) -> Dictionary:
 	if path in ["creature/alpha_hatch", "creature/alpha_befriend", "creature/alpha_raider", "creature/alpha_pass"]:
 		return {"ok": true, "alpha_beat": path.trim_prefix("creature/alpha_"), "dict": {"first_loop": true}, "error": ""}
 	var jp := resolve(path)
 	if not FileAccess.file_exists(jp):
 		return {"ok": false, "error": "scenario %s: no such file (looked for %s)" % [path, jp]}
-	var v = JSON.parse_string(FileAccess.get_file_as_string(jp))
+	return read_file(jp)
+
+## The file itself, whatever its name ends in.
+static func read_file(jp: String) -> Dictionary:
+	var json := JSON.new()               # not parse_string: a damaged save is not an engine error
+	var v = json.data if json.parse(FileAccess.get_file_as_string(jp)) == OK else null
 	if typeof(v) != TYPE_DICTIONARY:
 		return {"ok": false, "error": "scenario %s: not a JSON object" % jp.get_file()}
 	var err := validate(v, jp.get_file())
 	if err != "":
 		return {"ok": false, "error": err}
+	if v.has("state_z"):
+		var bytes := Marshalls.base64_to_raw(str(v.state_z)).decompress(clampi(int(v.get("state_size", 0)), 0, 1 << 26), FileAccess.COMPRESSION_ZSTD)
+		if _md5(bytes) != str(v.get("state_md5", "")):
+			return {"ok": false, "error": "scenario %s: the world in it is damaged" % jp.get_file()}
+		return {"ok": true, "dict": v, "state": bytes, "recipe": "", "path": jp, "error": ""}
 	var base := jp.get_base_dir()
 	var sp: String = base.path_join(str(v.state))
 	if not FileAccess.file_exists(sp):

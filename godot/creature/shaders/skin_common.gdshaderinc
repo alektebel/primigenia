@@ -7,6 +7,12 @@ uniform vec3 cB : source_color = vec3(0.267);
 uniform vec3 cC : source_color = vec3(0.8);
 uniform float uPat = 1.0;
 uniform float uWet = 0.3;
+// Regional colour of one creature (colour_zones.gd); alpha 0 (every other creature) leaves the colour exactly as it was.
+uniform vec4 zone_saddle : source_color = vec4(0.0);
+uniform vec4 zone_face : source_color = vec4(0.0);
+uniform vec4 zone_z = vec4(0.0);    // saddle z0, z1, chest z0, z1 (body rest space)
+uniform float zone_face_z = 100.0;
+global uniform vec3 skin_ambient; // linear ambient light on the skins, set by day_night.gd (default: look.gd's day value); gives shade back what sun_shoulder takes
 global uniform float moon_k;      // 0 day .. 1 night, set by day_night.gd (skin v1: moonlight response)
 uniform float uScale = 7.0;
 uniform float clearcoat_amount = 0.24;
@@ -43,6 +49,25 @@ uniform float tube_feet = 0.0;     // radial arms: sucker dots on the undersides
 uniform float gel = 0.0;           // radial jellies (GEL defined by skin_gel.gdshader): translucency, wrap light, rim
 uniform vec4 mounts[6];            // muscle bulges on the body (hips and shoulders): xyz body rest space, w radius
 uniform int n_mounts = 0;
+
+// Pale skins in full sun (alpha-art A2): the brightest skin a creature may have. Above SUN_KNEE the skin's brightness bends towards SUN_CAP and keeps
+// its hue and order (belly still paler than back), so cream no longer clips to white. Darker skins are untouched. The light tier's sun is 4.4 against
+// Forward+'s 1.0 with a softer curve, so it needs the stronger bend. Starting values, judged on the starter in sun and shade (docs/evidence/alpha-art).
+#ifdef RENDERER_COMPATIBILITY
+const float SUN_KNEE = 0.18;
+const float SUN_CAP = 0.46;
+const float SHADE_BACK = 1.8;   // share of the ambient light given back in shade; fitted on the starter in shade (before the bend 163 of 255), not derived
+#else
+const float SUN_KNEE = 0.30;
+const float SUN_CAP = 0.60;
+const float SHADE_BACK = 1.0;   // Forward+: not seen on a real GPU
+#endif
+vec3 sun_shoulder(vec3 c) {
+	float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+	if (l <= SUN_KNEE) return c;
+	float r = SUN_CAP - SUN_KNEE;
+	return c * ((SUN_KNEE + r * (1.0 - exp(-(l - SUN_KNEE) / r))) / l);
+}
 
 const float MOON_FAR = 5.0;
 const float BOUNCE = 0.14;
@@ -168,6 +193,16 @@ void fragment() {
 		sk *= 1.0 - 0.18 * cs * smoothstep(0.2, 1.0, dd) + 0.08 * cs * (1.0 - smoothstep(-0.8, 0.0, dd));
 		sk *= 0.9 + 0.2 * smoothstep(0.3, 1.1, nn);
 		sk = mix(sk, cB, mk * 0.92 * pc);
+		if (leg_part < 0.5 && zone_saddle.a + zone_face.a > 0.0) {
+			float zn = 0.12 * (nn - 0.75);   // a ragged edge, not a painted line
+			float face = smoothstep(zone_face_z - 0.025, zone_face_z + 0.025, rp.z + zn * 0.2) * (1.0 - smoothstep(0.55, 0.9, dd + zn));
+			float chest = smoothstep(zone_z.z - 0.06, zone_z.z + 0.06, rp.z) * (1.0 - smoothstep(zone_z.w - 0.06, zone_z.w + 0.06, rp.z))
+				* (1.0 - smoothstep(-0.55, 0.05, dd + zn));
+			float saddle = smoothstep(zone_z.x - 0.06, zone_z.x + 0.06, rp.z + zn * 0.4) * (1.0 - smoothstep(zone_z.y - 0.06, zone_z.y + 0.06, rp.z + zn * 0.4))
+				* smoothstep(0.1, 0.65, dd + zn * 1.5);
+			sk = mix(sk, zone_saddle.rgb * (0.86 + 0.28 * smoothstep(0.3, 1.1, nn)), saddle * zone_saddle.a);
+			sk = mix(sk, zone_face.rgb * (0.9 + 0.2 * smoothstep(0.3, 1.1, nn)), max(face, chest) * zone_face.a);
+		}
 		// ---- procedural detail height: scales, pores, wrinkles (object space, relative to body size) ----
 		vec2 w1 = wor(rp * freq);
 		float sh = smoothstep(0.0, 0.2, w1.y - w1.x);
@@ -218,7 +253,8 @@ void fragment() {
 #ifdef EYE_LID
 		sk *= COLOR.rgb;
 #endif
-		ALBEDO = sk;
+		vec3 sun_sk = sun_shoulder(sk);   // only the sun's share is bent: the ambient share comes back in `em`, so shade keeps the skin's own colour
+		ALBEDO = sun_sk;
 		vec3 n = pN(VERTEX, NORMAL, vec2(dFdx(hgt), dFdy(hgt)));
 		NORMAL = n;
 		// ---- fake subsurface: wrap light at the terminator, stronger where the tube is thin ----
@@ -230,6 +266,7 @@ void fragment() {
 		vec3 blood = sk * vec3(1.0, 0.52, 0.36) * 1.4 + vec3(0.02, 0.0, 0.0);
 		vec3 em = sk * pow(1.0 - clamp(dot(view, n), 0.0, 1.0), 3.0) * 0.18;
 		em += blood * wrap * sss * (0.25 + 0.75 * thin);
+		em += (sk - sun_sk) * skin_ambient * SHADE_BACK;
 		// skin v1 moonlight: at night a soft self-fill and a rim on the side facing the moon, always the skin's own colour (no glow, no outline).
 		float moonside = 0.55 + 0.45 * dot(n, Lw);
 		// skin v1: ground bounce on the sides and belly (the dry skin no longer mirrors the sky, so the shade side keeps its colour from the ground).
@@ -249,6 +286,8 @@ void fragment() {
 #endif
 #ifndef EYE_LID
 		EMISSION = em;
+#else
+		EMISSION = (sk - sun_sk) * skin_ambient * SHADE_BACK;
 #endif
 		METALLIC = 0.0;
 		SPECULAR = mix(mix(0.03, 0.45, smoothstep(0.15, 0.7, dot(view, n))), 0.5, wetm);   // skin v1: dry skin has a weak sheen, the wet snout keeps full specular

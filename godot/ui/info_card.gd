@@ -1,7 +1,7 @@
 extends Control
 ## The creature info card (AT-3 part 1, DESIGN A202/A204): top-left, in the journal's paper and ink, where the Tasks card sits.
-## It replaces the Tasks card while a creature is targeted (GameUI hides that card), so it never reaches the pack column on
-## the right. Unlearned facts read "?". It fades in and out in 150 ms (ease-out) and never grows from scale 0; a change of
+## It stands beside the Tasks card (goals-obvious: hiding that card hid what to do in the very steps that need a creature picked), or in the corner when there is none.
+## Only what is known is written (A256): a fact not learned yet has no row, a full bond is a green dot. In a fight only the weak spot counts. It fades in and out in 150 ms (ease-out) and never grows from scale 0; a change of
 ## target while it is open swaps the text at once (no animation on keyboard target changes). It never takes the mouse.
 
 const Style := preload("res://ui/style.gd")
@@ -22,6 +22,12 @@ const FADE := 0.15
 
 var model: Dictionary = {}
 var hide_now := false
+var fight := false:
+	set(v):
+		if v != fight:
+			fight = v
+			queue_redraw()
+var left := 0.0                     # px: where the Tasks card ends (0 = it is not there)
 var _alpha := 0.0
 
 func _ready() -> void:
@@ -29,7 +35,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = false
 
-## True while a creature is targeted and nothing covers the card (GameUI hides the Tasks card then).
+## True while a creature is targeted and nothing covers the card .
 func active() -> bool:
 	return not model.is_empty() and not hide_now
 
@@ -87,10 +93,23 @@ func _process(dt: float) -> void:
 	visible = _alpha > 0.01
 
 func card_rect() -> Rect2:
-	return Rect2(Vector2(Style.u(MARGIN), Style.u(MARGIN)), Vector2(Style.u(WIDTH), Style.u(_rows_h())))
+	return Rect2(Vector2(maxf(Style.u(MARGIN), left), Style.u(MARGIN)), Vector2(Style.u(WIDTH), Style.u(_rows_h())))
 
 func _rows_h() -> float:
-	return 156.0 + (22.0 if bool(model.get("understood", false)) else 0.0)
+	return 44.0 + (12.0 if rows().size() > 0 else 0.0) + 25.0 * rows().size()
+
+## The rows drawn now: [strings key, value], "" for the trust ring.
+func rows() -> Array:
+	var out: Array = []
+	if not fight:
+		for k in ["diet", "temper"]:
+			if String(model.get(k, "?")) != "?":
+				out.append(["ic_" + k, String(model[k])])
+		if String(model.get("friend_kind", "")) != "trust" or float(model.get("trust", 0.0)) > 0.01:
+			out.append(["ic_friend", ""])
+	if not String(model.get("weak", "?")) in ["?", Strings.t("ic_weak_known")]:
+		out.append(["ic_weak", String(model.weak)])
+	return out
 
 func _draw() -> void:
 	if model.is_empty() or _alpha <= 0.01:
@@ -108,38 +127,30 @@ func _draw() -> void:
 	var xv := x + Style.u(96.0)
 	var y := r.position.y + Style.u(32.0)
 	var known := bool(model.get("name_known", false))
-	draw_string(fi, Vector2(x, y), String(model.name), HORIZONTAL_ALIGNMENT_LEFT, int(Style.u(WIDTH - 130.0 if model.old_one else WIDTH - 44.0)), int(Style.u(24.0)), Color(INK_T if known else INK_FAINT, a))
+	Style.put(self, fi, Vector2(x, y), String(model.name), HORIZONTAL_ALIGNMENT_LEFT, int(Style.u(WIDTH - 130.0 if model.old_one else WIDTH - 44.0)), int(Style.u(24.0)), Color(INK_T if known else INK_FAINT, a))
 	if bool(model.old_one):
 		var t := Strings.t("ic_old_one")
 		var tw := Style.text_width(fm, t, Style.u(13.0))
 		var br := Rect2(Vector2(r.end.x - Style.u(16.0) - tw - Style.u(14.0), y - Style.u(17.0)), Vector2(tw + Style.u(14.0), Style.u(22.0)))
 		draw_rect(br, Color(COPPER_D, 0.16 * a))
 		draw_rect(br, Color(COPPER_D, a), false, 1.2)
-		draw_string(fm, br.position + Vector2(Style.u(7.0), Style.u(16.0)), t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(13.0)), Color(COPPER_D, a))
+		Style.put(self, fm, br.position + Vector2(Style.u(7.0), Style.u(16.0)), t, HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(13.0)), Color(COPPER_D, a))
+	if rows().is_empty():
+		return
 	y += Style.u(10.0)
 	draw_line(Vector2(x, y), Vector2(r.end.x - Style.u(16.0), y), Color(INK_FAINT, 0.6 * a), 1.0)
-	y = _row(fm, fs, x, xv, y, "ic_diet", String(model.diet), a)
-	y = _row(fm, fs, x, xv, y, "ic_temper", String(model.temper), a)
-	# friendship: a trust ring, or the word
-	y += Style.u(25.0)
-	draw_string(fm, Vector2(x, y), Strings.t("ic_friend"), HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(14.0)), Color(COPPER_D, a))
-	var kind := String(model.friend_kind)
-	var c := Vector2(xv + Style.u(8.0), y - Style.u(5.0))
-	if kind == "trust":
-		draw_arc(c, Style.u(7.0), 0.0, TAU, 24, Color(INK_FAINT, 0.7 * a), 1.6, true)
-		if float(model.trust) > 0.01:
-			draw_arc(c, Style.u(7.0), -PI * 0.5, -PI * 0.5 + TAU * float(model.trust), 24, Color(LICHEN_D, a), 3.0, true)
-		draw_string(fs, Vector2(xv + Style.u(24.0), y), "%d%%" % int(round(float(model.trust) * 100.0)), HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(16.0)), Color(INK_T, a))
-	else:
-		draw_circle(c, Style.u(6.0), Color(LICHEN_D, a))
-		draw_string(fs, Vector2(xv + Style.u(24.0), y), String(model.friend), HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(16.0)), Color(INK_T, a))
-	y = _row(fm, fs, x, xv, y, "ic_weak", String(model.weak), a)
-	if bool(model.understood):
-		y += Style.u(24.0)
-		draw_string(fm, Vector2(x, y), "✓ " + Strings.t("ic_understood"), HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(15.0)), Color(LICHEN_D, a))
+	for row in rows():
+		y = _row(fm, fs, x, xv, y, row[0], row[1], a)
+		if row[1] == "":                  # friendship: a ring that fills with trust, a full dot for a bond or a packmate
+			var c := Vector2(xv + Style.u(8.0), y - Style.u(5.0))
+			if String(model.friend_kind) != "trust":
+				draw_circle(c, Style.u(6.0), Color(LICHEN_D, a))
+			else:
+				draw_arc(c, Style.u(7.0), 0.0, TAU, 24, Color(INK_FAINT, 0.7 * a), 1.6, true)
+				draw_arc(c, Style.u(7.0), -PI * 0.5, -PI * 0.5 + TAU * float(model.trust), 24, Color(LICHEN_D, a), 3.0, true)
 
 func _row(fm: Font, fs: Font, x: float, xv: float, y: float, key: String, value: String, a: float) -> float:
 	y += Style.u(25.0)
-	draw_string(fm, Vector2(x, y), Strings.t(key), HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(14.0)), Color(COPPER_D, a))
-	draw_string(fs, Vector2(xv, y), value, HORIZONTAL_ALIGNMENT_LEFT, int(Style.u(WIDTH - 130.0)), int(Style.u(16.0)), Color(INK_FAINT if value == "?" else INK_T, a))
+	Style.put(self, fm, Vector2(x, y), Strings.t(key), HORIZONTAL_ALIGNMENT_LEFT, -1, int(Style.u(14.0)), Color(COPPER_D, a))
+	Style.put(self, fs, Vector2(xv, y), value, HORIZONTAL_ALIGNMENT_LEFT, int(Style.u(WIDTH - 130.0)), int(Style.u(16.0)), Color(INK_FAINT if value == "?" else INK_T, a))
 	return y

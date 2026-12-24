@@ -56,6 +56,10 @@ static func resolve_tier(quality: String, adapter: String) -> int:
 		return 2
 	return 3
 
+# The light tier draws without multisampling: on a machine with no graphics card it is most of the frame (nest view 3.4 s -> 0.56 s, soak 4). The others keep the project's 4x.
+static func tier_msaa(t: int) -> Viewport.MSAA:
+	return Viewport.MSAA_DISABLED if t == 1 else int(ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d", 0)) as Viewport.MSAA
+
 func _quality() -> String:
 	var game = get_tree().root.get_node_or_null("Game") if is_inside_tree() else null
 	return String(game.settings.get("quality", "auto")) if game != null else "auto"
@@ -169,6 +173,8 @@ func build(terrain_data, baked_look: Dictionary = {}) -> void:
 			ground_nr = load(GROUND_NR_PATH)
 			look_tex = LookMap.make_texture(look_map)
 		ground_pbr_on = ground_ah != null and ground_nr != null and look_tex != null
+	if is_inside_tree():
+		get_viewport().msaa_3d = tier_msaa(tier)
 	if tier >= 2 and is_inside_tree():
 		get_viewport().anisotropic_filtering_level = Viewport.ANISOTROPY_2X if tier == 2 else Viewport.ANISOTROPY_8X   # the photographic materials are seen at grazing angles
 	_skirt_shader = Shader.new()

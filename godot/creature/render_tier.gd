@@ -41,11 +41,6 @@ static func _flag(name: String) -> bool:
 	return OS.get_environment(name) == "1"
 
 
-## On unless the variable is "0".
-static func _flag_on(name: String) -> bool:
-	return OS.get_environment(name) != "0"
-
-
 ## Called by every Environment factory (game island, studio, previews).
 static func apply_environment(env: Environment) -> void:
 	if not is_hq():
@@ -74,20 +69,20 @@ static func apply_environment(env: Environment) -> void:
 
 ## The island's world environment when the engine lights the world (`lit()`): the lab's Forward+ stack (forest-real fr_env.gd). Starting values; the
 ## owner retunes them on the RTX. Properties Compatibility does not have are accepted and ignored there, so CPORE_LIT=1 layout runs work.
-## Switches: CPORE_HQ_TONEMAP=aces (A/B against the default AgX), CPORE_HQ_FOG=0 (no volumetric fog), CPORE_HQ_SDFGI=0 (no SDFGI), CPORE_HQ_SSIL=1.
+## What only Forward+ can draw comes in three looks (`apply_look`, F10 Light `look3d`, settings "world_look", env CPORE_LOOK).
+## Switches: CPORE_HQ_TONEMAP=agx (A/B against the default ACES), CPORE_HQ_FOG=0|1, CPORE_HQ_SDFGI=0|1 (against the look), CPORE_HQ_SSIL=1.
 static func apply_world_environment(env: Environment) -> void:
 	if not lit():
 		return
-	if OS.get_environment("CPORE_HQ_TONEMAP").to_lower() == "aces":
-		env.tonemap_mode = Environment.TONE_MAPPER_ACES
-		env.tonemap_white = 15.4
-	else:
+	if OS.get_environment("CPORE_HQ_TONEMAP").to_lower() == "agx":
 		env.tonemap_mode = Environment.TONE_MAPPER_AGX
 		env.tonemap_white = 6.0
-	env.tonemap_exposure = 0.85
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 0.85
-	env.ambient_light_energy = 1.0
+	else:                                                    # the tone map every world colour was picked under (look.gd TONEMAP_*)
+		env.tonemap_mode = Environment.TONE_MAPPER_ACES
+		env.tonemap_white = 15.4
+	env.tonemap_exposure = 0.926
+	# The fill is the self-lit path's own colour (day_night.gd sets it every frame), not the sky's cube map: that one holds display colours put through the inverse tone map.
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	# Aerial perspective: exponential depth fog replaces aerial() of the self-lit shaders (density ~ AIR_DENSITY over the first kilometre).
 	env.fog_enabled = true
@@ -95,44 +90,60 @@ static func apply_world_environment(env: Environment) -> void:
 	env.fog_density = 0.0004
 	env.fog_aerial_perspective = 0.6
 	env.fog_sky_affect = 0.0
-	env.fog_sun_scatter = 0.15
-	env.ssao_enabled = true
+	env.fog_sun_scatter = 0.034       # 0.15 at the old sun energy of 1.0; the sun is 4.4 now
 	env.ssao_radius = 0.8
-	env.ssao_intensity = 2.0
 	env.ssao_power = 1.6
 	env.ssao_detail = 0.6
 	env.ssao_horizon = 0.06
-	env.ssao_light_affect = 0.25
 	env.ssao_ao_channel_affect = 0.6
 	env.ssil_enabled = _flag("CPORE_HQ_SSIL")
-	env.glow_enabled = true
 	env.glow_intensity = 0.3
 	env.glow_strength = 0.9
 	env.glow_bloom = 0.03
 	env.glow_hdr_threshold = 1.1
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
-	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.06
-	env.adjustment_saturation = 1.12
-	env.sdfgi_enabled = _flag_on("CPORE_HQ_SDFGI")
-	if env.sdfgi_enabled:
-		env.sdfgi_cascades = 4
-		env.sdfgi_min_cell_size = 0.5
-		env.sdfgi_use_occlusion = true
-		env.sdfgi_bounce_feedback = 0.4
-		env.sdfgi_read_sky_light = true
-		env.sdfgi_energy = 1.0
-	env.volumetric_fog_enabled = _flag_on("CPORE_HQ_FOG")
-	if env.volumetric_fog_enabled:
-		env.volumetric_fog_density = 0.0022
-		env.volumetric_fog_albedo = Color(0.9, 0.95, 1.0)
-		env.volumetric_fog_emission = Color(0, 0, 0)
-		env.volumetric_fog_gi_inject = 0.6
-		env.volumetric_fog_anisotropy = 0.55
-		env.volumetric_fog_length = 160.0
-		env.volumetric_fog_detail_spread = 2.0
-		env.volumetric_fog_ambient_inject = 0.15
-		env.volumetric_fog_sky_affect = 0.0
+	env.sdfgi_cascades = 4
+	env.sdfgi_min_cell_size = 0.5
+	env.sdfgi_use_occlusion = true
+	env.sdfgi_bounce_feedback = 0.4
+	env.sdfgi_read_sky_light = true
+	env.sdfgi_energy = 1.0
+	env.volumetric_fog_density = 0.0012      # STARTING VALUE (it was 0.0022: a lilac veil on every hill of the owner's shots of 2026-12-24)
+	env.volumetric_fog_albedo = Color(0.9, 0.95, 1.0)
+	env.volumetric_fog_emission = Color(0, 0, 0)
+	env.volumetric_fog_gi_inject = 0.6
+	env.volumetric_fog_anisotropy = 0.55
+	env.volumetric_fog_length = 160.0
+	env.volumetric_fog_detail_spread = 2.0
+	env.volumetric_fog_ambient_inject = 0.15
+	env.volumetric_fog_sky_affect = 0.0
+	var want := OS.get_environment("CPORE_LOOK")
+	apply_look(env, want if want in LOOKS else world_look)
+
+
+## clear  none of the effects below: sun, fill and tone map are then the Compatibility ones (the default until the owner has compared them on the RTX)
+## soft   contact shadows in the fill light only, and a little glow
+## rich   the stack the owner played on 2026-12-24 over the corrected light: SSAO that also darkens sunlit ground (in a meadow every blade counts as a crease),
+##        SDFGI (it replaces the fill colour with the sky's cube map: purple-grey hills), volumetric haze (0.0022: 30 % of a surface 160 m away; now 0.0012: 17 %), glow
+const LOOKS := ["clear", "soft", "rich"]
+static var world_look := "clear"
+
+static func apply_look(env: Environment, look: String) -> void:
+	if not lit():
+		return
+	world_look = look if look in LOOKS else "clear"
+	var rich := world_look == "rich"
+	env.ssao_enabled = world_look != "clear"
+	env.ssao_intensity = 2.0 if rich else 1.0
+	env.ssao_light_affect = 0.25 if rich else 0.0
+	env.glow_enabled = world_look != "clear"
+	env.sdfgi_enabled = _flag_or("CPORE_HQ_SDFGI", rich)
+	env.volumetric_fog_enabled = _flag_or("CPORE_HQ_FOG", rich)
+
+
+static func _flag_or(name: String, otherwise: bool) -> bool:
+	var v := OS.get_environment(name)
+	return v == "1" if v in ["0", "1"] else otherwise
 
 
 ## Ablation hooks for the AL-5 bench (`BENCH_ABLATE=1`, plans/i1-forward-plus.md section 3/4): `off=` keys that exist so far. Later briefs extend

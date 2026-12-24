@@ -11,6 +11,7 @@ const CELL_P1 := 5.2      # the lab scatter (fr_veg.gd) spacing: one candidate p
 const CELL_B1 := 5.2
 const CELL_S1 := 7.75     # 1 per 60 m2
 const SNAG_SHARE := 0.02  # X1: 2 % of the trees
+const Grounding := preload("res://game/island/grounding.gd")
 const MAX_SLOPE_DEG := 38.0
 ## Keep-outs (brief painted-1 step 5, I1 2.6), metres. Marks are the packed ISL1 marks of the greybox island.
 const KEEP_NEST := 15.0
@@ -22,7 +23,8 @@ const KEEP_LANE := 4.0
 ## "bushes float" note 155114. The planner lowers a bush by this, and onto the lowest ground under its crown (BUSH_RING of the crown half width).
 const S1_BOTTOM := [0.1795, 0.1988]
 const S1_HALF := 0.6        # the bush mesh's half width in mesh units (aabb -0.59..0.62)
-const BUSH_RING := 0.35
+const BUSH_RING := 0.87      # the base of the bush mesh reaches 0.52 mesh units from its axis (grounding.gd base_of)
+const STAGE_VIEW_HALF := 17.0      # half width of the open view from the overlook to the pass: the giant (5 m and up) with room on both sides at 40 m
 const SIGHT_HALF := 10.0   # the pass corridor to the far needle stays clear this far each side of x = 0
 
 var chunks_total := 0
@@ -50,8 +52,8 @@ static func keepouts(nest: Vector2) -> Dictionary:
 	var features: Dictionary = meta.get("features", {})
 	for name in features:
 		var pts: Array = features[name].points
-		if pts.size() < 2:
-			continue
+		if pts.size() < 2 or (int(features[name].kind) == Landmarks.RANGE):
+			continue                                       # ridges and mountains carry trees; channels and the goat path are walked
 		var line := PackedVector2Array()
 		for p: Vector3 in pts:
 			line.append(Vector2(p.x, p.z))
@@ -59,11 +61,12 @@ static func keepouts(nest: Vector2) -> Dictionary:
 	var guard: Vector2 = marks.get("Pass guard", Vector2(5, -174))
 	var out: Vector2 = marks.get("Pass out", Vector2(0, -250))
 	var needle: Vector2 = marks.get("Far grey needle", Vector2(0, -500))
-	# the sight corridor: nest -> pass -> far needle, and nest -> each hollow
+	# the sight corridor: nest -> pass -> far needle, and the walked lines
 	lanes.append([PackedVector2Array([nest, guard, out, needle]), SIGHT_HALF])
-	for name in ["Grazer hollow", "Raider hollow"]:
-		if marks.has(name):
-			lanes.append([PackedVector2Array([nest, marks[name]]), SIGHT_HALF * 0.5])
+	if marks.has("Overlook"):
+		lanes.append([PackedVector2Array([marks["Overlook"], guard]), STAGE_VIEW_HALF])   # the first sight of the giant (A257): nothing stands in it
+	for line in Landmarks.routes(meta):
+		lanes.append([line, SIGHT_HALF * 0.5])
 	return {"discs": discs, "lanes": lanes}
 
 static func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
@@ -84,11 +87,15 @@ static func blocked(p: Vector2, keep: Dictionary, margin: float = 0.0) -> bool:
 				return true
 	return false
 
-## Forest weight 0..1 by distance from the valley centre: the foot of the wall and the crest shelf with its outer slope.
+## Forest weight 0..1 by distance from the valley centre: the scree slopes under the crags, thinning upwards.
 static func ring_weight(r: float) -> float:
-	var foot := smoothstep(95.0, 125.0, r) * (1.0 - smoothstep(168.0, 178.0, r))
-	var crest := smoothstep(184.0, 194.0, r) * (1.0 - smoothstep(236.0, 262.0, r))
-	return maxf(foot, crest)
+	return smoothstep(98.0, 130.0, r) * (1.0 - smoothstep(178.0, 226.0, r))
+
+## Groves on the high ground between the hollows (rise = metres above the nest, nz2 = a slow noise -1..1): the ridges read as ridges from far away.
+static func grove_weight(r: float, rise: float, nz2: float) -> float:
+	if r < 26.0 or r > 130.0:
+		return 0.0
+	return smoothstep(3.0, 6.0, rise) * smoothstep(-0.05, 0.35, nz2) * 0.55
 
 static func _cell_rng(world_seed: int, kind: int, i: int, j: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
@@ -107,7 +114,8 @@ static func plan(data, world_seed: int, nest: Vector2, density: float = 1.0) -> 
 	noise.frequency = 0.011
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	var out := {}
-	var limit := 275.0
+	var limit := 230.0
+	var floor_y: float = data.ground(nest.x, nest.y)
 	for kind in [0, 1, 2]:
 		var cell: float = [CELL_P1, CELL_B1, CELL_S1][kind]
 		var n := int(ceil(2.0 * limit / cell))
@@ -124,7 +132,7 @@ static func plan(data, world_seed: int, nest: Vector2, density: float = 1.0) -> 
 				var rj := rng.randf()
 				var rv := rng.randi()
 				var r := Vector2(x - nest.x, z - nest.y).length()
-				var w := ring_weight(r)
+				var w := maxf(ring_weight(r), grove_weight(r, data.ground(x, z) - floor_y, noise.get_noise_2d(x * 2.3 + 500.0, z * 2.3)))
 				if w <= 0.01:
 					continue
 				var nz := noise.get_noise_2d(x, z)
@@ -184,16 +192,31 @@ static func plan(data, world_seed: int, nest: Vector2, density: float = 1.0) -> 
 					rec[key] = PackedFloat32Array()
 				var buf: PackedFloat32Array = rec[key]
 				var sink := 0.1 + 0.25 * minf(slope / MAX_SLOPE_DEG, 1.0)   # trunk base sits in the slope
+				var up := Vector3.UP
 				if arch == "S1":
-					var base_y := y
+					# a bush lies along its slope: upright, a 5 m crown was half buried uphill and hung in the air downhill (play note fa00b5)
+					up = Grounding.up_at(data, x, z, S1_HALF * sxz2)
+					var low: float = float(S1_BOTTOM[variant]) * sy
+					var bx := x + up.x * low
+					var bz := z + up.z * low
+					y = data.visual_ground(bx, bz)
+					var base_y := 0.0
+					var top_y := 0.0
 					var ring := S1_HALF * sxz2 * BUSH_RING
-					for q in 6:
-						var qa := q * TAU / 6.0
-						base_y = minf(base_y, data.visual_ground(x + cos(qa) * ring, z + sin(qa) * ring))
-					y = base_y - float(S1_BOTTOM[variant]) * sy   # the crown's lowest vertex lands on the lowest ground under it, then 0.1 m into it
+					for q in 16:
+						var qa := q * TAU / 16.0
+						var qx := cos(qa) * ring
+						var qz := sin(qa) * ring
+						var off: float = data.visual_ground(bx + qx, bz + qz) - y + (up.x * qx + up.z * qz) / up.y
+						base_y = minf(base_y, off)
+						top_y = maxf(top_y, off)
+					if base_y < -2.0 * Grounding.HANG or top_y > minf(2.0 * Grounding.HANG, 0.3 * height):
+						continue                                   # the lip or the foot of a cliff: no bush sits there without hanging or drowning
+					y += base_y - up.y * low   # the crown's lowest vertex lands on the lowest ground under it, then 0.1 m into it
 					sink = 0.1
 				var sx := sxz2
-				buf.append_array([c * sx, 0.0, s * sx, x, 0.0, sy, 0.0, y - sink, -s * sx, 0.0, c * sx, z, 0.5, 0.5, 0.5, rj])
+				var b := Basis(Quaternion(Vector3.UP, up)) * Basis(Vector3(c * sx, 0.0, -s * sx), Vector3(0.0, sy, 0.0), Vector3(s * sx, 0.0, c * sx))
+				buf.append_array([b.x.x, b.y.x, b.z.x, x, b.x.y, b.y.y, b.z.y, y - sink, b.x.z, b.y.z, b.z.z, z, 0.5, 0.5, 0.5, rj])
 				rec[key] = buf
 				rec["ymin"] = minf(rec.ymin, y - 1.0)
 				rec["ymax"] = maxf(rec.ymax, y + height * 1.15)

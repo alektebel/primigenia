@@ -17,7 +17,7 @@ static func register(reg, island, console_registry = null) -> void:
 	_hatch(reg)
 	_wingbeat(reg, island)
 	_look(reg)
-	_light(reg)
+	_light(reg, island)
 	_sky(reg, island)
 	_camera(reg, island)
 	_follow(reg)
@@ -76,7 +76,14 @@ static func _look(reg) -> void:
 		func(v): CreatureJoints.set_level_name(v), false,
 		{"desc": "size of the knee balls, limb roots (today = the old straight-up root) and the creator's vertebrae and joint handles (owner 456212): keeps 75 / 55 / 40 % of today's excess over the smallest size that still covers the joint; today = the old size. Applies to creatures built after the change (change the starter) and to the creator at its next rebuild."})
 
-static func _light(reg) -> void:
+static func _light(reg, island) -> void:
+	reg.add_choice("look3d", "light", RenderTier.LOOKS, "clear",
+		func(): return str(Game.settings.get("world_look", "clear")),
+		func(v):
+			Game.settings["world_look"] = v
+			if island != null and island.get("world_env") != null:
+				RenderTier.apply_look(island.world_env.environment, v),
+		false, {"desc": "Forward+ only: clear = as the Compatibility picture; soft = light contact shadows and glow; rich = SSAO, SDFGI, haze and glow."})
 	reg.add_choice("light", "light", ["live", "dawn", "day", "dusk", "night"], "live", Callable(), func(v):
 		var st = Game.stage
 		if v != "live" and st != null:

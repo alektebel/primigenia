@@ -5,7 +5,7 @@ extends SceneTree
 const Lab := preload("res://game/tests/prologue_lab.gd")
 const Bots := preload("res://game/tests/prologue_bots.gd")
 const Clumsy := preload("res://game/tests/prologue_clumsy.gd")
-const IDS := ["egg_back", "friend", "recruit", "nest", "evolve"]
+const IDS := ["egg_back", "friend", "recruit", "nest", "evolve", "giant"]
 
 func _init() -> void:
 	var bot_name := "competent"

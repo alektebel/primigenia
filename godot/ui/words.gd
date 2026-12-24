@@ -16,6 +16,10 @@ var hint_text := ""
 var hint_keys := ""
 var _w_t := 0.0                    # seconds left of the whisper
 var _w_alpha := 0.0
+var base_lift := 44.0                # u: the bottom line; lower while the gift button stands there (game_ui.gd)
+var hush := false                  # the tutorial strip is speaking: a passing whisper is not drawn meanwhile (its time runs on)
+var _w_told := false               # the line is an answer (tell), not a passing remark
+const TELL_LIFT := 205.0           # u above the bottom edge: clear of the skill bar (petals.gd BAR_LIFT 140)
 var _m_t := 0.0
 var _m_alpha := 0.0
 var _m_queue: Array = []
@@ -32,6 +36,23 @@ func _ready() -> void:
 func whisper(text: String) -> void:
 	whisper_text = text
 	_w_t = HOLD
+	_w_told = false
+
+## The answer to something the player just asked for ("you can't get there"): bigger, on a dark strip and above the skill bar, so it reads over grass, a pale
+## nest or the bar itself (docs/briefs/social-any.md). It is there at once: a key press may have asked, and those do not animate.
+func tell(text: String) -> void:
+	whisper(text)
+	_w_told = true
+	_w_alpha = 1.0
+
+## An answer to the player is on screen.
+func telling() -> bool:
+	return _w_told and _w_t > 0.0
+
+## The answer on screen no longer holds (the herd began to call): let it fade now.
+func drop_answer() -> void:
+	if telling():
+		_w_t = 0.0
 
 func moment(text: String, glyph: String = "") -> void:
 	if moment_text != "" and _m_t > 0.0:
@@ -40,6 +61,11 @@ func moment(text: String, glyph: String = "") -> void:
 	moment_text = text
 	moment_glyph = glyph
 	_m_t = HOLD
+
+## A moment that must not wait behind older ones (a task was done): it takes the line now.
+func moment_now(text: String, glyph: String = "") -> void:
+	_m_t = 0.0
+	moment(text, glyph)
 
 func set_hint(text: String, keys: String = "") -> void:
 	hint_text = text
@@ -52,7 +78,21 @@ func number(pos, text: String, color: Color) -> void:
 ## A bigger number that lands with a pop (pointer fight): `scale` x the size, starting 25 % larger and easing to it in POP_S (ease-out; never from nothing).
 const POP_S := 0.15
 func pop(pos, text: String, color: Color, scale: float = 1.0) -> void:
-	_floats.append({"text": text, "pos": pos, "color": color, "age": 0.0, "pop": scale})
+	_floats.append({"text": text, "pos": pos, "color": color, "age": 0.0, "pop": scale, "lane": _free_lane(pos)})
+
+## review-feel F7: two pops at one place within LANE_S stood on each other ("ABIERTO" and the damage). The later one takes the next line up.
+const LANE_S := 0.6                  # STARTING VALUE: a pop has risen a line by then
+const LANE_M := 1.6                  # m between two places that still collide on screen
+const LANE_U := 30.0                 # one line of the biggest pop (18 x 1.6)
+func _free_lane(pos) -> int:
+	var taken := {}
+	for n in _floats:
+		if n.has("pop") and float(n.age) < LANE_S and typeof(n.pos) == typeof(pos) and n.pos.distance_to(pos) < (LANE_M if pos is Vector3 else 60.0):
+			taken[int(n.lane)] = true
+	var k := 0
+	while taken.has(k):
+		k += 1
+	return k
 
 func _process(dt: float) -> void:
 	_w_t = maxf(_w_t - dt, 0.0)
@@ -73,22 +113,37 @@ func _process(dt: float) -> void:
 			_floats.remove_at(i)
 	queue_redraw()
 
+## Baseline of the moment line. An answer (tell) sits at almost the same height, so while one shows the moment stands above its strip.
+func moment_y() -> float:
+	var y := size.y * 0.72
+	if whisper_text != "" and _w_told:
+		y = lerpf(y, minf(y, size.y - Style.u(TELL_LIFT + 24.0 + 12.0)), clampf(_w_alpha, 0.0, 1.0))
+	return y
+
 func _draw() -> void:
 	var vp := size
-	if whisper_text != "" and _w_alpha > 0.01:
+	if whisper_text != "" and _w_alpha > 0.01 and _w_told:
+		var ft := Style.font_sans()
+		var st := Style.u(20.0)
+		var wt := Style.text_width(ft, whisper_text, st)
+		var at := Vector2(vp.x * 0.5 - wt * 0.5, vp.y - Style.u(TELL_LIFT))
+		draw_rect(Rect2(at + Vector2(-Style.u(16.0), -Style.u(24.0)), Vector2(wt + Style.u(32.0), Style.u(35.0))), Color(0.06, 0.07, 0.07, 0.72 * _w_alpha))
+		Style.text(self, ft, at, whisper_text, st, Color(Palette.BONE, _w_alpha))
+	elif whisper_text != "" and _w_alpha > 0.01 and not hush:
 		var f := Style.font_sans()
 		var s := Style.u(16.0)
 		var w := Style.text_width(f, whisper_text, s)
-		Style.text(self, f, Vector2(vp.x * 0.5 - w * 0.5, vp.y - Style.u(44.0)), whisper_text, s, Color(Palette.BONE, 0.92 * _w_alpha))
+		Style.text(self, f, Vector2(vp.x * 0.5 - w * 0.5, vp.y - Style.u(base_lift)), whisper_text, s, Color(Palette.BONE, 0.92 * _w_alpha))
 	if moment_text != "" and _m_alpha > 0.01:
 		var f2 := Style.font_italic()
 		var s2 := Style.u(28.0)
 		var w2 := Style.text_width(f2, moment_text, s2)
 		var gw := Style.u(34.0) if moment_glyph != "" else 0.0
 		var x := vp.x * 0.5 - (w2 + gw) * 0.5
+		var y := moment_y()
 		if moment_glyph != "":
-			Glyphs.draw(self, moment_glyph, Vector2(x + Style.u(12.0), vp.y * 0.72 - Style.u(8.0)), 26.0, Color(Palette.BONE, _m_alpha))
-		Style.text(self, f2, Vector2(x + gw, vp.y * 0.72), moment_text, s2, Color(Palette.BONE, _m_alpha))
+			Glyphs.draw(self, moment_glyph, Vector2(x + Style.u(12.0), y - Style.u(8.0)), 26.0, Color(Palette.BONE, _m_alpha))
+		Style.text(self, f2, Vector2(x + gw, y), moment_text, s2, Color(Palette.BONE, _m_alpha))
 	if hint_text != "" and _h_alpha > 0.01:
 		var f3 := Style.font_sans()
 		var s3 := Style.u(16.5)
@@ -97,7 +152,7 @@ func _draw() -> void:
 		if hint_keys != "":
 			kw = Style.text_width(Style.font_sans(true), hint_keys, Style.u(14.5)) + Style.u(22.0)
 		var x3 := vp.x * 0.5 - (w3 + kw) * 0.5
-		var y3 := vp.y - Style.u(44.0) - (Style.u(28.0) * clampf(_w_alpha, 0.0, 1.0) if whisper_text != "" else 0.0)    # above a whisper, never over it
+		var y3 := vp.y - Style.u(base_lift) - (Style.u(28.0) * clampf(_w_alpha, 0.0, 1.0) if whisper_text != "" and not _w_told else 0.0)    # above a whisper, never over it
 		if hint_keys != "":
 			var kr := Rect2(Vector2(x3, y3 - Style.u(17.0)), Vector2(kw - Style.u(8.0), Style.u(23.0)))
 			Style.polyline(self, PackedVector2Array([kr.position, kr.position + Vector2(kr.size.x, 0), kr.end, kr.position + Vector2(0, kr.size.y), kr.position]), Color(Palette.BONE, 0.8 * _h_alpha), Style.u(1.2))
@@ -109,7 +164,7 @@ func _draw() -> void:
 			p = n.pos
 		elif n.pos is Vector3 and camera != null and not camera.is_position_behind(n.pos):
 			p = camera.unproject_position(n.pos)
-		p.y -= n.age * Style.u(40.0)
+		p.y -= n.age * Style.u(40.0) + int(n.get("lane", 0)) * Style.u(LANE_U)
 		var px := 18.0
 		if n.has("pop"):
 			var k := 1.0 - clampf(float(n.age) / POP_S, 0.0, 1.0)

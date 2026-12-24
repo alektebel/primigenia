@@ -7,7 +7,7 @@ extends Control
 const Palette := preload("res://ui/palette.gd")
 const Style := preload("res://ui/style.gd")
 const Strings := preload("res://ui/strings.gd")
-const Scenario := preload("res://devtools/scenario.gd")
+const SaveSlot := preload("res://game/stage/save_slot.gd")
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
 const LoadingScene := preload("res://game/loading/loading_screen.tscn")
 const StartScreen := preload("res://game/menu/start_screen.gd")
@@ -46,7 +46,6 @@ var plain_button: Button     # "Sin herencia": a new creature game that ignores 
 var continue_button: Button  # null without a save
 var quit_button: Button
 var version_label: Label
-var notice_label: Label      # one calm line above the bottom edge (an old save)
 var genome_label: Label
 var cards: Array[Button] = []
 var cell_available := false
@@ -55,7 +54,7 @@ var fading := false
 var reduced := false
 
 var _fade: ColorRect
-var start: Control                       # the start screen (planet, ruler, opening); null in the classic card menu
+var start: Control                       # the start screen (planet, opening); null in the classic card menu
 var _title: Label
 var _tagline: Label
 var _rise: Array[Control] = []           # entrance targets: the cards and the strip
@@ -87,19 +86,6 @@ func _add_corner_labels() -> void:
 	version_label.offset_right = -16
 	version_label.offset_bottom = -10
 	add_child(version_label)
-	notice_label = Label.new()
-	notice_label.name = "Notice"
-	notice_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	notice_label.add_theme_font_size_override("font_size", 18)
-	notice_label.add_theme_color_override("font_color", Palette.GOLD)
-	notice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	notice_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	notice_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	notice_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	notice_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	notice_label.custom_minimum_size = Vector2(560, 0)
-	notice_label.offset_bottom = -40
-	add_child(notice_label)
 
 ## The old card menu stays for one release: `Game.settings["classic_menu"] = true` or `--classic-menu` after "--".
 static func classic() -> bool:
@@ -536,22 +522,22 @@ func _play_cell() -> void:
 
 ## Criatura: the terrain is loaded only now. A cache hit goes straight in; a miss shows the loading screen.
 func play_creature() -> void:
+	if _asks_first(play_button):
+		return
 	Game.begin_creature()          # a new game uses the cell's legacy when there is one
 	_leave(_enter_island)
 
 ## Criatura without the legacy: the plain hatchling.
 func play_plain() -> void:
+	if _asks_first(plain_button):
+		return
 	Game.begin_creature(true)
 	_leave(_enter_island)
 
 func continue_game() -> void:
-	var parsed := Scenario.read("%s/%s" % [Scenario.save_dir, Scenario.SAVE_SLOT])
-	if not parsed.ok:
-		push_warning("continue: %s" % parsed.error)
-		notice_label.text = Strings.t("continue_failed")      # EV-3: the button used to do nothing at all (a missing or half-written file)
-		return
-	if Scenario.state_is_old(parsed.state):
-		notice_label.text = Strings.t("save_old")      # the file stays as it is; the player starts a new game
+	var parsed: Dictionary = SaveSlot.open()
+	if parsed.is_empty():                 # it was there when the screen opened
+		Game.goto_menu()
 		return
 	Game.pending_scenario = parsed
 	Game.creature_legacy = {}
@@ -564,5 +550,27 @@ func continue_game() -> void:
 func _enter_island() -> void:
 	Game.enter_island("menu")       # the one loading screen: terrain if needed, then the island build (game/loading/entry_veil.gd)
 
+## Asked once, when the screen opens: a save this build cannot read is set aside here, and then there is no Continue.
+var _has_save = null
 func _save_exists() -> bool:
-	return FileAccess.file_exists("%s/%s.json" % [Scenario.save_dir, Scenario.SAVE_SLOT])
+	if _has_save == null:
+		_has_save = not SaveSlot.open().is_empty()
+	return _has_save
+
+## A new game takes the place of the saved one: the button asks, the second press does it.
+const ASK_MS := 400                       # STARTING VALUE: a double click is one press, not an answer
+var _asked: Button = null
+var _asked_at := 0
+func _asks_first(b: Button) -> bool:
+	if b == null or not _save_exists():
+		return false
+	if _asked == b:
+		return Time.get_ticks_msec() - _asked_at < ASK_MS
+	_asked = b
+	_asked_at = Time.get_ticks_msec()
+	var said := b.text
+	b.text = Strings.t("start_over")
+	b.focus_exited.connect(func() -> void:
+		b.text = said
+		_asked = null, CONNECT_ONE_SHOT)
+	return true

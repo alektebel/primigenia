@@ -111,13 +111,32 @@ vec3 godot_albedo(vec3 lin) {
 #endif
 }
 
+global uniform float moon_k;         // 0 by day, 1 at night: the share the clock has taken from the sun (day_night.gd)
+// The world by night against its old self: it was as bright as midday, so no creature stood out. Under 40 % of midday (test_night_light.gd); ground over 0.10 on the
+// screen and the creature 1.25 times the ground (valley_look_shots.gd check=1).
+const float LIT_NIGHT_FILL = 0.44;
+
+// valley-look: one light for both paths. In Forward+ the engine lights the world (LIT_TIER) with the same sun, ambient and tone map as the self-lit path uses for
+// creatures and painted trees (look.gd CREATURE_*). The self-lit ground takes that light as about 1; the engine gives flat ground at 12:30
+// 4.4 x (1, .81, .60) x sin 38 + 1.5 x (.62, .75, .92) = (3.6, 3.3, 3.0), against the palette's own ramp 1.08 x LIT = (1.19, 1.11, 0.97): a ratio of 0.33 in all three.
+const float LIT_K = 0.33;
+vec3 lit_albedo(vec3 lin) {
+	return godot_albedo(min(lin * LIT_K, vec3(0.95)));
+}
+// Night and dusk: the self-lit world keeps a grey readable fill (sun_color, ambient_color of the night palette) that no moon of the engine gives. The engine-lit
+// one adds the same fill as EMISSION, by the share the clock has taken from the sun (moon_k: 0 by day, 1 at night), so both show the same grey night.
+vec3 lit_fill(vec3 lin) {
+	vec3 c = mix(vec3(dot(lin, vec3(0.2126, 0.7152, 0.0722))), lin, mix(0.3, 1.0, sun_vis));
+	return godot_albedo((c * sun_color + ambient_color) * moon_k * LIT_NIGHT_FILL);
+}
+
 // Linear scene colour -> value to write to ALBEDO so the screen shows the hero's display colour.
 vec3 scene_out(vec3 lin, vec3 wp, vec3 cam) {
 	// Moonlight is nearly colourless: the night world keeps a third of its chroma (sun_vis 0 at night, 1 by day).
 	// Dawn and dusk (warm low sun: sun_color red over blue) calm the world's chroma, hue kept: the warm key made the grass over-saturated.
 	float warm_key = smoothstep(0.1, 0.5, sun_color.r - sun_color.b);
 	lin = mix(vec3(dot(lin, vec3(0.2126, 0.7152, 0.0722))), lin, mix(0.3, 1.0, sun_vis) * mix(1.0, 0.8, warm_key));
-	return godot_albedo(tm_inv(srgb_decode(aerial(srgb_encode(tm(lin * sun_color + ambient_color)), wp, cam))));
+	return godot_albedo(tm_inv(srgb_decode(aerial(srgb_encode(tm((lin * sun_color + ambient_color) * mix(1.0, LIT_NIGHT_FILL, moon_k))), wp, cam))));
 }
 
 // A colour already in display space (sky dome, hero ShaderMaterials) -> ALBEDO/COLOR.

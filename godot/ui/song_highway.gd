@@ -90,7 +90,7 @@ func _text(p: Vector2, t: String, sz: float, col: Color, centre := true) -> void
 	var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
 	var at := p - Vector2(w * 0.5 if centre else 0.0, 0.0)
 	draw_string_outline(f, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, int(Style.u(5.0)), Color(0, 0, 0, 0.85 * col.a))
-	draw_string(f, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
+	Style.put(self, f, at, t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, col)
 
 # --- drawing ------------------------------------------------------------------------------------------------------
 
@@ -197,7 +197,7 @@ func _draw_pad(s: int, lane: int, wall: int) -> void:
 		draw_polygon(PackedVector2Array([Vector2(r.position.x, hy + 4.0), Vector2(r.end.x, hy + 4.0), Vector2(r.end.x, top), Vector2(r.position.x, top)]), PackedColorArray([cl, cl, cz, cz]))
 	draw_rect(r, Color(col.r, col.g, col.b, 0.28 + 0.5 * maxf(press, lit)))
 	draw_rect(r, Color(1, 1, 1, 0.55 + 0.4 * maxf(press, lit)), false, 2.0)
-	_text(c + Vector2(0, Style.u(7.0)), "%s  %s" % [LANE_KEYS[lane], LANE_NAMES[lane]], 15.0, Color.WHITE)
+	_text(c + Vector2(0, Style.u(7.0)), LANE_KEYS[lane], 17.0, Color.WHITE)
 	if lit > 0.01:                                    # the creature's sung note: a ring that opens over the pad, and a ghost gem
 		draw_arc(Vector2(c.x, hy), Style.u(30.0) * (1.0 + 0.4 * (1.0 - lit)), 0.0, TAU, 32, Color(1, 1, 1, 0.8 * lit), 3.0)
 		_draw_gem(lane, Vector2(c.x, hy - Style.u(22.0) * (1.0 - lit)), Style.u(14.0), Color(1, 1, 1), 0.55 * lit)
@@ -274,16 +274,13 @@ func _draw_trust(hy: float, n: int) -> void:
 	draw_rect(Rect2(x0, y, w, Style.u(10.0)), Color(0, 0, 0, 0.7))
 	draw_rect(Rect2(x0, y, w * clampf(trust / BOND_TRUST, 0.0, 1.0), Style.u(10.0)), Palette.LICHEN)
 	draw_rect(Rect2(x0, y, w, Style.u(10.0)), Color(1, 1, 1, 0.75), false, 1.5)
-	var label := Strings.t("song_trust", [int(trust), int(BOND_TRUST)])
-	if bonded or trust >= BOND_TRUST:
-		label = Strings.t("song_press_u")
-	_text(Vector2(_centre_x(), y + Style.u(30.0)), label, 15.0, Color(1, 1, 0.9))
+	if bonded or trust >= BOND_TRUST:      # the bar says how much trust; the only words are what to press when it is full
+		_text(Vector2(_centre_x(), y + Style.u(30.0)), Strings.t("song_press_u"), 15.0, Color(1, 1, 0.9))
 	# three misses and it walks off: three pips
 	var misses := int(song.get("misses", 0))
 	for k in 3:
 		var p := Vector2(x0 + w + Style.u(14.0), y + Style.u(5.0) - Style.u(14.0) * float(k - 1))
 		draw_circle(p, Style.u(5.0), Color(1.0, 0.4, 0.35, 0.95) if k < misses else Color(1, 1, 1, 0.18))
-	_text(Vector2(_centre_x(), y + Style.u(50.0)), Strings.t("song_keys"), 13.0, Color(1, 1, 1, 0.6))
 
 func _draw_combo(wall: int, ty: float) -> void:
 	if combo < 2:
@@ -291,4 +288,3 @@ func _draw_combo(wall: int, ty: float) -> void:
 	var u := ease_out(float(wall - combo_t) / 1000.0 / Style.dur(0.16))
 	var sz := 30.0 * (1.0 + 0.12 * (1.0 - u))         # settles from 1.12 to 1.0
 	_text(Vector2(_centre_x(), ty + Style.u(44.0)), "x%d" % combo, sz, Color(1, 0.95, 0.6))
-	_text(Vector2(_centre_x(), ty + Style.u(62.0)), Strings.t("song_combo"), 13.0, Color(1, 1, 1, 0.7))

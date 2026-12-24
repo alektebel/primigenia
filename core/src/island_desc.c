@@ -196,7 +196,7 @@ int cp_island_prepare(CpIslandDesc *d)
             if (ne + spans * (spline ? CP_ISL_SPLINE_SEG : 1) > CP_ISL_MAX_EVAL) return CP_TERR_ERR_ISL_LIMIT;
             for (int s = 0; s < spans; s++, ni++) {
                 const CpIslandPoint *a = &d->pt[f->pt0 + s], *b = a + 1;
-                int last = s + 2 == f->npts, nseg = spline ? CP_ISL_SPLINE_SEG : 1;
+                int last = s + 2 == f->npts, nseg = !spline ? 1 : (f->flags & CP_ISL_F_OVER) ? CP_ISL_OVER_SEG : CP_ISL_SPLINE_SEG;
                 float P[4][4] = {{0}}, cur[4] = {0}, nxt[4] = {0}, travelled = 0.f;
                 if (spline) {
                     cp_ctrl(d, f, s, P[1]); cp_ctrl(d, f, s + 1, P[2]);
@@ -212,7 +212,7 @@ int cp_island_prepare(CpIslandDesc *d)
                     if (spline) {
                         float dx, dy;
                         if (g + 1 == nseg) { nxt[0] = P[2][0]; nxt[1] = P[2][1]; nxt[2] = P[2][2]; nxt[3] = P[2][3]; }
-                        else cr_eval((const float (*)[4])P, (float)(g + 1) / (float)CP_ISL_SPLINE_SEG, nxt);
+                        else cr_eval((const float (*)[4])P, (float)(g + 1) / (float)nseg, nxt);
                         e->x0 = cur[0]; e->y0 = cur[1]; e->x1 = nxt[0]; e->y1 = nxt[1];
                         e->w = (cur[2] + nxt[2]) * 0.5f; if (e->w < 0.1f) e->w = 0.1f;
                         e->h = cur[3]; e->h2 = nxt[3];
@@ -225,7 +225,7 @@ int cp_island_prepare(CpIslandDesc *d)
                         e->w = f10(a->hw_dm);
                         e->h = f100(a->h_cm); e->h2 = f100(b->h_cm);
                     }
-                    if (f->kind == CP_ISL_RANGE) { e->w2 = 0.f; e->k = f1000(f->k); }
+                    if (f->kind == CP_ISL_RANGE) { e->w2 = (f->flags & CP_ISL_F_OVER) ? 1.f : 0.f; e->k = f1000(f->k); }   /* w2 of a RANGE: 1 = stands on the plateaus */
                     else { e->w2 = f10(f->along_dm); e->k = ((f->flags & CP_ISL_F_SEA) && last && g + 1 == nseg) ? 1.f : 0.f; }
                 }
             }
@@ -327,9 +327,11 @@ static int validate_features(CpIslandDesc *d, Rd *r)
         int poly = f->kind == CP_ISL_RANGE || f->kind == CP_ISL_CHANNEL;
         if (bad(r, f->kind < CP_ISL_MASSIF || f->kind > CP_ISL_CONE)) return r->err;
         if (bad(r, !in_int(f->x_dm) || !in_int(f->y_dm) || !in_int(f->across_dm) || !in_int(f->along_dm) || !in_int(f->h_cm) || !in_int(f->k))) return r->err;
-        if (bad(r, (f->flags & ~(CP_ISL_F_SEA | CP_ISL_F_RIVER | CP_ISL_F_SPLINE)) != 0)) return r->err;
+        if (bad(r, (f->flags & ~(CP_ISL_F_SEA | CP_ISL_F_RIVER | CP_ISL_F_SPLINE | CP_ISL_F_OVER)) != 0)) return r->err;
         if (bad(r, (f->flags & CP_ISL_F_SPLINE) && !poly)) return r->err;            /* splines are for polylines */
         if (bad(r, (f->flags & CP_ISL_F_SEA) && f->kind != CP_ISL_CHANNEL)) return r->err;
+        if (bad(r, (f->flags & CP_ISL_F_RIVER) && f->kind != CP_ISL_CHANNEL)) return r->err;
+        if (bad(r, (f->flags & CP_ISL_F_OVER) && f->kind != CP_ISL_RANGE)) return r->err;
         if (poly) {
             if (bad(r, f->npts < 2 || f->pt0 < 0 || f->pt0 > d->npt || f->npts > d->npt - f->pt0)) return r->err;
             for (int s = 0; s < f->npts; s++) {

@@ -117,7 +117,7 @@ static void replay(void) {
     quiet(); w.player.hp = 10; w.heal_t = 37;
     uint8_t *snap = malloc(cp_stage_snapshot_size());
     assert(cp_stage_snapshot(&w, snap, cp_stage_snapshot_size()) > 0);
-    assert(CP_STAGE_SNAPSHOT_VERSION == 26);
+    assert(CP_STAGE_SNAPSHOT_VERSION == 27);
     assert(cp_stage_restore(&w2, snap, cp_stage_snapshot_size(), NULL) == 0);
     assert(cp_stage_hash(&w2) == cp_stage_hash(&w));
     for (int i = 0; i < 300; i++) { cp_stage_step(&w, NULL); cp_stage_step(&w2, NULL); assert(w.hash == w2.hash && w.player.hp == w2.player.hp); }
@@ -125,9 +125,29 @@ static void replay(void) {
     uint64_t fresh = cp_stage_hash(&w); w.heal_t = 5; assert(cp_stage_hash(&w) != fresh);
     w.heal_t = 0; assert(cp_stage_hash(&w) == fresh);
     free(snap);
-    PASS("replay and snapshot 26 identical; the clock is hashed only while not 0");
+    PASS("replay and snapshot 27 identical; the clock is hashed only while not 0");
+}
+/* R6 (review-rules): whoever comes to a fight tired keeps its own maximum: it recovers past the level it came with. Player and foe alike. */
+static void tired_entry(void) {
+    mk(3, 3);
+    w.player.stamina = 15; w.wild[0].stamina = 15;
+    assert(!cp_stage_command(&w, "attack #1 bite"));
+    for (int i = 0; i < 40 && w.active < 0; i++) cp_stage_step(&w, NULL);
+    assert(w.active == 0);
+    assert(w.combat.c[0].prof.stamina == w.player.profile.stamina && w.combat.c[1].prof.stamina == w.wild[0].profile.stamina);
+    assert(w.combat.c[0].stamina < 30 && w.combat.c[1].stamina < 30);      /* it does come tired */
+    float best[2] = { 0, 0 };
+    for (int i = 0; i < 400 && w.active >= 0; i++) {
+        CpStageInput rest = { .verb = CP_STAGE_WAIT };
+        cp_stage_step(&w, &rest);
+        w.player.hp = w.combat.c[0].hp = w.player.profile.hp;              /* nobody dies: only the breath is looked at */
+        for (int k = 0; k < 2; k++) if (w.combat.c[k].stamina > best[k]) best[k] = w.combat.c[k].stamina;
+    }
+    assert(best[0] > 90 && best[1] > 15.5f);
+    PASS("R6 a fighter that comes tired (15 stamina) recovers to its own maximum inside the fight, player and foe");
 }
 int main(void) {
+    tired_entry();
     numbers(); after_fight(); engaged(); down(); eating(); replay();
     puts("heal: all passed");
     return 0;

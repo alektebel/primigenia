@@ -23,6 +23,7 @@ var mineral := 0
 var recipe_seen := false
 var food_frac := 0.7
 var stamina_frac := 1.0
+const REST_CAP := 0.6               # world.h CP_HEAL_CAP
 var hp := 0.0
 var hp_max := 1.0
 var food := 0
@@ -346,6 +347,9 @@ func _draw_lines() -> void:
 		_bright["health"] = pulse
 		_act["health"] = 0.0
 	_line("health", _shown_hp, hcol, "health", thick)
+	if hp_frac < 0.995:                  # rest fills it up to this notch (world.h CP_HEAL_CAP); past it only food does
+		var nx := Style.u(LINE_X) + Style.u(LINE_LEN) * REST_CAP
+		Style.line(self, Vector2(nx, line_y("health") - Style.u(4.0)), Vector2(nx, line_y("health") + Style.u(4.0)), Color(Palette.BONE, 0.9 * sign_alpha("health")), Style.u(1.6))
 	var fcol := Palette.OCHRE
 	if food_frac < 0.10:
 		fcol = Palette.EMBER_HOT

@@ -91,10 +91,10 @@ func t_category_bar() -> void:
 		ok(ui.category_info_text(cat).contains("Aún no" if es else "no part"), "empty category says so (%s)" % lg)
 		ok(ui.category_info_text(cat).contains("descubrir" if es else "discover"), "empty category says what unlocks the parts (%s)" % lg)
 		ui.palette_buttons[ui.parts_db.ids_in(cat)[0]].visible = true
-		ok(ui.category_info_text(cat).begins_with("1 pieza." if es else "1 part."), "one-part category says 1 part (%s)" % lg)
-		ok(ui.category_info_text(cat).contains("descubrir" if es else "discover"), "and what unlocks the rest (%s)" % lg)
+		ok(ui.category_info_text(cat).begins_with("1 / "), "one-part category says 1 of how many (%s)" % lg)
 		ui.update_category_info()
 		ui.select_category(cat)
+		ok(ui.cat_info.tooltip_text.contains("peleas" if es else "fights"), "and, under the pointer, what unlocks the rest (%s)" % lg)
 		ok(ui.cat_info.text == ui.category_info_text(cat), "the palette shows the line (%s)" % lg)
 	ui.set_lang("es")
 
@@ -151,12 +151,12 @@ func t_head_drop() -> void:
 			same = same and is_equal_approx(float(m.doc["parts"][k]["t"]), float(before_parts[k]["t"])) and is_equal_approx(float(m.doc["parts"][k]["ang"]), float(before_parts[k]["ang"]))
 		ok(same, "%s: head parts keep t and ang through save and reload" % seed_name)
 
-## A244: the creature the player hatches as (Starter E, the first-loop starter) is a body, one mouth and one pair of legs: no eyes, no spike, no tail weapon.
+## A244, with eyes put back (owner 2026-12-23, "put eyes on our creature"): the creature the player hatches as (Starter E, the first-loop starter) is a body,
+## one mouth, one pair of eyes and its legs: no spike, no tail weapon.
 func t_starter_blank() -> void:
 	m.new_from_seed("Starter E")
 	var kinds: Array = []
 	for p in m.doc["parts"]:
 		kinds.append(p["type"])
 	kinds.sort()
-	ok(kinds == ["fauces", "pata", "pata"], "the starter carries a mouth and two legs only (%s)" % str(kinds))
-	ok(not kinds.has("ojo"), "the starter has no eye part")
+	ok(kinds == ["fauces", "ojo", "pata", "pata"], "the starter carries a mouth, eyes and two legs only (%s)" % str(kinds))

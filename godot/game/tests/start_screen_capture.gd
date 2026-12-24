@@ -65,10 +65,7 @@ func _run() -> void:
 	var save_path := "%s/%s.json" % [Scenario.save_dir, Scenario.SAVE_SLOT]
 	var made_save := save and not FileAccess.file_exists(save_path)
 	if made_save:
-		DirAccess.make_dir_recursive_absolute(Scenario.save_dir)
-		var f := FileAccess.open(save_path, FileAccess.WRITE)
-		f.store_string("{}")
-		f.close()
+		load("res://game/tests/save_fixture.gd").put()
 	root.content_scale_size = Vector2i(1280, 720)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND

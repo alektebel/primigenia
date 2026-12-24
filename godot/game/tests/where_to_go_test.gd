@@ -20,6 +20,8 @@ func _init() -> void:
 	eq(q.marker(st), Vector2(30.0, 0.0), "marker() is still the first open task")
 	while String(q.current().get("id", "")) != "evolve" and not q.finished():
 		q.skip()
-	eq(q.markers(st), [Vector2(1.0, 2.0)], "the last task points at the home nest")
+	eq(q.markers(st), [Vector2(1.0, 2.0)], "the growth points at the home nest")
+	q.skip()
+	eq(q.markers(st), [Vector2(2.0, -134.0)], "the last task points at the overlook of the pass")
 	print("where-to-go: %d checks, %d failures" % [checks, fails])
 	quit(1 if fails else 0)

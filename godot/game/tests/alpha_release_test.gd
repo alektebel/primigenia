@@ -81,22 +81,18 @@ func _run() -> void:
 	f = FileAccess.open(base + ".json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(j))
 	f = null
-	var before := FileAccess.get_file_as_bytes(snap)
+	var before := FileAccess.get_file_as_bytes(base + ".json")
 	var mm = MainMenu.new()
 	root.add_child(mm)
 	await process_frame
 	check(mm.version_label != null and mm.version_label.text == game.VERSION and game.VERSION == "0.1.0-alpha", "the main menu shows the one version constant")
 	game.settings.language = "en"
-	mm.continue_game()
-	check(mm.notice_label.text == "This save is from an older version. Start a new game.", "old save: one English line: '%s'" % mm.notice_label.text)
-	game.settings.language = "es"
-	mm.notice_label.text = ""
-	mm.continue_game()
-	check(mm.notice_label.text == Strings.t("save_old") and mm.notice_label.text.begins_with("Esta partida"), "old save: the Spanish line")
-	check(game.pending_scenario.is_empty() and FileAccess.get_file_as_bytes(snap) == before, "old save: nothing loaded, file untouched")
-	check(not mm.notice_label.text.contains("newer"), "no engine text")
+	check(mm.continue_button == null and mm.play_button != null, "old save: no Continue, no words, only Start")
+	var aside := Array(DirAccess.get_files_at(Scenario.save_dir)).filter(func(n): return n.begins_with("slot1.old-"))
+	check(aside.size() == 1 and FileAccess.get_file_as_bytes(Scenario.save_dir + "/" + aside[0]) == before, "old save: its file is set aside as it was (%s)" % str(aside))
+	check(game.pending_scenario.is_empty(), "old save: nothing loaded")
 	mm.queue_free()
-	DirAccess.remove_absolute(base + ".json")
+	DirAccess.remove_absolute(Scenario.save_dir + "/" + aside[0])
 	DirAccess.remove_absolute(snap)
 	# 4. pause menu
 	var m = Menu.new()
@@ -105,7 +101,7 @@ func _run() -> void:
 	var was: bool = dev.enabled
 	dev.enabled = false
 	check(m.notes_slot() and m.item_enabled("questions"), "without dev tools the questions slot is the notes-folder button")
-	check(Strings.t("note_how").contains("N") and Strings.t("notes_folder") != "notes_folder", "the menu says how to leave a note and has the folder label")
+	check(Strings.t("end_notes").contains("N") and Strings.t("notes_folder") != "notes_folder", "the menu says how to leave a note and has the folder label")
 	check(m.notes_folder().ends_with("notes") and m.notes_folder() != "", "notes folder path: %s" % m.notes_folder())
 	check(game.FEEDBACK_URL == "", "no feedback URL given: the menu shows no link")
 	dev.enabled = was
@@ -122,7 +118,7 @@ func _run() -> void:
 		game.settings.language = lang
 		c.show_card()
 		check(c.open and c.visible and game.modal_open, "end card opens (%s)" % lang)
-		check(c.title.text != "" and c.body.text.contains("alpha") or lang == "es", "end card text (%s): %s" % [lang, c.title.text])
+		check(c.title.text.contains("alpha" if lang == "en" else "alfa") and c.body.text != "", "end card text (%s): %s" % [lang, c.title.text])
 		check(c.notes.text.contains("N"), "end card says how to send notes (%s)" % lang)
 		c.keep_button.pressed.emit()
 		check(not c.open and not game.modal_open, "keep playing closes it (%s)" % lang)

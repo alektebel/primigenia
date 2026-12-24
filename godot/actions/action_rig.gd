@@ -17,6 +17,13 @@ static func apply_parts(c, act: Dictionary) -> void:
 		if h.has("jaw") and h.jaw is Node3D:
 			var gape: float = GAPE.get(str(e.type), 1.0)
 			h.jaw.rotation.x = 0.06 + (jaw_a - 0.06) * gape
+			var gape_max := float(h.jaw.get_meta("gape_max", 0.0))   # a skull mouth names its own largest opening (mouth_looks.gd `gape`)
+			if gape_max > 0.0:
+				h.jaw.rotation.x = gape_max * clampf((jaw_a - 0.06) / 0.75, 0.0, 1.0)
+			if h.jaw.has_meta("bone"):   # mouth v3: the jaw is a bone of the skeleton; the node above carries the rigid parts (teeth, tongue)
+				var sk: Skeleton3D = h.jaw.get_meta("skeleton")
+				var jb: int = h.jaw.get_meta("bone")
+				sk.set_bone_pose_rotation(jb, sk.get_bone_rest(jb).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, h.jaw.rotation.x))
 		if h.has("pinch"):
 			for q in h.pinch:
 				q.rotation.y = float(q.get_meta("sx", 1.0)) * (0.25 - jaw_a * 1.1)
