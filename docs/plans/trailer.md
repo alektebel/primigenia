@@ -75,3 +75,16 @@ Cost, measured by the cinematics agent on 2026-12-24 with the machine overloaded
 
 - The closing image is not chosen yet. If the owner picks the one where the camera rises over the pass and shows the island (cinematics agent's option A), the trailer could end on it instead of on black: ask then. It shows land the alpha does not let you reach.
 - A vertical cut for phones only if the owner asks.
+
+## Second storyboard (2026-12-25)
+
+The owner asked the cinematics agent whether the trailer could be cooler; the first cut retells the alpha in order and reads flat. Second version, for the owner to compare (D-49): https://claude.ai/artifact/2jx6MA68ee1HAGYuqTT8J6, built by `~/Desarrollo/cpore-refs/trailer/make_board2.py`. Still 50 s, now 25 shots. If the owner picks it, it replaces the shot list above.
+
+What changes:
+1. It opens on black with one enormous footstep and a trembling nest, so the giant is felt 40 s before it is seen.
+2. The chase and the three fights are filmed with low cameras and no game screen. The song and the creator keep the real screen, so it still reads as a game.
+3. One rhythm: heartbeat, footfalls, drums, bites on the beat, then silence when the giant turns its head. Still only the game's own sounds.
+4. Evolving is the high point: four quick cuts of the same pose with a different body.
+5. It ends on the closing film's island shot (cinematics option A), then the name. That shows land the alpha does not reach; the owner decides.
+
+Extra cost over the first cut: new cameras for three fights and four extra bodies for the evolving cuts.
