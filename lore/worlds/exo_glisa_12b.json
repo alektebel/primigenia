@@ -1,0 +1,189 @@
+{
+  "schema": "cpore.world/1",
+  "id": "exo_glisa_12b",
+  "kind": "exoplanet",
+  "system": {
+    "star": "Gliese 12 (M4 V)",
+    "position": "Solar neighbourhood, 39.82 ly from Sol; Galactic thin disc",
+    "distance_ly_from_sol": 39.82
+  },
+  "name": {
+    "en": "Glisa 12b",
+    "es": "Glisa 12b"
+  },
+  "status": "draft",
+  "facts": [
+    {
+      "id": "F1",
+      "group": "star",
+      "claim": "Gliese 12 is an M4 V dwarf with an effective temperature of 3328 K and a luminosity of 0.00728 Lsun, about 0.7% of the Sun's output.",
+      "justification": "Measured stellar parameters from the discovery paper and the NASA Exoplanet Archive; the low luminosity sets a dim, red daylight and a close-in habitable zone.",
+      "status": "active",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "real.star_teff_k"
+      },
+      "value": 3328,
+      "unit": "K",
+      "consequences": [
+        "Daylight carries little visible flux, so eyes must be large or NIR-shifted (F2).",
+        "The star burns for tens of Gyr, giving slow evolution time.",
+        "The habitable zone lies close in, so any temperate world is tidally stressed (F6)."
+      ],
+      "refs": [
+        "kuzuhara_2024_gliese12b",
+        "france_2016_muscles"
+      ]
+    },
+    {
+      "id": "F2",
+      "group": "star",
+      "claim": "The stellar spectrum peaks near 871 nm, so most flux is near-infrared and the visible band is a minority of the light.",
+      "justification": "Wien displacement from the measured 3328 K photosphere; the peak is near-infrared, not visible.",
+      "status": "active",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "stellar_peak_wavelength_m"
+      },
+      "value": 8.71e-07,
+      "unit": "m",
+      "consequences": [
+        "NIR-sensitive pigments and heat sense are favoured over colour vision.",
+        "Visible colours are muted and low-contrast.",
+        "Present-day UV is weak, so UV damage is modest."
+      ],
+      "refs": [
+        "france_2016_muscles",
+        "kiang_2007_photosynthesis",
+        "kuzuhara_2024_gliese12b"
+      ]
+    },
+    {
+      "id": "F5",
+      "group": "orbit",
+      "claim": "The planet receives 1.62 S_earth, near or past the optimistic inner edge of the habitable zone, where models place that edge anywhere from ~0.8 to ~1.1 S_earth.",
+      "justification": "Instellation derived from the measured orbit and luminosity; the inner edge depends on CO2, water and cloud assumptions (Kasting 1993; Kopparapu 2013), so it is a range, not a threshold.",
+      "status": "active",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "real.insolation_searth"
+      },
+      "value": 1.62,
+      "unit": "S⊕",
+      "consequences": [
+        "Surface water is marginal and the climate runs hot.",
+        "Small albedo or cloud changes flip the world between habitable and runaway.",
+        "Life is pushed to nightside cold traps, poles or the subsurface."
+      ],
+      "refs": [
+        "kopparapu_2013_habitable_zones",
+        "kasting_1993_habitable_zones",
+        "kuzuhara_2024_gliese12b"
+      ]
+    },
+    {
+      "id": "F12",
+      "group": "climate",
+      "claim": "Zero-albedo equilibrium temperature is 314.6 K; with albedo 0.3 it falls to 287.3 K, and 359.1 K comes from a 1.25x greenhouse factor used as a scenario knob, not a radiative model output.",
+      "justification": "The zero-albedo value is the archive figure; the other two are arithmetic on the same orbit, and the greenhouse multiplier is a free parameter, not a computed result.",
+      "status": "active",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "real.teq_k"
+      },
+      "value": 314.6,
+      "unit": "K",
+      "consequences": [
+        "With any realistic albedo the surface is cooler than 314.6 K.",
+        "The 359 K case is a choice that must be defended by cloud physics (F27).",
+        "A 300-330 K cloud deck requires an explicit lapse-rate structure."
+      ],
+      "refs": [
+        "kuzuhara_2024_gliese12b",
+        "kasting_1993_habitable_zones"
+      ]
+    },
+    {
+      "id": "F17",
+      "group": "atmosphere",
+      "claim": "Free oxygen is 0% in both branches, so fire, aerobic respiration and any oxygen-based technosphere are excluded.",
+      "justification": "An anoxic CO2 atmosphere is the working assumption; the flammability threshold work (Belcher 2008) shows how far below modern O2 combustion dies, and abiotic O2 from water loss would be a detectable biosignature that is not claimed.",
+      "status": "active",
+      "provenance": {
+        "council": "planet drafts + peer reviews + astrobio referee, merged by the council chair",
+        "derivation_key": "o2_pct"
+      },
+      "value": 0,
+      "unit": "%",
+      "consequences": [
+        "Metabolism must terminate on sulfur or iron rather than O2 (F24).",
+        "No combustion, so no fire-based technology at any tier.",
+        "Any oxygen rise would be an observable signal, not a background condition."
+      ],
+      "refs": [
+        "belcher_2008_oxygen",
+        "catling_2017_atmospheric_evolution",
+        "luger_2015_water_loss"
+      ]
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-11-24",
+      "who": "autoloop",
+      "what": "world canon drafted by the council chair from 5 facts (planet drafts, peer reviews, astrobio referee)"
+    }
+  ],
+  "real": {
+    "pl_name": "Gliese 12 b",
+    "iau_name": null,
+    "host": "Gliese 12",
+    "retrieved": "2026-11-21T13:44Z",
+    "source": "NASA Exoplanet Archive pscomppars",
+    "data_file": "lore/exoplanets/exoplanets-40.json",
+    "star_spectral_type": "M4 V",
+    "star_teff_k": 3328.0,
+    "star_mass_msun": 0.255,
+    "star_radius_rsun": 0.265,
+    "star_luminosity_lsun": 0.00728,
+    "star_age_gyr": 7.0,
+    "star_metallicity_dex": -0.24,
+    "star_activity": "log R'HK = -5.62: quiet; rotation 85.0 d",
+    "mass_earth": 0.95,
+    "radius_earth": 0.93,
+    "density_gcc": 6.4,
+    "gravity_g": 1.1,
+    "orbital_period_d": 12.761418,
+    "semi_major_axis_au": 0.067,
+    "eccentricity": 0.24,
+    "insolation_searth": 1.62,
+    "teq_k": 314.6,
+    "tidal_locking": "likely",
+    "atmosphere": null,
+    "atmosphere_status": null,
+    "distance_ly": 39.82,
+    "discovery_year": 2024,
+    "discovery_method": "Transit",
+    "discovery_ref": "Kuzuhara et al. 2024",
+    "confidence": {
+      "mass_earth": "measured",
+      "radius_earth": "measured",
+      "density_gcc": "measured",
+      "gravity_g": "derived",
+      "tidal_locking": "estimated",
+      "teq_k": "measured"
+    },
+    "nulls": {
+      "atmosphere": "no measured atmosphere published (as of retrieval); unknown"
+    }
+  },
+  "biochem_hint": {
+    "class": "sulfuric_acid_carbon",
+    "solvent": "concentrated sulfuric-acid cloud droplets",
+    "backbone": "carbon",
+    "confidence": "speculative",
+    "why": "1.62 S_earth (between Earth and Venus) and Teq ~315 K: the planet sits where a runaway greenhouse is a live possibility; if it went Venus-like, the habitable niche is the acid cloud deck, so carbon chemistry in concentrated H2SO4 is the candidate (speculative; atmosphere unknown)."
+  },
+  "exo_kind": "temperate_rocky_hz",
+  "derivation_file": "lore/worlds/exo_glisa_12b.derivation.json"
+}
