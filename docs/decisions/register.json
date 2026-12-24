@@ -17182,5 +17182,299 @@
     }
    }
   ]
+ },
+ {
+  "id": "A260",
+  "date": "2026-12-24",
+  "title": "Creature creator for the alpha: nineteen answers and three packages",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A260.1",
+    "text": "Creator work aims at the alpha's one real use: open, place the earned part, evolve.",
+    "area": "creator",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.2",
+    "text": "Reference is the hand feel of Spore's creature creator; rules, art, layout and sounds are our own.",
+    "area": "creator",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.3",
+    "text": "Alpha player adds, moves and resizes earned parts; the body is not reshaped.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.4",
+    "text": "A silly placement slides to the nearest valid spot; none may break walking or poke through the body.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.5",
+    "text": "Placement is looks only; one fixed effect per part.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.6",
+    "text": "The world is fully paused while the creator is open.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.7",
+    "text": "Closing without evolving cancels silently and returns the DNA; only the evolve button commits.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.8",
+    "text": "No instructions written in the creator; the Cosmético label on the earned spike goes.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.9",
+    "text": "A selected part shows one thin arc to turn it; the wheel sets its size.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.10",
+    "text": "Weapons are drawn about twice as big on small bodies (starting value); amends A73.1.",
+    "area": "look",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.11",
+    "text": "Camera stays put after an edit unless the body leaves the view; zoom goes to the pointer.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.12",
+    "text": "Palette stays open after a drop until the player works on the body.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.13",
+    "text": "Tabs open on click.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.14",
+    "text": "Entering and leaving the creator fade in at most 0.2 s.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.15",
+    "text": "A part dropped near the middle line becomes one centred part.",
+    "area": "creator",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.16",
+    "text": "A part the player cannot pay for stays in the panel, shakes and its price turns red.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.17",
+    "text": "Taking a part off makes the creature shiver for 0.3 s.",
+    "area": "motion",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.18",
+    "text": "Three creator sounds of our own: take, place, remove.",
+    "area": "audio",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A260.19",
+    "text": "Built as three packages on fix/creator-solid: part follows the hand (under 8 ms a drag step); hand and camera; in, out and the reward.",
+    "area": "creator",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   }
+  ]
  }
 ]

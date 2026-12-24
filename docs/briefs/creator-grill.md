@@ -14,3 +14,21 @@ The owner asked (2026-12-24): "put some agents to work in order to make the crea
 | Q8 | No instructions written in the creator: it teaches by showing; part names and prices are the only words (A256)? | Yes |
 
 Next rounds (to ask once round 1 and the reports are in): which handles a part gets; mirroring rules at the midline; what the camera does; undo depth and keys; what the creature does while being edited; price feedback when DNA is short; the evolve moment and the hand-over to the evolving cinematic; sound; the work packages from `docs/plans/creator-smooth.md`.
+
+## Answers (2026-12-24)
+
+After round 2 was put (Q9 to Q19, from `plan/creator-ref:docs/plans/creator-smooth.md`), the owner answered "yeah fix em". Claude reads this as yes to the recommendation of every question in rounds 1 and 2 and as the go-ahead to build the three packages; the owner did not answer question by question. Recorded as A260.
+
+| # | Question | Answer taken |
+|---|---|---|
+| Q9 | Handles on a part | One thin arc to turn; the wheel for size |
+| Q10 | First spike's size | Weapons about twice as big on small bodies (amends A73.1) |
+| Q11 | Camera after an edit | Stays put unless the body leaves the view |
+| Q12 | Palette after a drop | Stays open until the player works on the body |
+| Q13 | Tabs | Open on click |
+| Q14 | Entering and leaving | A fade of at most 0.2 s |
+| Q15 | Middle line | A part near the middle becomes one centred part (as now) |
+| Q16 | A part the player cannot pay for | Stays in the panel, shakes, price turns red; no sentence |
+| Q17 | Taking a part off | The creature shivers for 0.3 s |
+| Q18 | Sounds | Three of our own: take, place, remove |
+| Q19 | Order | Package 1 first; all three are being built |
