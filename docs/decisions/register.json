@@ -17771,5 +17771,74 @@
     }
    }
   ]
+ },
+ {
+  "id": "A265",
+  "date": "2026-12-24",
+  "title": "Combat in the alpha: dodge taught by the first fight, mound as a group fight, herd before mound, a fight after evolving",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A265.1",
+    "text": "The first fight teaches the dodge: the thief warns before it strikes; a dodge leaves it open and the player's bite then does more damage; no text.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A265.2",
+    "text": "The raider mound is a short group fight: the pack bites with the player.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A265.3",
+    "text": "The game takes the player to the herd before the mound.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A265.4",
+    "text": "One fight after evolving, before the end card, where the spines are felt; the end card never opens during a fight.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   }
+  ]
  }
 ]

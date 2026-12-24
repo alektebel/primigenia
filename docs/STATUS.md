@@ -26,7 +26,7 @@ All agents and both local page servers (ports 8765, 8766) were stopped on 2026-1
 
 It holds `rules/review-batch`, `ui/text-trial`, `ui/review-feel`, `art/alpha-faults`, `world/valley-terrain`, `quest/giant-seen`, `art/nests`, plus fixes made on the branch: licence clean-up, starter eyes, scout in sight at the hatch, herd lockout, click handling, pond trap, overlook trigger, mid-song load, valley exits, light tier without edge smoothing, eggs inside the bowl, bigger hatchling nest. Result note: `docs/briefs/alpha-candidate-4-result.md` on that branch (passes 1 to 4).
 
-First-quest golden on that branch: tick 4015 `013f320e700c9997`. Stage version 11, snapshot 27. **Next free event id 44. Next decision id A265.**
+First-quest golden on that branch: tick 4015 `013f320e700c9997`. Stage version 11, snapshot 27. **Next free event id 44. Next decision id A266.**
 
 Still red there (all older than the merge): camera 1, verb-target 4, ui 1, social 1, heights 2.
 
