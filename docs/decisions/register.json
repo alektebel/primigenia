@@ -17732,5 +17732,44 @@
     }
    }
   ]
+ },
+ {
+  "id": "A264",
+  "date": "2026-12-24",
+  "title": "The alpha enters main as one squashed commit; private release with a key",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A264.1",
+    "text": "The alpha work enters main as one squashed commit; the alpha branches are never pushed.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A264.2",
+    "text": "The alpha is private, reached with a key; the upload needs the owner's explicit go.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
