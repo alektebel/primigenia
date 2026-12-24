@@ -16,10 +16,11 @@ Each agent commits as it goes. Start a fresh Opus agent per row, give it the wor
 | Save and resume | `save-resume`, `fix/save-resume` (from candidate 5 at 4b379ce4) | `docs/briefs/save-resume.md` | Started |
 | Start screen galaxy | `start-galaxy`, `art/start-galaxy` (same base) | `docs/briefs/start-galaxy.md` | Started; three variants for the owner to pick |
 | Pause screen, name and icon, laptop speed | `shell`, `ui/alpha-shell` (same base) | `docs/briefs/alpha-shell.md` | Started |
+| Creator body-shape limits (A261) | `creator-limits`, `fix/creator-shape-limits` (from `integration/creator` 7beaa8bb) | `docs/briefs/creator-shape-limits.md` | Started 22:10 (Opus), tracker AL-21: first reruns the creator suites the last agent could not; then shape as looks only in the core, handles that stop inside the survey's box, a leg-length control, parts that keep their spot. No snapshot or stage-version change allowed |
 
 **Queued, no agent yet** (launch as slots free, in this order):
 1. Combat pass on `integration/alpha-candidate-5` after the opening rules report: A265.1 (first fight teaches the dodge), A265.2 (mound as a pack fight), A265.4 (a fight after evolving where the spines are felt; no end card during a fight), A266.3 (fight camera), A266.4 (friends back after death). The opening-rules result note has a section "for the combat pass".
-2. Creator body-shape limits (A261, A263.6) on `integration/creator` after it reports: numbers and seams in `docs/briefs/creator-shape-result.md` on `test/creator-shape` (1c826c74); needs the core to keep the hatched radius so shape is looks only.
+2. (Launched 22:10: creator body-shape limits, see the table.)
 3. Sound page for the owner's ear (A266.2): bite, herd song, giant's call.
 3b. Trailer filming tool (A268, `docs/plans/trailer.md`), after the owner answers D-49 and never ahead of the three above.
 4. Merge into candidate 5, in this order: `integration/creator`, shape limits, `fix/save-resume`, `ui/alpha-shell`, `art/start-galaxy`, `ui/cinematics` (first remove the old jaw picture and tables there and keep candidate 5's jaws in `craneo.gd`; see `delete-git.md` below). Record the first-quest golden ONCE on the merged tree, with every scenario re-made in the same commit.
@@ -29,7 +30,7 @@ Each agent commits as it goes. Start a fresh Opus agent per row, give it the wor
 
 **Package 7**, Linux: `cpore-wt/alpha-candidate-4/build/ship/package-7/primigenia-linux.zip` (sha256 `226f8681…c6e5`), branch `integration/alpha-candidate-4` at 1a940657. The owner played it on 2026-12-24: "now the game is actually funny", then got stuck at the mound (bites landed but nothing showed it; fixed on candidate 5). Left beside it and not removed: `primigenia-linux`, its zip and `sin-ojos` (old packages, about 650 MB; the owner has not answered).
 
-First-quest golden on candidate 4: tick 4015 `013f320e700c9997`. Stage version 11, snapshot 27 (unchanged on candidate 5 so far). **Next free event id 44. Next decision id A269.** Decisions of this session: A262 to A268. Next tracker ids: test AL-21, decision D-50.
+First-quest golden on candidate 4: tick 4015 `013f320e700c9997`. Stage version 11, snapshot 27 (unchanged on candidate 5 so far). **Next free event id 44. Next decision id A269.** Decisions of this session: A262 to A268. Next tracker ids: test AL-22, decision D-50.
 
 ## Waiting on the owner (tracker rows in brackets)
 
@@ -54,7 +55,7 @@ In play: the starter's legs still overlap by up to 2.6 cm when moving; the trot 
 - Pushed 2026-12-24 on the owner's word: main (`claude/v0.1-restore`) and 38 clean old branches.
 - **On GitHub for the trailer and for iterating (A267, owner 2026-12-24 "push everything to the repo"):** clean snapshots, one commit each over main, never the branches themselves: `alpha` = `integration/alpha-candidate-5` (at 51a7688d), `alpha-wip/creator` = `integration/creator`, `alpha-wip/save-resume`, `alpha-wip/start-galaxy`, `alpha-wip/pause-icon` = `ui/alpha-shell`, `alpha-wip/creator-shape`. Not published: `ui/cinematics` (old jaw picture and tables still in its tree). Refresh after each merge or agent report with the checked helper `~/Desarrollo/cpore-refs/audit-2026-12-24/publish_snapshot.sh <local branch> <remote branch> --push` (it builds the tree with `git merge-tree`, runs the licence, key and path checks, commits with `git commit-tree` on top of the remote branch, and refuses to force). If somebody commits on `alpha` on GitHub, fetch and bring it into the local candidate before the next snapshot.
 - Backup of every branch, pushed or not: `/home/diego/Desarrollo/cpore-all-2026-12-24.bundle` (same disk).
-- 51 old worktrees removed (branches kept); 129 GB free.
+- 51 old worktrees removed (branches kept); 129 GB free then. At 22:00 only 74 GB were free: a 16 GB swap file appeared and the agents' worktrees hold about 35 GB in all; the rest was not traced (the machine was too loaded to scan). Check before a night of renders.
 
 ## Web page
 
