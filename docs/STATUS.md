@@ -10,13 +10,13 @@ Three agents were told to commit work in progress and write a handoff before the
 |---|---|---|---|
 | Creator bug hunt (fuzz bot, invariants, fix clear bugs) | `cpore-wt/creator-solid`, `fix/creator-solid` (base 1a940657) | `docs/briefs/creator-solid.md`, `creator-solid-handoff.md` | Opus agent continues; long fuzz run; report |
 | Creator against the reference (audit and plan only, no code) | `cpore-wt/creator-ref`, `plan/creator-ref` (base 1a940657) | `docs/briefs/creator-ref.md`, `creator-ref-handoff.md`; reference sheets outside the repo in `~/Desarrollo/cpore-refs/creator-audit-2026-12-24/` | Opus agent finishes `docs/plans/creator-smooth.md` with owner questions |
-| Cinematics at 720p for the web page | `cpore-wt/cinematics`, `ui/cinematics` | `docs/briefs/cinematics-web-handoff.md`; files in `build/web/` | Finish renders; then put them on the site work tree; Claude checks and publishes (owner asked: "can you upload teh latest cinematics to the page?") |
+| Cinematics at 720p for the web page | `cpore-wt/cinematics`, `ui/cinematics` | `docs/briefs/cinematics-web-handoff.md`; files in `build/web/` (egg, egg loop and giant rendered; evolving not) | Render evolving; check every frame of giant and evolving; crop the baked black bars; a bounded try at the dark mark above the giant's eye and the jaw interior in the bite; then the page agent puts the clips on the site work tree; Claude checks and publishes. Owner 2026-12-24: "update the videos on the diegoatencia.dev/primigenia pls" (that is the go-ahead to publish the clips), then "just make the handoff now for everything, and turn them off" |
 
 If a handoff file is missing, the agent was cut off before writing it: check `git log` and `git status` in that worktree and restart the task from its brief; if the brief is missing too, the task text is in the session transcript of 2026-12-24.
 
 Owner grilling on the creator: round 1 (Q1 to Q8) is asked and unanswered: `docs/briefs/creator-grill.md`.
 
-The two local page servers (ports 8765, 8766) die with the reboot; restart only if the owner asks to see those pages.
+All agents and both local page servers (ports 8765, 8766) were stopped on 2026-12-24 on the owner's word; nothing is running. Tracker rows for 2026-12-22 to 24 are not written yet.
 
 **Focus (owner 2026-12-22): "lets center on the alpha now. lets finish it".** The alpha is private, the valley alone (A241). Nothing below is merged into main (`claude/v0.1-restore`). Main on origin is at ea75ba54; later docs commits (A258, A259, this page) are local. Agent cap: 6 Claude implementation agents; Opus may write code where the task is hard (`CLAUDE.md`). 
 
