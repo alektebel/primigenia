@@ -18096,7 +18096,7 @@
    },
    {
     "id": "A270.2",
-    "text": "The befriending upgrade is a singing organ that unlocks the third note; a harder song needs it.",
+    "text": "The befriending upgrade is a singing organ that unlocks another note; a harder song needs it. Which note, how it is found and which species: open (D-54).",
     "area": "social",
     "kind": "behaviour",
     "status": "active",
