@@ -35,13 +35,13 @@ Each agent commits as it goes. Start a fresh Opus agent per row, give it the wor
 
 **Package 7**, Linux: `cpore-wt/alpha-candidate-4/build/ship/package-7/primigenia-linux.zip` (sha256 `226f8681…c6e5`), branch `integration/alpha-candidate-4` at 1a940657. The owner played it on 2026-12-24: "now the game is actually funny", then got stuck at the mound (bites landed but nothing showed it; fixed on candidate 5). Left beside it and not removed: `primigenia-linux`, its zip and `sin-ojos` (old packages, about 650 MB; the owner has not answered).
 
-First-quest golden on candidate 4: tick 4015 `013f320e700c9997`. Stage version 11, snapshot 27 (unchanged on candidate 5 so far). **Next free event id 44. Next decision id A272.** Decisions of this session: A262 to A271. Next tracker ids: test AL-24, decision D-57.
+First-quest golden on candidate 4: tick 4015 `013f320e700c9997`. Stage version 11, snapshot 27 (unchanged on candidate 5 so far). **Next free event id 44. Next decision id A273.** Decisions of this session: A262 to A272. Next tracker ids: test AL-24, decision D-57.
 
 ## Waiting on the owner (tracker rows in brackets)
 
 1. Run the capture on their graphics card and pick clear, soft or rich [AL-9]: `cd ~/Desarrollo/cpore-wt/valley-look && __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only bash build/gpu_look_capture.sh`. Until then nobody has seen the daytime fix on a real card.
 2. Play package 8 when it exists [ALPHA-PLAY]; hear the sound [AL-15].
-3. The alpha's fighting upgrade: the spikes now and the spitting gland after the alpha [D-53] (A270.3). The trailer's cut is decided (A269, second storyboard https://claude.ai/artifact/2jx6MA68ee1HAGYuqTT8J6); its filming tool waits for package 8.
+3. The singing organ: how it works [D-54], either upgrade enough to evolve [D-55], look A or C [D-56]; brief `docs/briefs/voice-organ.md`. Decided 2026-12-25: spikes now, spitting gland after the alpha (A272). The trailer's cut is decided (A269, second storyboard https://claude.ai/artifact/2jx6MA68ee1HAGYuqTT8J6); its filming tool waits for package 8.
 3b. The pause screen's three points: icon, testers' address, full name in the credits [D-52]. The sound page: pick A, B or C in three rows [AL-15], `http://127.0.0.1:8765/sound-ear/build/parts-review/sonido/index.html`.
 4. Pick the start-screen galaxy [D-50] and say yes or no to five small removals in the creator [D-51]; both pages are served at the owner's machine: `http://127.0.0.1:8765/start-galaxy/build/parts-review/pantalla-inicial/index.html` and `http://127.0.0.1:8765/creator-int/build/parts-review/creador/index.html`.
 4b. Open decisions: alpha length [D-42]; licence strictness and two CC BY jaws to download [D-43]; Claude's choices in A259.7 [D-44]; cinematic for later friends [D-45]; how testers send notes [D-46]; three CC0 packs [D-47]; bones as scenery [D-48].

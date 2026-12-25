@@ -18114,8 +18114,10 @@
     "text": "The fighting upgrade is the spikes or a spitting gland; open until the owner chooses (D-53).",
     "area": "combat",
     "kind": "behaviour",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A272.1"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -18190,6 +18192,45 @@
     "check": {
      "type": "owner",
      "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A272",
+  "date": "2026-12-25",
+  "title": "The alpha's fighting upgrade is the spikes; the spitting gland comes first after the alpha; the singing organ is a throat sac",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A272.1",
+    "text": "The alpha's one fighting upgrade is the spikes; the spitting gland is the first new attack after the alpha.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-14",
+     "note": ""
+    }
+   },
+   {
+    "id": "A272.2",
+    "text": "The singing organ is drawn as a throat sac that swells when the creature sings; look A (chain of three) or C (pair), not B.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-22",
      "note": ""
     }
    }
