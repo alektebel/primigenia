@@ -18503,5 +18503,46 @@
     }
    }
   ]
+ },
+ {
+  "id": "A277",
+  "date": "2026-12-25",
+  "title": "The mound's raiders turn back 40 m from their mound; the owner waits for package 8",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A277.1",
+    "text": "A raider that defends a mound (guards and the leader) gives up and walks home once it is 40 m from its mound; on the way home it neither charges nor shoots, and it fights again if the player comes back inside that distance. The thief carrying the egg and the raider that comes for the player after evolving are not held by it. 40 m is a starting value, measured by the stress test of the fight (AL-23).",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "turn_back_m": 40
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-14",
+     "note": "starting value; the stress test of the fight (AL-23) measures it"
+    }
+   },
+   {
+    "id": "A277.2",
+    "text": "No package is built from candidate 5; the owner plays package 8.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
