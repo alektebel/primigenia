@@ -18237,5 +18237,59 @@
     }
    }
   ]
+ },
+ {
+  "id": "A273",
+  "date": "2026-12-25",
+  "title": "The trailer gets a third storyboard: more epic, the giant's approved face, the downloaded trees and cliff",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A273.1",
+    "text": "The trailer's storyboard is shot in the real valley with the giant's approved head (A271) and the owner's downloaded scenery; the second storyboard is not accepted as it stands. The shot list of A269 and 'only the game's own sounds' stay.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-20",
+     "note": ""
+    }
+   },
+   {
+    "id": "A273.2",
+    "text": "Downloaded scenery is used only where the licence inside the file is CC BY, CC0 or public domain, with the author credited; Sketchfab Standard files are looked at only; the files stay outside the repo and are never committed.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A273.3",
+    "text": "The trailer film is shot only from what the game ships: the downloaded trees, crag and rocks enter the game first, as a task of its own, if the owner says yes (D-57). Claude's reading.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "D-57",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
