@@ -33,7 +33,7 @@ Each agent commits as it goes. Start a fresh Opus agent per row, give it the wor
 
 **Package 7**, Linux: `cpore-wt/alpha-candidate-4/build/ship/package-7/primigenia-linux.zip` (sha256 `226f8681…c6e5`), branch `integration/alpha-candidate-4` at 1a940657. The owner played it on 2026-12-24: "now the game is actually funny", then got stuck at the mound (bites landed but nothing showed it; fixed on candidate 5). Left beside it and not removed: `primigenia-linux`, its zip and `sin-ojos` (old packages, about 650 MB; the owner has not answered).
 
-First-quest golden on candidate 4: tick 4015 `013f320e700c9997`. Stage version 11, snapshot 27 (unchanged on candidate 5 so far). **Next free event id 44. Next decision id A269.** Decisions of this session: A262 to A268. Next tracker ids: test AL-22, decision D-53.
+First-quest golden on candidate 4: tick 4015 `013f320e700c9997`. Stage version 11, snapshot 27 (unchanged on candidate 5 so far). **Next free event id 44. Next decision id A272.** Decisions of this session: A262 to A271. Next tracker ids: test AL-24, decision D-54.
 
 ## Waiting on the owner (tracker rows in brackets)
 
