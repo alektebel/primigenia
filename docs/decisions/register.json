@@ -11391,16 +11391,20 @@
   "id": "A189",
   "date": "2026-11-27",
   "title": "Tree style pick: natural painted",
-  "status": "active",
-  "replaced_by": [],
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A275"
+  ],
   "rules": [
    {
     "id": "A189.1",
     "text": "Trees are \"natural painted\" (C): clumped crowns, flat value masses, leaf-tip silhouettes, needle-fan pines, natural colours and bark.",
     "area": "look",
     "kind": "taste",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A275.1"
+    ],
     "values": {},
     "source": [
      "godot/game/island/paint_tree.gd"
@@ -18084,7 +18088,8 @@
   "title": "Two upgrades in the alpha (fighting, befriending), harder songs, a giant that can be befriended, a stress test of the fight",
   "status": "partly_replaced",
   "replaced_by": [
-   "A272"
+   "A272",
+   "A275"
   ],
   "rules": [
    {
@@ -18107,8 +18112,10 @@
     "text": "The befriending upgrade is a singing organ that unlocks another note; a harder song needs it. Which note, how it is found and which species: open (D-54).",
     "area": "social",
     "kind": "behaviour",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A275.4"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -18209,8 +18216,10 @@
   "id": "A272",
   "date": "2026-12-25",
   "title": "The alpha's fighting upgrade is the spikes; the spitting gland comes first after the alpha; the singing organ is a throat sac",
-  "status": "active",
-  "replaced_by": [],
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A275"
+  ],
   "rules": [
    {
     "id": "A272.1",
@@ -18232,8 +18241,10 @@
     "text": "The singing organ is drawn as a throat sac that swells when the creature sings; look A (chain of three) or C (pair), not B.",
     "area": "look",
     "kind": "taste",
-    "status": "active",
-    "replaced_by": [],
+    "status": "replaced",
+    "replaced_by": [
+     "A275.6"
+    ],
     "values": {},
     "source": [],
     "check": {
@@ -18362,6 +18373,108 @@
     "check": {
      "type": "none",
      "ref": "",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A275",
+  "date": "2026-12-25",
+  "title": "Downloaded scenery into the game; Continue waits for the first key; music downloads; the singing organ's rules and look",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A275.1",
+    "text": "The downloaded trees, crag and rocks (CC BY, CC0 or public domain only, credited) go into the game after package 8 and replace the painted trees; the painted trees are removed only once the new forest holds the frame rate on the owner's machine.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-25",
+     "note": ""
+    }
+   },
+   {
+    "id": "A275.2",
+    "text": "When the player continues a saved game the world stands still until their first key or click; no text.",
+    "area": "ui",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-24",
+     "note": ""
+    }
+   },
+   {
+    "id": "A275.3",
+    "text": "Trailer music candidates may be downloaded under CC0 or CC BY only, kept outside the repo and credited.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A275.4",
+    "text": "In the timed song a body without the singing organ has two voice notes and a body with it three; the organ is learned from the first Rondo friend; the Zanco's song needs it; the Rondo's herd call is unchanged.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {
+     "voice_notes_without_organ": 2,
+     "voice_notes_with_organ": 3
+    },
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-22",
+     "note": ""
+    }
+   },
+   {
+    "id": "A275.5",
+    "text": "Evolving at the nest is done with either upgrade, the spikes or the singing organ; the other can be bought later.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-22",
+     "note": ""
+    }
+   },
+   {
+    "id": "A275.6",
+    "text": "The singing organ is a chain of three small throat sacs, one swelling per note (look A).",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-22",
      "note": ""
     }
    }
