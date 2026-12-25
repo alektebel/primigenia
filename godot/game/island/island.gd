@@ -82,6 +82,8 @@ var _mouse_held := false
 var _follow_clock := 0.0       # hold to follow: the mouse target is sent at most every FOLLOW_PERIOD s
 const FOLLOW_PERIOD := 0.15
 var _genome: Dictionary = {}
+var _family_genome: Dictionary = {}      # the body of the last evolution: the siblings keep its shape until the next one (A263.6); the paint is always the player's
+var _line_genome: Dictionary = {}        # the first body of the line: what the creator's handles measure from (A261.1)
 var _garfio_profile: Dictionary = {}   # kept so creatures spawned later (dev console, scenarios) get a body
 var gaze := PlantGaze.new()        # plants noticed by resting the pointer on them (brief creature-fixes 6)
 var _gaze_poll := 0.0
@@ -127,8 +129,11 @@ func set_sun_shadows(on: bool) -> void:
 	grass.set_sun_shadows(on)
 
 ## The nest follows the player's body: the hatchling gets a hatchling's nest, the Merodeador the full one (the C nest radius is not touched).
+## The size is the C body's: in the alpha a new shape does not change it (A261.3).
 func _nest_scale() -> float:
-	return props.nest_scale_for(float(Profile.body_radius_cm(_genome.get("nodes", []))))
+	var ents: Array = stage.cur.get("entities", []) if stage != null else []
+	var r := int(ents[0].get("radius_cm", 0)) if not ents.is_empty() else 0
+	return props.nest_scale_for(float(r if r > 0 else Profile.body_radius_cm(_genome.get("nodes", []))))
 
 ## The eggs in the bowl are the lives left; the one a scout stole is in its mouth.
 func _nest_eggs(delta: float) -> void:
@@ -406,6 +411,8 @@ func _build_stage() -> void:
 		genome = CellLegacy.apply_genome(genome, Game.applied_legacy)
 	Game.creature_legacy = {}
 	_genome = genome
+	_family_genome = genome
+	_line_genome = genome
 	var pr := Profile.from_studio(genome, manifest)
 	if not pr.ok:
 		push_error("player genome has no combat profile: %s" % pr.error)
@@ -674,7 +681,7 @@ func scenario_ctx() -> Dictionary:
 	if stage.world.has_field():
 		var info: Dictionary = stage.world.field_info()
 		isl = {"id": Game.data.island_id, "seed": info.seed, "terrain_version": CporeTerrain.version(), "terrain_hash": info.hash}
-	var ctx := {"first_loop": bool(Game.settings.get("first_loop", false)), "pack": Game.pack_enabled(), "genome": _genome, "legacy": Game.applied_legacy, "island": isl, "camera": camera_state(), "plants": gaze.to_list()}
+	var ctx := {"first_loop": bool(Game.settings.get("first_loop", false)), "pack": Game.pack_enabled(), "genome": _genome, "family_genome": _family_genome, "line_genome": _line_genome, "legacy": Game.applied_legacy, "island": isl, "camera": camera_state(), "plants": gaze.to_list()}
 	if first_quest != null:
 		ctx["quest"] = first_quest.to_dict()
 	var dev = get_tree().root.get_node_or_null("Dev")
@@ -712,6 +719,11 @@ func load_scenario(parsed: Dictionary) -> String:
 		stage.add_giant(preload("res://game/stage/pass_places.gd").obstacle(String(Game.data.island_id)))
 	Game.applied_legacy = d.get("legacy", {})
 	var genome: Dictionary = d.get("genome", {})
+	if not genome.is_empty():
+		var last: Dictionary = d.get("family_genome", {})
+		_family_genome = genome if last.is_empty() else last      # saves from before A263.6 do not say
+		var line: Dictionary = d.get("line_genome", {})
+		_line_genome = genome if line.is_empty() else line        # nor those from before A261: their body of now is the reference
 	var setup: Dictionary = stage.world.get_setup()
 	_place_props(setup)
 	if not genome.is_empty() and genome != _genome:
@@ -789,7 +801,8 @@ func _sync_hosts() -> void:
 		var body: Dictionary = _species_body(int(es[i].species)) if cousin.is_empty() else JSON.parse_string(cousin.body_json)
 		var profile: Dictionary = _garfio_profile if cousin.is_empty() else stage.world.get_setup().wild[i - 1].profile
 		if bool(es[i].get("family", false)):
-			body = _genome
+			body = _family_genome.duplicate(true)
+			body["skin"] = _genome.get("skin", {}).duplicate(true)
 			profile = stage.world.get_setup().wild[i - 1].profile
 		h.setup(body, i, profile, Callable(Game, "visual_ground"), Game.creature_cache)
 		h.set_meta("base_scale", 1.0 if bool(es[i].get("family", false)) else _species_scale(int(es[i].species)))

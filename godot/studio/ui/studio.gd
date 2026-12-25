@@ -9,6 +9,7 @@ const Storage := preload("../storage.gd")
 const Genome := preload("../genome.gd")
 const WingPanel := preload("wing_panel.gd")
 const Thumbs := preload("../thumbnails.gd")
+const Session := preload("res://game/stage/lineage_session.gd")
 const ThemeFactory := preload("theme_factory.gd")
 const PlaceholderView := preload("../placeholder/placeholder_view.gd")
 const RealView := preload("../creature_view_real.gd")
@@ -17,6 +18,7 @@ const Baker := preload("../thumb_baker.gd")
 const FlowIcons := preload("flow_icons.gd")
 const Ring := preload("actuator_ring.gd")
 const StatsTile := preload("stats_tile.gd")
+const CarryPart := preload("../carry_part.gd")
 
 signal creature_saved(path: String)
 signal nest_confirmed(genome: Dictionary)
@@ -63,6 +65,7 @@ var _fx_tween: Tween
 
 var nest_world: RefCounted
 var nest_genome: Dictionary = {}
+var nest_line: Dictionary = {}             # the first body of the line, in the alpha world: the handles stop where a body made from it stops working (A261.1)
 var nest_rows: Array = []
 var nest_status: Label
 var nest_panel: PanelContainer
@@ -132,7 +135,8 @@ var _file_dialog: FileDialog
 var _file_menu: PopupMenu
 var _load_menu: PopupMenu
 var _file_mode := ""
-var _ghost: TextureRect
+var _ghost: TextureRect              # the picture of a part while it is still over the palette
+var _hand: Node3D                    # the part itself once it is out in the scene (carry_part.gd); null with the placeholder view
 var _spine_hover := false
 var _hover_leg := -1                  # limb under the cursor: its joint handles show and can be grabbed
 var _arrow_hot := ""                  # "head" | "tail" | "": spine arrow handle under the cursor
@@ -174,6 +178,14 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT and not _drag.is_empty():
 		_cancel_drag()
 
+## Our own tools in the creator: whole other bodies, "Al azar", "Copiar genoma", files in and out. Only with the game's dev tools on (devtools/dev.gd: never in a
+## release export, nor with --no-dev). Without them the nest has no file menu at all; the creator of the start screen keeps the player's own New, Save and Load.
+var dev_tools: bool = _dev_on()
+static func _dev_on() -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var dev := tree.root.get_node_or_null("Dev") if tree != null else null
+	return bool(dev.enabled) if dev != null and "enabled" in dev else OS.is_debug_build()
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = ThemeFactory.make()
@@ -201,6 +213,11 @@ func _ready() -> void:
 	frame_creature()
 	if nest_world != null:
 		model.import_doc(nest_genome)
+		model.set_line(nest_line)
+		view.fixed_legs = model.limited()
+		if model.limited():               # legs do not come or go (A261.1): the shelf does not offer what would be refused
+			category_tabs["legs"].visible = false
+		frame_creature()
 		model.clear_history()             # the body it opens with is where undo ends: one step further brought back the starter
 		model.dirty = false
 		_build_nest_shop()
@@ -213,10 +230,14 @@ func _process(dt: float) -> void:
 		_flash_timer -= dt
 		if _flash_timer <= 0.0:
 			_set_hint("")
+	if _dna_due:
+		_update_dna()
 	_idle += dt
 	_tick_drop_fx(dt)
+	_tick_shiver(dt)
+	_tick_arc(dt)
 	if _drag.get("kind", "") != "new":
-		_dna_ref = dna_value()
+		_dna_ref = _body_cost(model.doc)
 	if not _drop_fx.is_empty():
 		_drop_fx["t"] += dt
 		if _drop_fx["t"] > .5:
@@ -234,9 +255,9 @@ func _process(dt: float) -> void:
 		_target_goal = _spine_mid
 	if _idle > IDLE_ROTATE_AFTER and _drag.is_empty() and model.mode != "test":
 		_yaw += IDLE_ROTATE_SPEED * dt
-	var k := 1.0 - pow(.01, dt)
-	_target = _target.lerp(_target_goal, k)
-	_dist = lerpf(_dist, _dist_goal, 1.0 - pow(.002, dt))
+	var k := 1.0 - pow(.002, dt)
+	_target = _target.lerp(_target_goal, k)      # one pace for both, or the point under the pointer would drift while the camera travels
+	_dist = lerpf(_dist, _dist_goal, k)
 	_place_camera()
 	if env_node != null and env_node.has_method("set_floor"):
 		env_node.set_floor(view.floor_y())
@@ -284,11 +305,18 @@ func _build_stage() -> void:
 	_ghost.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ghost.z_index = 50
 	add_child(_ghost)
+	if ResourceLoader.exists(CarryPart.PROPORTIONS) and "creature" in view and view.creature != null:
+		_hide_old_handles()
+		_hand = CarryPart.new(view.creature)
+		viewport.add_child(_hand)
 	_click_sound = AudioStreamPlayer.new()
 	_click_sound.volume_db = -8.0
 	if ResourceLoader.exists("res://audio/sounds/click.ogg"):
 		_click_sound.stream = load("res://audio/sounds/click.ogg")
 	add_child(_click_sound)
+	_hand_sound = AudioStreamPlayer.new()
+	_hand_sound.volume_db = -8.0
+	add_child(_hand_sound)
 
 func _build_baker() -> void:
 	var cr = view.get("creature") if view != null else null
@@ -428,7 +456,8 @@ func request_cancel(from_mouse := false) -> void:
 	creator_ev("exit", {"kind": "cancel", "changes": has_changes()})
 	_cancel_drag()
 	_pending_type = ""                   # ED-2: as Done does; found by the never-stuck tie (a clicked palette part stayed armed behind the panel)
-	if not has_changes():
+	# At the nest leaving without evolving simply drops the sketch: no DNA was spent, nothing to ask (A260.7).
+	if nest_world != null or not has_changes():
 		_on_exit()
 		return
 	# EV-3 part 0 (owner: "no me dejaba salir del editor"): Esc, Esc must always get out. The first Esc asks, the second one discards and leaves.
@@ -551,7 +580,54 @@ func _auto_frame() -> void:
 		return          # the deferred reframe outlived the editor (left the tree): nothing to frame
 	if view == null or model == null or not _drag.is_empty() or _wheel_open:
 		return
-	frame_creature(false)
+	frame_creature(not _framed)            # the first one, when the stage gets its size, does not travel
+
+var _framed := false
+var _seen := PackedVector3Array()    # points of the body as it was at the last edit
+
+## Points all over the body, tight enough to tell whether it is in the picture: the spine's skin, knees and feet, the box of every part.
+func _body_points() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var pts: PackedVector3Array = view.spine_node_positions()
+	for i in mini(pts.size(), model.doc.nodes.size()):
+		for d in [Vector3.UP, Vector3.DOWN, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+			out.append(pts[i] + d * float(model.doc.nodes[i].r))
+	if "creature" in view and view.creature != null:
+		for i in model.doc.parts.size():
+			for h in view.leg_handles(i):
+				out.append(h.pos)
+		for e in view.creature.parts:
+			for mi in e.node.find_children("*", "MeshInstance3D", true, false):
+				if mi.mesh != null:
+					for k in 8:
+						out.append(mi.global_transform * mi.mesh.get_aabb().get_endpoint(k))
+	return out
+
+## How far those points stick out of the picture, in pixels (0: all of them are in it).
+func _out_of_view(pts: PackedVector3Array) -> float:
+	var most := 0.0
+	for p in pts:
+		if camera.is_position_behind(p):
+			return INF
+		var s := camera.unproject_position(p)
+		most = maxf(most, maxf(maxf(-s.x, s.x - stage.size.x), maxf(-s.y, s.y - stage.size.y)))
+	return most
+
+## After an edit the camera stays where the player left it (A260.11). It backs off only when the edit itself pushed the body out of the picture;
+## a player who came close on purpose, with the body already cut by the edge, is left alone.
+const OUT_PX := 8.0              # starting value (test_camera_keep)
+func _keep_in_view() -> void:
+	if camera == null or not camera.is_inside_tree() or stage.size.y < 1 or view == null:
+		return
+	_framed_bounds = creature_bounds()
+	if env_node.has_method("set_extent"):
+		env_node.set_extent(_framed_bounds)
+	var was := _out_of_view(_seen)
+	_seen = _body_points()
+	var now := _out_of_view(_seen)
+	if now > OUT_PX and (was <= OUT_PX or (now > was + OUT_PX and _zoom >= .999)):
+		_zoom = maxf(_zoom, 1.0)
+		_schedule_frame()
 
 func frame_creature(snap := true) -> void:
 	if camera == null or not camera.is_inside_tree():
@@ -560,6 +636,8 @@ func frame_creature(snap := true) -> void:
 		return
 	var box := creature_bounds()
 	_framed_bounds = box
+	_framed = true
+	_seen = _body_points()
 	_spine_mid = box.get_center() - Vector3(0, box.size.y * .19, 0)   # creature sits in the upper-middle, like the reference
 	_target_goal = _spine_mid
 	var old_target := _target
@@ -589,6 +667,9 @@ func frame_creature(snap := true) -> void:
 			_target_goal += shift
 			_spine_mid += shift
 	_zoom = 1.0 if snap else _zoom
+	_pan = Vector3.ZERO if snap else _pan
+	_spine_mid += _pan
+	_target_goal = _spine_mid
 	_dist_goal = clampf(_dist * _zoom, DIST_MIN, DIST_MAX)      # the player's own zoom outlives a reframe
 	if env_node.has_method("set_extent"):
 		env_node.set_extent(box)
@@ -605,7 +686,7 @@ func _place_camera() -> void:
 	var d := maxf(_dist, _clear_dist())
 	var look := _target - Vector3(cos(a), 0, -sin(a)) * d * .17
 	camera.position = look + Vector3(sin(a) * cp, sin(_pitch), cos(a) * cp) * d
-	camera.position.y = maxf(camera.position.y, floor_y + .3)
+	camera.position.y = maxf(camera.position.y, floor_y + minf(.3, d * .15))      # .3 m above the ground, less from close by: it lifted the view off a foot
 	camera.look_at(look, Vector3.UP)
 	if overlay:
 		overlay.queue_redraw()
@@ -642,6 +723,63 @@ func _hit_body(pos: Vector2) -> Dictionary:
 	var r := _stage_ray(pos)
 	return view.hit_body(r[0], r[1])
 
+## Where a placed part is held: the pointer took it somewhere on its surface, its base is elsewhere. `off` (px) is kept for the whole drag; what is left
+## between the base and the skin found under it (a base on the far flank or on the edge of the back) fades over GRIP_PX, so nothing jumps at the first step.
+const GRIP_PX := 96.0            # starting value (test_hand grip)
+func _grip(i: int, pos: Vector2) -> Dictionary:
+	var p: Dictionary = model.doc["parts"][i]
+	var out := {"off": Vector2.ZERO, "dt": 0.0, "da": 0.0}
+	var best := INF
+	for sg in ([1.0] if absf(sin(float(p.ang))) < Model.MID_MIN_SIN else [1.0, -1.0]):
+		var a: Vector3 = view.part_anchor_at(float(p.t), sg * float(p.ang))
+		if camera.is_position_behind(a):
+			continue
+		var s := camera.unproject_position(a)
+		if s.distance_to(pos) < best:
+			best = s.distance_to(pos)
+			var h := _nearest_body(s)
+			out = {"off": s - pos, "dt": 0.0 if h.is_empty() else float(p.t) - float(h.t), "da": 0.0 if h.is_empty() else wrapf(sg * float(p.ang) - float(h.ang), -PI, PI)}
+	return out
+
+## The skin nearest to a place on the screen: {t, ang, point, px (0 on the body)}. Off the body it walks to the spine and stops at the first skin.
+func _nearest_body(pos: Vector2) -> Dictionary:
+	var h := _hit_body(pos)
+	if not h.is_empty():
+		h["px"] = 0.0
+		return h
+	var pts: PackedVector3Array = view.spine_node_positions()
+	var to_c := pos
+	var bd := INF
+	for i in pts.size() - 1:
+		if camera.is_position_behind(pts[i]) or camera.is_position_behind(pts[i + 1]):
+			continue
+		var c := Geometry2D.get_closest_point_to_segment(pos, camera.unproject_position(pts[i]), camera.unproject_position(pts[i + 1]))
+		if c.distance_to(pos) < bd:
+			bd = c.distance_to(pos)
+			to_c = c
+	h = _hit_body(to_c)
+	if h.is_empty():
+		return {}
+	var out_k := 0.0
+	var in_k := 1.0
+	while (in_k - out_k) * bd > 1.0:
+		var k := (in_k + out_k) * .5
+		var g := _hit_body(pos.lerp(to_c, k))
+		if g.is_empty():
+			out_k = k
+		else:
+			in_k = k
+			h = g
+	h["px"] = bd * in_k
+	return h
+
+## A forgiving hand: a part beside the body goes to the nearest skin, and once on it lets go a little later than it took hold, so the edge never flickers.
+const SNAP_PX := 48.0            # starting values (test_hand snap); the reference's feet jump from an estimated 40 to 60 px
+const SNAP_OFF_PX := 64.0
+func _aim_body(pos: Vector2, on_body: bool) -> Dictionary:
+	var h := _nearest_body(pos)
+	return h if not h.is_empty() and float(h.px) <= (SNAP_OFF_PX if on_body else SNAP_PX) else {}
+
 func _apply_model() -> void:
 	view.set_genome(model.doc)
 	view.set_selection(model.selected)
@@ -651,17 +789,16 @@ func _apply_model() -> void:
 # =================================================================== model events
 func _on_model_changed(live: bool) -> void:
 	_apply_model()
-	_update_dna()
+	_dna_due = true                        # once a frame, however many mouse events it brought (2.7 ms each time)
 	if stats_tile != null and stats_open:
 		stats_tile.note_change(model.doc)
 	if nest_world != null and nest_cost != null:
 		_nest_labels()
 	if name_edit and not name_edit.has_focus():
-		name_edit.text = str(model.doc.get("name", ""))
+		name_edit.text = _own_name()
 	if not live:
 		_queue_rebuild()
-		if creature_bounds() != _framed_bounds:
-			_schedule_frame()
+		_keep_in_view()
 
 func _on_selection_changed() -> void:
 	if overlay:
@@ -769,14 +906,20 @@ func _build_top_bar() -> void:
 	_load_menu.index_pressed.connect(func(i): load_saved(_load_menu.get_item_text(i)))
 	_file_menu.add_child(_load_menu)
 	_file_menu.add_submenu_node_item(T("Cargar"), _load_menu)
-	_file_menu.add_item(T("Importar JSON"), 3)
-	_file_menu.add_item(T("Exportar JSON"), 4)
+	if dev_tools:
+		_file_menu.add_item(T("Importar JSON"), 3)
+		_file_menu.add_item(T("Exportar JSON"), 4)
 	_file_menu.id_pressed.connect(_on_file_menu)
+	file_btn.name = "FileButton"
+	file_btn.visible = _files_on()
 	row.add_child(file_btn)
 	var help := _icon_button("help", T("Rueda sobre una pieza para escalarla · arrastra una articulación o las flechas de la columna · clic en una pata para elegir su actuador"))
-	help.tooltip_text += "\n" + ("Botón derecho: orbitar · rueda en vacío: zoom · Ctrl+S: guardar" if lang == "es" else "Right-drag: orbit · wheel on empty space: zoom · Ctrl+S: save")
+	help.tooltip_text += "\n" + ("Botón derecho: orbitar · rueda en vacío: zoom" if lang == "es" else "Right-drag: orbit · wheel on empty space: zoom")
+	if _files_on():
+		help.tooltip_text += " · Ctrl+S: guardar" if lang == "es" else " · Ctrl+S: save"
 	help.pressed.connect(func(): _flash(help.tooltip_text))
 	row.add_child(help)
+	help.visible = nest_world == null         # in the game nothing is explained here (A260.18)
 	stats_button = _icon_button("stats", T("Estadísticas") + " · I")
 	stats_button.name = "StatsButton"
 	stats_button.toggle_mode = true
@@ -858,7 +1001,7 @@ func _build_stats_tile() -> void:
 func _place_stats_tile(animate: bool) -> void:
 	if stats_tile == null:
 		return
-	var right := (-296.0 if details_open else -14.0)
+	var right := (-306.0 if details_open else -14.0)
 	if animate and stats_tile.visible and not _reduced_motion():
 		var tw := create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT).set_parallel(true)
 		tw.tween_property(stats_tile, "offset_left", right - StatsTile.WIDTH, .2)
@@ -915,8 +1058,19 @@ func set_palette_open(on: bool) -> void:
 	palette_card.offset_bottom = -16 if on else (palette_card.offset_top + parts_db.categories.size() * (PALETTE_TAB_H + 3) + 24)
 	if on and _palette_timer != null: _palette_timer.stop()
 
+## A mouse press leaves no keyboard focus behind on the palette, which stays on the screen: Enter would press the tab again instead of Done, the arrows would change tab.
+func _let_go_focus(e: InputEvent, b: Button) -> void:
+	if e is InputEventMouseButton and not e.pressed:
+		b.release_focus.call_deferred()
+
+## The palette stays open after a drop, for the next part, until the hand goes to work on the body itself (A260.12): half a second after it takes hold there.
+const PALETTE_AWAY_S := .5       # starting value (test_hand palette_stays)
+func _work_on_body() -> void:
+	if palette_open and _palette_timer.is_inside_tree() and _palette_timer.is_stopped():
+		_palette_timer.start()
+
 func _maybe_close_palette() -> void:
-	if not is_instance_valid(palette_card) or not _drag.is_empty(): return
+	if not is_instance_valid(palette_card) or _drag.get("kind", "") == "new" or _pending_type != "": return
 	var focus := get_viewport().gui_get_focus_owner()
 	if focus != null and palette_card.is_ancestor_of(focus): return
 	if not palette_card.get_global_rect().has_point(get_viewport().get_mouse_position()):
@@ -960,11 +1114,11 @@ func _build_palette() -> void:
 	col.add_child(cat_info)
 	_palette_timer = Timer.new()
 	_palette_timer.one_shot = true
-	_palette_timer.wait_time = .18
+	_palette_timer.wait_time = PALETTE_AWAY_S
 	_palette_timer.timeout.connect(_maybe_close_palette)
 	card.add_child(_palette_timer)
-	card.mouse_exited.connect(func(): if _palette_timer.is_inside_tree(): _palette_timer.start())      # leaving the editor also moves the pointer off the card
-	card.mouse_entered.connect(func(): if model.mode == "build": set_palette_open(true))
+
+
 	category_tabs.clear()
 	category_grids.clear()
 	palette_buttons.clear()
@@ -999,9 +1153,10 @@ func _build_palette() -> void:
 		tb.add_theme_stylebox_override("hover", ThemeFactory.box(Color(1, 1, 1, .16), Color(0, 0, 0, 0), 12))
 		tb.add_theme_stylebox_override("pressed", ThemeFactory.box(Color(ThemeFactory.AMBER, .22), ThemeFactory.AMBER, 12, 2))
 		tb.add_theme_stylebox_override("hover_pressed", ThemeFactory.box(Color(ThemeFactory.AMBER, .3), ThemeFactory.AMBER, 12, 2))
+		# A tab opens on a click (A260.13): the pointer crosses other tabs on its way to a tile, and each one it crossed changed the panel.
 		tb.pressed.connect(func(): select_category(c); set_palette_open(true))
-		tb.mouse_entered.connect(func(): if model.mode == "build": select_category(c); set_palette_open(true))
 		tb.focus_entered.connect(func(): if model.mode == "build": select_category(c); set_palette_open(true))
+		tb.gui_input.connect(_let_go_focus.bind(tb))
 		tabs.add_child(tb)
 		category_tabs[c] = tb
 		var grid := GridContainer.new()
@@ -1088,6 +1243,15 @@ func _dna_tip() -> void:
 		dna_label.tooltip_text = tip
 		dna_label.mouse_filter = Control.MOUSE_FILTER_PASS
 
+## The body as it would be if the hand let go now: a placed part held off the body is still in the document (Esc puts it back), but no longer counts.
+func _sketch() -> Dictionary:
+	if _drag.get("kind", "") != "part" or not _drag.get("moved", false) or _drag.get("over", true) or int(_drag["part"]) >= model.doc["parts"].size():
+		return model.doc
+	var d: Dictionary = model.doc.duplicate()
+	d["parts"] = (model.doc["parts"] as Array).duplicate()
+	d["parts"].remove_at(_drag["part"])
+	return d
+
 func _body_cost(d: Dictionary) -> int:
 	return nest_pending_cost(d) if nest_world != null else model.standalone_cost(d)
 
@@ -1102,24 +1266,22 @@ func _body_over_budget(d: Dictionary) -> bool:
 	return c > dna_available() and c > _body_cost(model.doc)
 
 func dna_left() -> int:
-	return dna_available() - _body_cost(model.doc)
+	return dna_available() - _body_cost(_sketch())
 
 ## What adding one more `id` would cost now (0 when the nest already owns or already counts that part).
 func part_add_cost(id: String) -> int:
 	if nest_world == null:
 		return int(parts_db.by_id[id].get("dna_cost", 0))
-	var cand: Dictionary = model.doc.duplicate(true)
+	var now := _sketch()
+	var cand: Dictionary = now.duplicate(true)
 	cand["parts"].append(parts_db.defaults(id))
-	return _body_cost(cand) - _body_cost(model.doc)
+	return _body_cost(cand) - _body_cost(now)
 
 func can_afford(id: String) -> bool:
 	var c := part_add_cost(id)
 	return c <= 0 or c <= dna_left()
 
-func refusal_text(id: String) -> String:
-	var c := part_add_cost(id)
-	var left := maxi(0, dna_left())
-	return ("%s cuesta %d ADN y te quedan %d." % [i18n.part_name(id), c, left]) if lang == "es" else ("%s costs %d DNA and you have %d left." % [i18n.part_name(id), c, left])
+
 
 ## Dim the palette entries that no longer fit, with the cost in the warning colour (they still answer a press, with the reason in words).
 func _refresh_budget() -> void:
@@ -1135,24 +1297,38 @@ func _refresh_budget() -> void:
 			cost_lbl.text = str(part_add_cost(id)) if nest_world != null else cost_lbl.text
 			cost_lbl.add_theme_stylebox_override("normal", ThemeFactory.box(ThemeFactory.AMBER if fits else Color("e0533d"), Color(0, 0, 0, 0), 9))
 			cost_lbl.add_theme_color_override("font_color", ThemeFactory.INK if fits else Color.WHITE)
-		b.tooltip_text = _part_tooltip(id) + ("" if fits else "\n" + refusal_text(id))
 
-## A refused add: the counter shakes (as the old over-budget drop did) and the line says what it costs and what is left.
+
+## A part that costs more than what is left: it stays in its place and shakes its head; its price is already red (A260.14). No sentence.
 func _refuse_add(id: String) -> void:
-	_flash(refusal_text(id), true)
-	_tick_counter(true)
+	_shake_tile(palette_buttons.get(id))
 	creator_ev("add_refused", {"part": id})
+
+var _tile_tween: Tween
+func _shake_tile(b: Button) -> void:
+	if b == null or _reduced_motion():
+		return
+	if _tile_tween != null and _tile_tween.is_valid():
+		_tile_tween.custom_step(1.0)           # the one before ends upright
+	b.pivot_offset = b.size * .5
+	_tile_tween = create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	for a in [3.0, -2.25, 1.5, 0.0]:           # as the DNA card's shake: 4 x 0.05 s
+		_tile_tween.tween_property(b, "rotation_degrees", a, .05)
 
 func dna_value() -> int:
 	var st: Dictionary = view.stats() if view != null and view.has_method("stats") else {}
 	return int(st.get("dna", 0))
 
+var _dna_due := false
 func _update_dna() -> void:
+	_dna_due = false
 	_refresh_budget()
 	if dna_label == null:
 		return
 	if nest_world != null:
-		dna_label.text = "%d" % int(nest_world.state().social.dna_balance)
+		var pend := nest_pending_cost()        # what will be left if the body is taken as it is: it runs down in the hand, on the first touch of the body
+		dna_label.text = "%d" % (dna_available() - pend)
+		dna_label.add_theme_color_override("font_color", ThemeFactory.AMBER if pend > 0 else ThemeFactory.PAPER)
 		_dna_tip()
 		return
 	var v := dna_value()
@@ -1165,14 +1341,45 @@ func _thumb_tex(id: String, category: String) -> Texture2D:
 	if baker != null and baker.has_texture(id):
 		return baker.textures[id]
 	if not thumbnails.has(id):
-		thumbnails[id] = Thumbs.make(id, category)
+		var glyph := category_glyph(category)
+		thumbnails[id] = glyph if glyph != null else Thumbs.make(id, category)
 	return thumbnails[id]
 
+## The picture of a tile. Until it is taken (some frames after each opening) the sign of its kind, faint: the balls of colour that stood there looked like parts.
+const WAITING_A := .22              # starting value (creator_solid_test no_balls checks it is faint; looked at in the stills)
+func _show_thumb(id: String) -> void:
+	var tex: TextureRect = part_thumbs[id]
+	tex.texture = _thumb_tex(id, parts_db.by_id[id]["category"])
+	tex.self_modulate.a = WAITING_A if tex.texture == category_glyph(parts_db.by_id[id]["category"]) else 1.0
+
+## The name, only when the tile cuts it short: name and price are already on the tile (A260.8).
 func _part_tooltip(id: String) -> String:
-	var info: Dictionary = parts_db.by_id[id]
-	var t: String = i18n.part_name(id) + "  ·  " + str(info.get("dna_cost", 0)) + " " + T("ADN")
-	var ab: Array = info.get("illustrative_abilities", [])
-	t += "\n" + T("Cosmético") + ((" · " + ", ".join(ab.map(func(a): return T(str(a))))) if not ab.is_empty() else "")
+	var lab: Label = palette_buttons[id].find_child("PartName", true, false) if palette_buttons.has(id) else null
+	if lab == null or lab.size.x < 1.0:
+		return ""
+	return lab.text if lab.get_theme_font("font").get_string_size(lab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, lab.get_theme_font_size("font_size")).x > lab.size.x else ""
+
+## The move each part gives, as the glyph the rest of the game uses for it (ui/glyphs.gd). From the core's own tables, CP_STAGE_PARTS first and
+## CP_STAGE_PART_MOVES for the parts that give nothing there (core/src/stage_parts.c; test_hand move_icons reads them and compares).
+const MOVE_GLYPH := {"fauces": "bite", "pico": "bite", "jaw_nipper": "bite", "beak_crusher": "bite", "mandible_shear": "bite", "snout_trumpet": "bite", "romo": "spit",
+	"asta": "charge", "cuerno": "charge", "pua": "charge", "horn_crown": "charge", "tail_spike": "tail", "tail_hammer": "tail", "placa": "guard", "shell_plate": "guard",
+	"pinzas": "fang", "excavadora": "fang", "arm_grasper": "fang", "zanca": "pounce", "leg_sprinter": "pounce", "foot_spring": "pounce", "aguijon": "quill",
+	"cresta": "roar", "frill_fan": "roar", "pezuna": "stomp", "foot_hoof": "stomp", "espinas_dorsales": "bone", "fire_gland": "flame"}
+
+func _move_icon(id: String) -> TextureRect:
+	var path := "res://ui/glyphs/%s.svg" % MOVE_GLYPH.get(id, "")
+	if not MOVE_GLYPH.has(id) or not ResourceLoader.exists(path):
+		return null
+	var t := TextureRect.new()
+	t.name = "Move"
+	t.texture = load(path)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	t.modulate = ThemeFactory.AMBER
+	t.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	t.offset_left = -56.0; t.offset_right = -36.0      # just left of the price
+	t.offset_top = 4.0; t.offset_bottom = 24.0
 	return t
 
 func _make_part_button(id: String, category: String) -> Button:
@@ -1180,7 +1387,6 @@ func _make_part_button(id: String, category: String) -> Button:
 	b.name = "Part_" + id
 	b.custom_minimum_size = Vector2(104, 112)
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	b.tooltip_text = _part_tooltip(id)
 	b.toggle_mode = false
 	b.add_theme_stylebox_override("normal", ThemeFactory.box(Color(.44, .83, 1.0, .08), Color(0, 0, 0, 0), 16, 2))
 	b.add_theme_stylebox_override("hover", ThemeFactory.box(Color(.44, .83, 1.0, .16), ThemeFactory.AMBER, 16, 2))
@@ -1198,9 +1404,11 @@ func _make_part_button(id: String, category: String) -> Button:
 	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tex.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	tex.texture = _thumb_tex(id, category)
+	part_thumbs[id] = tex
+	_show_thumb(id)
 	v.add_child(tex)
 	var lab := Label.new()
+	lab.name = "PartName"
 	lab.text = i18n.part_name(id)
 	lab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lab.add_theme_font_size_override("font_size", 11)
@@ -1220,11 +1428,13 @@ func _make_part_button(id: String, category: String) -> Button:
 	badge.offset_top = 5.0
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(badge)
+	var icon := _move_icon(id)
+	if icon != null:
+		b.add_child(icon)
 	b.gui_input.connect(_palette_input.bind(id))
 	b.mouse_entered.connect(_palette_hover.bind(id, true))
 	b.mouse_exited.connect(_palette_hover.bind(id, false))
 	palette_buttons[id] = b
-	part_thumbs[id] = tex
 	return b
 
 ## Hover: the thumbnail turns live (spinning). Press feedback is shared by all buttons.
@@ -1234,16 +1444,20 @@ func _palette_hover(id: String, on: bool) -> void:
 		return
 	_stats_preview(id, on)
 	if on:
+		b.tooltip_text = _part_tooltip(id)
+		if _hand != null:
+			_hand.warm(_fitted(id))          # built before it is taken: the first frame of the drag shows it
 		_hover_part_id = id
 		if baker != null:
 			baker.start_hover(id)
 			if baker.enabled:
 				part_thumbs[id].texture = baker.hover_texture
+				part_thumbs[id].self_modulate.a = 1.0
 	elif _hover_part_id == id:
 		_hover_part_id = ""
 		if baker != null:
 			baker.stop_hover()
-		part_thumbs[id].texture = _thumb_tex(id, parts_db.by_id[id]["category"])
+		_show_thumb(id)
 
 func _request_category(c: String) -> void:
 	if baker != null and baker.enabled:
@@ -1255,7 +1469,7 @@ func _request_category(c: String) -> void:
 func _on_thumb_baked(id: String) -> void:
 	var cat: String = parts_db.by_id[id]["category"]
 	if part_thumbs.has(id) and _hover_part_id != id:
-		part_thumbs[id].texture = baker.textures[id]
+		_show_thumb(id)
 	if category_tabs.has(cat) and parts_db.ids_in(cat)[0] == id:
 		if category_glyph(cat) == null:
 			category_tabs[cat].icon = baker.textures[id]
@@ -1264,7 +1478,7 @@ func _on_thumb_baked(id: String) -> void:
 func set_thumbnail(id: String, tex: Texture2D) -> void:
 	thumbnails[id] = tex
 	if part_thumbs.has(id):
-		part_thumbs[id].texture = tex
+		_show_thumb(id)
 
 ## Parts the player can place in a category now, and how many the category has in all.
 func category_parts(c: String) -> Dictionary:
@@ -1325,6 +1539,7 @@ func _build_right_panel() -> void:
 	var card := PanelContainer.new()
 	card.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
 	card.offset_left = -282; card.offset_right = -14
+	card.grow_horizontal = Control.GROW_DIRECTION_BEGIN      # content wider than the card grows inwards, never off the screen
 	card.offset_top = 82; card.offset_bottom = -84
 	right_card = card
 	hud.add_child(card)
@@ -1337,13 +1552,13 @@ func _build_right_panel() -> void:
 	scroll.add_child(content)
 	name_edit = LineEdit.new()
 	name_edit.placeholder_text = T("Ponle nombre")
-	name_edit.text = str(model.doc.get("name", ""))
+	name_edit.text = _own_name()
 	name_edit.max_length = 80
 	name_edit.text_submitted.connect(func(_t): name_edit.release_focus())
 	name_edit.focus_exited.connect(func():
-		if name_edit.text != model.doc.get("name", ""):
+		if name_edit.text != _own_name():
 			model.set_name_(name_edit.text)
-			name_edit.text = model.doc["name"])
+			name_edit.text = _own_name())
 	content.add_child(name_edit)
 	var languages := HBoxContainer.new()
 	for l in ["es", "en"]:
@@ -1485,8 +1700,12 @@ func _caps_section() -> void:
 			pips.add_child(d)
 		row.add_child(pips)
 		panel_box.add_child(row)
-	var grip: Dictionary = CporeWorld.grip_profile(JSON.stringify(model.doc))
-	var grip_label := _note("Grip: %d°" % roundi(float(grip.get("grip_deg", 51.6))))
+	var body: Dictionary = model.doc
+	if model.limited():                    # there the shape does not change the grip (A261.3): the first body, with the parts of now
+		var kind := func(p: Dictionary) -> bool: return parts_db.is_leg(p.type)
+		body = {"nodes": nest_line.nodes, "parts": nest_line.parts.filter(kind) + model.doc.parts.filter(func(p): return not kind.call(p))}
+	var grip: Dictionary = CporeWorld.grip_profile(JSON.stringify(body))
+	var grip_label := _note(T("Agarre") + ": %d°" % roundi(float(grip.get("grip_deg", 51.6))))
 	grip_label.name = "GripLimit"
 	panel_box.add_child(grip_label)
 	_actuation_section()
@@ -1502,12 +1721,11 @@ func _panel_build() -> void:
 	if sel >= 0 and sel < model.doc["parts"].size():
 		var p: Dictionary = model.doc["parts"][sel]
 		panel_box.add_child(_h2(i18n.part_name(p["type"])))
-		for k in parts_db.param_keys(p["type"]):
+		var fixed: bool = model.limited() and parts_db.walks(p["type"])      # a leg of the alpha changes only in length, with the wheel
+		for k in ([] if fixed else parts_db.param_keys(p["type"])):
 			var r: Array = PartsDB.RANGES[k]
 			panel_box.add_child(_slider_row(T(PartsDB.LABELS[k]), clampf(p.get(k, 0.0), r[0], r[1]), r[0], r[1], .01,
 				func(v): if sel < model.doc["parts"].size(): model.set_param(sel, k, v)))
-		if not parts_db.is_leg(p["type"]):
-			panel_box.add_child(_note(T("Arrastra la cuenta verde para girar la pieza.")))
 		var mirrored: bool = absf(sin(p["ang"])) >= .14 or parts_db.is_lateral(p["type"])
 		if mirrored:
 			panel_box.add_child(_note("⇋ " + T("Piezas en pareja: se reflejan a ambos lados")))
@@ -1539,14 +1757,12 @@ func _panel_build() -> void:
 					fam.set_item_disabled(k, not nest_rows.any(func(r): return r.id == kinds_[k]))
 		var del := Button.new()
 		del.text = T("Quitar pieza") + "  (Del)"
-		del.pressed.connect(on_key_delete)
+		del.pressed.connect(func(): on_key_delete(); _shiver_body())
+		del.visible = not fixed
 		panel_box.add_child(del)
-	else:
-		panel_box.add_child(_h2(T("Pieza")))
-		panel_box.add_child(_note(T("Toca una pieza de la criatura para ajustarla. Arrástrala fuera del cuerpo para quitarla.")))
 	panel_box.add_child(HSeparator.new())
 	panel_box.add_child(_h2(T("Columna")))
-	panel_box.add_child(_note(_spine_hint()))
+
 	var nrow := VBoxContainer.new()
 	var addb := Button.new()
 	addb.text = "+ " + T("Añadir vértebra")
@@ -1562,6 +1778,15 @@ func _panel_build() -> void:
 	nrow.add_child(remb)
 	panel_box.add_child(nrow)
 	panel_box.add_child(HSeparator.new())
+	if dev_tools:
+		_dev_bodies()
+	_regions_section()
+
+## New, Save and Load: always for us; for a player only in the creator of the start screen (at the nest the body is kept by the game itself).
+func _files_on() -> bool:
+	return dev_tools or nest_world == null
+
+func _dev_bodies() -> void:
 	panel_box.add_child(_h2(T("Criatura")))
 	var chips := HFlowContainer.new()
 	for s in Model.SEEDS:
@@ -1581,7 +1806,6 @@ func _panel_build() -> void:
 	chips.add_child(cb)
 	panel_box.add_child(chips)
 	panel_box.add_child(HSeparator.new())
-	_regions_section()
 
 func copy_genome() -> void:
 	DisplayServer.clipboard_set(JSON.stringify(model.doc))
@@ -1661,7 +1885,8 @@ func _regions_section() -> void:
 		mir.button_pressed = bool(r["mirror"])
 		mir.toggled.connect(func(on): model.set_region("mirror", on))
 		panel_box.add_child(mir)
-		panel_box.add_child(_note("%s: %d" % [T("Semilla"), int(r["seed"])]))
+		if dev_tools:
+			panel_box.add_child(_note("%s: %d" % [T("Semilla"), int(r["seed"])]))
 		var vary := Button.new()
 		vary.text = T("Nueva variante")
 		vary.name = "VaryRegion"
@@ -1776,7 +2001,7 @@ func _panel_test() -> void:
 	acts.add_child(run)
 	panel_box.add_child(acts)
 	panel_box.add_child(_note(T("Tu criatura camina sola: nada está animado a mano")))
-	panel_box.add_child(_note(T("Cosmético")))
+
 
 # =================================================================== actions (shared by UI, keys and tests)
 var _run := false
@@ -1821,12 +2046,33 @@ func toggle_play() -> void:
 func on_undo() -> void:
 	_cancel_drag()
 	_slider_tx = false                     # a slider in the hand lets go too (the model drops its open edit)
+	var was := _nest_levels()
 	model.undo()
+	_nest_follow(was)
 
 func on_redo() -> void:
 	_cancel_drag()
 	_slider_tx = false
+	var was := _nest_levels()
 	model.redo()
+	_nest_follow(was)
+
+## Levels planned at the nest are an edit like any other: undo and redo take the plan (and its price) with them.
+func _nest_levels() -> Dictionary:
+	var out := {}
+	if nest_world != null:
+		for part in model.doc.parts:
+			out[part.type] = [int(part.get("level", 1)), int(part.get("tier", 0))]
+	return out
+
+func _nest_follow(was: Dictionary) -> void:
+	if nest_world == null:
+		return
+	var now := _nest_levels()
+	for id in now:
+		if was.has(id) and was[id] != now[id]:
+			nest_plan[id] = {"level": now[id][0], "tier": now[id][1]}
+	_nest_refresh()
 
 func on_key_delete() -> void:
 	if _drag.get("kind", "") == "new":     # a part still on its way from the palette is let go; the selected one is not touched
@@ -1834,7 +2080,8 @@ func on_key_delete() -> void:
 		return
 	_cancel_drag()                         # the hand first: a drag left open would go on with whatever part takes the index
 	if model.mode == "build" and model.selected >= 0:
-		model.remove_part(model.selected)
+		if model.remove_part(model.selected):
+			_sound("remove")
 
 ## Add a part from the palette at a spine position/angle (what a drop does after hit-testing).
 func drop_part_at_t(type: String, t: float, ang: float) -> int:
@@ -1902,6 +2149,10 @@ func _set_hint(t: String) -> void:
 	hint_label.add_theme_color_override("font_color", ThemeFactory.MUTED)
 	hint_label.text = T(t)
 	hint_label.visible = t != ""
+
+## The name the player gave: a starter still has the name of its file, and that is no name (the empty field says "Ponle nombre").
+func _own_name() -> String:
+	return Session.shown_name(str(model.doc.get("name", "")))
 
 func _flash(t: String, warn := false) -> void:
 	hint_label.add_theme_color_override("font_color", Color("ff8a73") if warn else ThemeFactory.MUTED)
@@ -1972,11 +2223,11 @@ func _unhandled_key_input(e: InputEvent) -> void:
 				on_redo()
 				get_viewport().set_input_as_handled()
 		KEY_S:
-			if ctrl:
+			if ctrl and _files_on():
 				save_current()
 				get_viewport().set_input_as_handled()
 		KEY_O:
-			if ctrl:
+			if ctrl and dev_tools:
 				_open_dialog("import")
 		KEY_I:
 			if not ctrl and not e.echo:
@@ -1993,9 +2244,14 @@ func _unhandled_key_input(e: InputEvent) -> void:
 				model.nudge_part(model.selected, dt, da)
 				get_viewport().set_input_as_handled()
 
+
+
 func _input(e: InputEvent) -> void:
+
 	if e is InputEventMouseButton or e is InputEventKey:
 		_idle = 0.0
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT and e.pressed and not _drag.is_empty() and not _drag.has("by"):
+		_cancel_drag()                     # pressed again and the release never came: over a panel that panel gets the next one, and the drag stayed for ever
 	# palette drags end anywhere on screen
 	if _drag.get("kind", "") == "new":
 		if e is InputEventMouseMotion:
@@ -2017,12 +2273,8 @@ func _palette_input(e: InputEvent, id: String) -> void:
 			return
 		_drag = {"kind": "new", "type": id, "start": get_viewport().get_mouse_position(), "moved": false, "idx": -1, "tx": false, "over": false}
 		_pending_type = ""
-		_ghost.texture = _thumb_tex(id, parts_db.by_id[id]["category"])
-		_ghost.modulate = Color.WHITE
-		_ghost.visible = true
-		_ghost.position = get_viewport().get_mouse_position() - Vector2(52, 52)
-		_set_hint("Llévala hasta el cuerpo de la criatura")
-		_click()
+		_carry(_fitted(id), get_viewport().get_mouse_position(), Vector2.ZERO, false)
+		_sound("take")
 	elif e is InputEventMouseMotion and _drag.get("kind", "") == "new":
 		if not _drag["moved"] and (get_viewport().get_mouse_position() - _drag["start"]).length() > 6.0:
 			_drag["moved"] = true
@@ -2030,11 +2282,52 @@ func _palette_input(e: InputEvent, id: String) -> void:
 
 ## While a palette part is dragged: over the body the real part is in the document and follows the cursor
 ## (snapped, real orientation, mirrored); off the body only the thumbnail ghost follows.
+func _in_scene(gpos: Vector2) -> bool:
+	return Rect2(stage.global_position, stage.size).has_point(gpos) and not _over_hud(gpos)
+
+## A part off the body: over the palette its picture, anywhere else the part itself, at the depth of the body, turned as it would land there.
+## `at` is where its base goes on the stage; `on` lays it on the skin (a part still waiting for the click that places it).
+func _carry(p: Dictionary, gpos: Vector2, at: Vector2, wrong: bool, on := {}) -> void:
+	var scene := _hand != null and _in_scene(gpos)
+	_ghost.visible = not scene and not _drag.is_empty()
+	if _ghost.visible:
+		_ghost.texture = _thumb_tex(p["type"], parts_db.by_id[p["type"]]["category"])
+		_ghost.modulate = Color.WHITE
+		_ghost.position = gpos - Vector2(52, 52)
+	if not scene:
+		if _hand != null:
+			_hand.let_go()
+		return
+	var near := on if not on.is_empty() else _nearest_body(at)
+	var t: float = near.get("t", p["t"])
+	var ang: float = near.get("ang", p["ang"])
+	if _drag.get("kind", "") == "new" or _pending_type != "":
+		p = _fitted(p["type"], t)
+	var r := _stage_ray(at)
+	var face := -camera.global_transform.basis.z
+	var deep: Vector3 = near.get("point", _target)
+	var pos: Vector3 = on["point"] if not on.is_empty() else r[0] + r[1] * ((deep - r[0]).dot(face) / r[1].dot(face))
+	_hand.hold(p, pos, t, ang, wrong, near)
+
+## A part of the palette as it would be on the body at `t`: the size fits the place.
+func _fitted(type: String, t := -1.0) -> Dictionary:
+	var p: Dictionary = parts_db.defaults(type)
+	if t >= 0.0:
+		p["t"] = t
+	model.fit_default_size(p)
+	return p
+
+## Nothing in the hand any more.
+func _hand_down() -> void:
+	_ghost.visible = false
+	if _hand != null:
+		_hand.let_go()
+
 func _update_new_drag(gpos: Vector2) -> void:
 	var d := _drag
 	var local := gpos - stage.global_position
-	var inside := Rect2(Vector2.ZERO, stage.size).has_point(local) and not _over_hud(gpos)
-	var h := _hit_body(local) if inside else {}
+	var inside := _in_scene(gpos)
+	var h := _aim_body(local, d["over"]) if inside else {}
 	d["over"] = not h.is_empty()
 	if d["over"]:
 		if d["idx"] < 0:
@@ -2045,33 +2338,29 @@ func _update_new_drag(gpos: Vector2) -> void:
 			if d["idx"] < 0:
 				_refuse_add(d["type"])
 		else:
-			model.place_part(d["idx"], h["t"], h["ang"])
-			model.refit_part(d["idx"])           # A73: the part keeps its proportion to the body under the cursor
+			model.place_part(d["idx"], h["t"], h["ang"], true)      # A73: the part keeps its proportion to the body under the cursor
 		d["point"] = h["point"]
 	elif d["idx"] >= 0:
 		model.remove_part(d["idx"])
 		d["idx"] = -1
-	_ghost.visible = not d["over"]
-	_ghost.position = gpos - Vector2(52, 52)
-	_ghost.modulate = Color.WHITE if inside else Color(1, .55, .5, .9)
-	_set_hint("Suelta para colocar" if d["over"] else "Llévala hasta el cuerpo de la criatura")
+	if d["over"]:
+		_hand_down()
+	else:
+		_carry(_fitted(d["type"]), gpos, local, true)
 	overlay.queue_redraw()
 
 func _finish_new_drag(pos: Vector2) -> void:
 	var d := _drag
 	_drag = {}
-	_ghost.visible = false
+	_hand_down()
 	if not d["moved"]:
-		_pending_type = d["type"]          # click: then click the body to place
-		_flash(T("Toca el cuerpo para colocar"))
+		_pending_type = d["type"]          # click: the part comes along with the pointer, a second click places it
 	else:
 		if d["idx"] >= 0:
 			model.end()
 			_dropped(d["idx"], d.get("point", Vector3.ZERO))
 		elif d["tx"]:
 			model.cancel()
-		_set_hint("")
-	set_palette_open(false)
 	overlay.queue_redraw()
 
 ## Drop feedback: the part pops, a ring spreads on the surface, a click.
@@ -2080,15 +2369,15 @@ func _dropped(idx: int, point: Vector3) -> void:
 	_drop_fx = {"point": point, "t": 0.0}
 	creator_ev("part_placed", {"idx": idx})
 	creator_ev("drop_ring", {"idx": idx})
-	_click()
+	_sound("place")
 	_puff_fx = {"point": point, "t": 0.0}
 	creator_ev("puff_spawned", {"idx": idx})
-	_popup_wait = {"t": 0.0, "cost": maxi(0, dna_value() - _dna_ref), "point": point}
-	_tick_counter(dna_value() > DNA_BUDGET)
+	var cost := maxi(0, _body_cost(model.doc) - _dna_ref)      # what the player pays: at the nest a part already owned is free, and a part that only moved costs nothing
+	if cost > 0:
+		_popup_wait = {"t": 0.0, "cost": cost, "point": point}
+		_tick_counter(false)
 	if view.has_method("look_at_part"):
 		view.look_at_part(idx)
-	if dna_value() > DNA_BUDGET:
-		_flash(T("No cabe: supera el presupuesto de ADN"))
 
 func _dna_panel() -> Control:
 	var n: Node = dna_label
@@ -2168,7 +2457,7 @@ func _cancel_drag() -> void:
 	view.set_active_node(-1)
 	_drag = {}
 	if _ghost:
-		_ghost.visible = false
+		_hand_down()
 	if _wheel_open:
 		_close_wheel_tx()
 
@@ -2190,23 +2479,108 @@ func _stage_input(e: InputEvent) -> void:
 			_stage_wheel(1.0 if e.button_index == MOUSE_BUTTON_WHEEL_UP else -1.0, e.position)
 
 func _handles() -> Dictionary:
-	# screen-space handles for the selected part: {c: centre, rot: Vector2 (3D bead projected), tilt: Vector2 or null, joints: [...]}
-	if model.mode != "build" or model.selected < 0 or model.selected >= model.doc["parts"].size() or model.playing:
+	# The one handle of the selected part (A260.9): {c: its base on the screen, and for the arc that turns it rot: its middle, r: radius, a: angle of its middle, sign}
+	if model.mode != "build" or model.selected < 0 or model.selected >= model.doc["parts"].size() or model.playing \
+			or (_drag.get("kind", "") != "rot" and view.has_method("held_part") and view.held_part() >= 0):      # held_part also names the part this very arc is turning
 		return {}
 	var a: Dictionary = view.part_anchor(model.selected)
 	if a.is_empty() or camera.is_position_behind(a["pos"]):
 		return {}
 	var p: Dictionary = model.doc["parts"][model.selected]
-	var c := camera.unproject_position(a["pos"])
+	var at: Vector3 = a["pos"]
+	var sgn := -1.0                            # screen angles grow clockwise, `rot` the other way round when the skin looks at the camera
+	if view.has_method("surface_axes"):
+		# of a pair, the copy that looks at the camera; the mirrored one turns the other way
+		var best := -INF
+		for side in ([1] if absf(sin(float(p["ang"]))) < Model.MID_MIN_SIN else [1, -1]):
+			var ax: Dictionary = view.surface_axes(model.selected, side)
+			if ax.is_empty() or camera.is_position_behind(ax.p):
+				continue
+			var f: float = (ax.n as Vector3).dot((camera.global_position - ax.p).normalized())
+			if f > best:
+				best = f
+				at = ax.p
+				sgn = -float(side) * (1.0 if f >= 0.0 else -1.0)
+	var c := camera.unproject_position(at)
+	if not c.is_finite() or c.length() > 1e4:
+		return {}                              # beside a close camera, as the arrows of the spine: too far off the screen for the engine to draw (bot, seed 20)
 	var out := {"c": c}
 	if not parts_db.is_leg(p["type"]):
-		var bp: Vector3 = view.rot_handle_pos(model.selected)
-		if bp != Vector3.ZERO and not camera.is_position_behind(bp):
-			out["rot"] = camera.unproject_position(bp)
-		else:
-			out["rot"] = c + Vector2(cos(p.get("rot", 0.0)), -sin(p.get("rot", 0.0))) * 52.0
-		out["tilt"] = c + Vector2(-64.0, -p.get("tilt", 0.0) * 40.0)
+		var r: float = _drag["r"] if _drag.get("kind", "") == "rot" else _arc_radius(model.selected, c)
+		var mid := -PI * .5 + sgn * float(p.get("rot", 0.0))
+		out["rot"] = c + Vector2.from_angle(mid) * r
+		out["r"] = r
+		out["a"] = mid
+		out["sign"] = sgn
 	return out
+
+const ARC_SPAN := deg_to_rad(110.0)      # starting values of the arc (test_hand arc)
+const ARC_MIN_PX := 28.0
+const ARC_MAX_PX := 140.0
+const ARC_GAP_PX := 10.0                 # between the part and its arc
+const ARC_BAND_PX := 12.0                # answers this far to either side of the line: 24 px, the least size of a target in WCAG 2.2 (2.5.8)
+const ARC_IN_S := .12
+var _arc_a := 0.0
+
+## Just outside the drawing of the part, seen from its base.
+func _arc_radius(i: int, c: Vector2) -> float:
+	var r := 0.0
+	if "creature" in view and view.creature != null and view.has_method("_screen_box"):
+		var near := INF
+		for e in view.creature.parts:
+			if e.index != i:
+				continue
+			var b: Rect2 = view._screen_box(camera, [e.node])
+			if b.size.x <= 0.0 or b.get_center().distance_to(c) >= near:
+				continue                         # the other copy of a pair
+			near = b.get_center().distance_to(c)
+			r = 0.0
+			for k in [b.position, b.end, Vector2(b.position.x, b.end.y), Vector2(b.end.x, b.position.y)]:
+				r = maxf(r, c.distance_to(k))
+	return clampf(r + ARC_GAP_PX, ARC_MIN_PX, ARC_MAX_PX)
+
+## The arc is there only for a hand that holds nothing else.
+func _show_arc() -> bool:
+	return _pending_type == "" and _drag.get("kind", "rot") in ["rot", "cam"]
+
+func _on_arc(pos: Vector2, hs: Dictionary) -> bool:
+	if not hs.has("rot") or not _show_arc():
+		return false
+	var v: Vector2 = pos - hs.c
+	return absf(v.length() - hs.r) <= ARC_BAND_PX and absf(wrapf(v.angle() - hs.a, -PI, PI)) <= ARC_SPAN * .5 + ARC_BAND_PX / hs.r
+
+func _tick_arc(dt: float) -> void:
+	_arc_a = (1.0 if _reduced_motion() else minf(1.0, _arc_a + dt / ARC_IN_S)) if model.selected >= 0 and _show_arc() else 0.0
+
+func _draw_arc_handle(off: Vector2, hs: Dictionary) -> void:
+	if not hs.has("rot") or not _show_arc() or _arc_a <= 0.0:
+		return
+	var alpha := 1.0 - pow(1.0 - _arc_a, 3.0)
+	var c: Vector2 = hs.c + off
+	var hot: bool = _arc_hot or _drag.get("kind", "") == "rot"
+	var full: bool = _scale_fx.get("limit", false) and _scale_fx.get("part", -1) == model.selected
+	var col := Color(ThemeFactory.DANGER if full else ThemeFactory.AMBER, alpha)      # red: it grows or shrinks no further
+	var a0: float = hs.a - ARC_SPAN * .5
+	var a1: float = hs.a + ARC_SPAN * .5
+	for pass_ in 2:
+		var ink := pass_ == 0
+		var tint := Color(ThemeFactory.INK, alpha * .7) if ink else col
+		var w := (3.5 if hot else 2.5) + (2.5 if ink else 0.0)
+		overlay.draw_arc(c, hs.r, a0, a1, 40, tint, w, true)
+		for e in [[a0, -1.0], [a1, 1.0]]:
+			var p: Vector2 = c + Vector2.from_angle(e[0]) * hs.r
+			var t := Vector2.from_angle(e[0] + PI * .5 * e[1])
+			var n := t.orthogonal()
+			var s := 10.0 if ink else 7.5
+			overlay.draw_colored_polygon(PackedVector2Array([p + t * s, p - t * s * .3 + n * s * .7, p - t * s * .3 - n * s * .7]), tint)
+var _arc_hot := false
+
+## The view's own marks of a chosen part (two rings, the green bead, the green ring of the limbs) give way to the arc: one handle, not four (A260.9).
+func _hide_old_handles() -> void:
+	var old: Array = (view.get("_rings") if view.get("_rings") is Array else []) + [view.get("_rot_bead"), view.get("_ring_green")]
+	for n in old:
+		if n is VisualInstance3D:
+			n.layers = 0
 
 ## Joint handles of the limb under the cursor, else of the selected leg: always live, no mode switch.
 func _joint_handles() -> Array:
@@ -2214,8 +2588,8 @@ func _joint_handles() -> Array:
 	if model.mode != "build" or model.playing:
 		return js
 	var leg: int = view.handle_leg()
-	if leg < 0:
-		return js
+	if leg < 0 or leg >= model.doc["parts"].size() or not model.doc["parts"][leg].has("f"):
+		return js                          # sprinter, sucker, spring, hoof and gecko legs take their pose from the body (creature.gd _fitted_pose): no joint to pull
 	for h in view.leg_handles(leg):
 		if not camera.is_position_behind(h.pos):
 			js.append({"joint": h.joint, "side": h.side, "screen": camera.unproject_position(h.pos), "leg": leg})
@@ -2270,16 +2644,34 @@ func _arrow_at(pos: Vector2, radius: float) -> String:
 			best = k
 	return best
 
-func _spine_hint() -> String:
-	return "Arrastra para doblar · Rueda para cambiar el grosor" if lang == "es" else "Drag to bend · Scroll to change thickness"
 
+
+const SKIN_M := .01              # a part sunk deeper than this under the skin does not show. Starting value (test_hand rail)
 ## One order for hover, press and wheel, including where a mouth covers an arrow.
 func _pick(pos: Vector2) -> Dictionary:
-	var out := {"kind": "none", "part": -1, "arrow": "", "node": -1}
+	var out := {"kind": "none", "part": -1, "arrow": "", "node": -1, "exact": false}
 	var pp: Dictionary = view.pick_part(camera, pos)
+	var kind: String = parts_db.by_id.get(model.doc["parts"][pp["part"]]["type"], {}).get("category", "") if not pp.is_empty() else ""
+	if kind not in ["", "details", "senses"] and view.spine_alpha() > .3:      # an eye is small and lies on the skin: it keeps its reach (test_picking_order)
+		# The rail is lit and the pointer is on one of its vertebrae: a part wins only where its own surface shows. From above, the wheel on the
+		# back made a leg longer, whose root lies under the skin there.
+		var v: int = view.pick_node(camera, pos)
+		if v >= 0:
+			var skin := _hit_body(pos)
+			var under: bool = pp.exact and not skin.is_empty() and camera.global_position.distance_to(skin.point) < pp.t - SKIN_M
+			if under:
+				# what lies on the skin there and is small (an eye) still comes before the spine (ED-2; test_picking_order, 13 m)
+				var small: Dictionary = view.pick_part(camera, pos, view.PICK_MIN_PX, pp["part"])
+				if not small.is_empty() and parts_db.by_id.get(model.doc["parts"][small["part"]]["type"], {}).get("category", "") in ["details", "senses"]:
+					return {"kind": "part", "part": small["part"], "arrow": "", "node": -1, "exact": small["exact"]}
+			if under or (kind == "legs" and not pp.exact and camera.unproject_position(view.column.points[v]).distance_to(pos) < pp.cd):
+				out["kind"] = "node"
+				out["node"] = v
+				return out
 	if not pp.is_empty():
 		out["kind"] = "part"
 		out["part"] = pp["part"]
+		out["exact"] = pp["exact"]
 		return out
 	var arrow := _arrow_at(pos, ARROW_PX) if (_spine_hover or view.spine_alpha() > .3) else ""
 	if arrow != "":
@@ -2292,6 +2684,16 @@ func _pick(pos: Vector2) -> Dictionary:
 		out["node"] = n
 	return out
 
+## The three sounds of the hand: "take", "place", "remove" (made by tools/creator/make_sounds.py).
+var _hand_sound: AudioStreamPlayer
+func _sound(what: String) -> void:
+	var path := "res://audio/sounds/creator-%s.ogg" % what
+	if _hand_sound == null or not ResourceLoader.exists(path):
+		_click()
+		return
+	_hand_sound.stream = load(path)
+	_hand_sound.play()
+
 func _click() -> void:
 	if _click_sound != null and _click_sound.stream != null:
 		_click_sound.play()
@@ -2303,7 +2705,7 @@ func _stage_press(e: InputEventMouseButton) -> void:
 		_drag = {"kind": "cam", "last": pos, "moved": false}
 		return
 	if _pending_type != "":
-		var h := _hit_body(pos)
+		var h := _aim_body(pos, false)
 		if not h.is_empty():
 			var idx: int = model.add_part(_pending_type, h["t"], h["ang"])
 			if idx < 0:
@@ -2311,20 +2713,18 @@ func _stage_press(e: InputEventMouseButton) -> void:
 			else:
 				_dropped(idx, h["point"])
 			_pending_type = ""
-			if idx >= 0:
-				_set_hint("")
-		else:
-			_flash(T("Llévala hasta el cuerpo de la criatura"))
+			_hand_down()
 		return
+	_press_body(e, pos)
+	if _drag.get("kind", "cam") != "cam":
+		_work_on_body()
+
+func _press_body(e: InputEventMouseButton, pos: Vector2) -> void:
 	var hs := _handles()
 	if not hs.is_empty():
-		if hs.has("rot") and pos.distance_to(hs["rot"]) < 14.0:
+		if _on_arc(pos, hs):
 			model.begin()
-			_drag = {"kind": "rot", "tx": true}
-			return
-		if hs.has("tilt") and pos.distance_to(hs["tilt"]) < 11.0:
-			model.begin()
-			_drag = {"kind": "tilt", "tx": true, "origin": hs["c"]}
+			_drag = {"kind": "rot", "tx": true, "r": hs.r, "c": hs.c, "sign": hs.sign, "last": (pos - hs.c).angle()}
 			return
 	var jh := _near_joint(pos)
 	if not jh.is_empty():
@@ -2337,7 +2737,7 @@ func _stage_press(e: InputEventMouseButton) -> void:
 	match pk["kind"]:
 		"part":
 			model.select(pk["part"])
-			_drag = {"kind": "part", "part": pk["part"], "start": pos, "moved": false, "t0": Time.get_ticks_msec()}
+			_drag = {"kind": "part", "part": pk["part"], "start": pos, "moved": false, "t0": Time.get_ticks_msec(), "grip": _grip(pk["part"], pos)}
 			return
 		"arrow":
 			var ak: String = pk["arrow"]
@@ -2346,7 +2746,6 @@ func _stage_press(e: InputEventMouseButton) -> void:
 			_drag = {"kind": "end", "tx": true, "head": ak == "head", "off": arr["off"]}
 			view.growing_tail = ak == "tail"
 			view.set_active_node(0 if view.growing_tail else view.column.points.size() - 1)
-			_set_hint("Suelta para fijar")
 			return
 		"node":
 			model.begin()
@@ -2359,8 +2758,11 @@ func _stage_press(e: InputEventMouseButton) -> void:
 			else:
 				_drag = {"kind": "node", "address": view.column.addresses[i], "offset": offset, "tx": true}
 			view.set_active_node(i)
-			_set_hint("Suelta para fijar")
 			return
+	if e.double_click and _hit_body(pos).is_empty():      # twice on nothing: the whole body again
+		_zoom = 1.0
+		_pan = Vector3.ZERO
+		frame_creature(false)
 	_drag = {"kind": "cam", "last": pos, "moved": false}
 
 func _stage_motion(e: InputEventMouseMotion) -> void:
@@ -2372,7 +2774,8 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 			if model.mode == "build" and not over_hud:
 				var r := _stage_ray(pos)
 				var hs := _handles()
-				var bead: bool = (hs.has("rot") and pos.distance_to(hs["rot"]) < 14.0) or (hs.has("tilt") and pos.distance_to(hs["tilt"]) < 11.0)
+				var bead := _on_arc(pos, hs)
+				_arc_hot = bead
 				var joint: bool = not _near_joint(pos).is_empty()
 				var pk := _pick(pos)
 				var raw: int = view.hit_part(r[0], r[1])
@@ -2398,6 +2801,7 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 					creator_ev("handle_shown", {"kind": "spine_arrows"})
 				view.set_spine_visible(_spine_hover)
 				if _pending_type != "":
+					_carry(_fitted(_pending_type), e.global_position, pos, false, _aim_body(pos, false))
 					stage.mouse_default_cursor_shape = Control.CURSOR_CAN_DROP if not view.hit_body(r[0], r[1]).is_empty() else Control.CURSOR_FORBIDDEN
 				else:
 					stage.mouse_default_cursor_shape = Control.CURSOR_MOVE if (n >= 0 or bead or joint or arrow != "") else (Control.CURSOR_POINTING_HAND if pi >= 0 else Control.CURSOR_DRAG)
@@ -2421,30 +2825,36 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 				_drag["moved"] = true
 				model.begin()
 				_drag["tx"] = true
+				_sound("take")
 			if int(_drag["part"]) < 0 or int(_drag["part"]) >= model.doc["parts"].size():
 				_cancel_drag()                  # ED-2 (found by the monkey run): Delete or Undo during the drag removed the part being dragged
 				return
-			var h := _hit_body(pos)
+			var g: Dictionary = _drag["grip"]
+			var h := _aim_body(pos + g.off, _drag.get("over", true)) if not _over_hud(e.global_position) else {}
+			if h.is_empty() and model.limited() and parts_db.walks(model.doc.parts[_drag["part"]].type):
+				return                          # a leg waits on the body where the pointer left it: it cannot be taken off
+			var was: bool = _drag.get("over", true)
 			_drag["over"] = not h.is_empty()
+			if was != _drag["over"]:
+				_dna_due = true                  # its DNA comes back when it leaves the body, not when it is let go, and is spent again on the first touch
+				if nest_world != null and nest_cost != null: _nest_labels()
 			if _drag["over"]:
-				model.place_part(_drag["part"], h["t"], h["ang"])
+				var left := clampf(1.0 - pos.distance_to(_drag["start"]) / GRIP_PX, 0.0, 1.0)
+				model.place_part(_drag["part"], h["t"] + g.dt * left, wrapf(h["ang"] + g.da * left, -PI, PI))
 				_drag["point"] = h["point"]
-			# off the body the part is hidden and its thumbnail (tinted red = will be removed) follows the cursor
+			# off the body the part leaves its place and comes along in the hand, red: letting go here takes it off
 			view.hide_part(_drag["part"], not _drag["over"])
-			_ghost.visible = not _drag["over"]
-			if _ghost.visible:
-				_ghost.texture = _thumb_tex(model.doc["parts"][_drag["part"]]["type"], "")
-				_ghost.modulate = Color(1, .55, .5, .9)
-				_ghost.position = get_viewport().get_mouse_position() - Vector2(52, 52)
-			_set_hint("Suelta para colocar" if _drag["over"] else "Suelta fuera del cuerpo para quitar la pieza")
+			if _drag["over"]:
+				_hand_down()
+			else:
+				_carry(model.doc["parts"][_drag["part"]], e.global_position, pos + g.off, true)
 		"rot":
-			var r2 := _stage_ray(pos)
-			var a: float = view.rot_from_ray(model.selected, r2[0], r2[1])
-			if not is_nan(a):
-				model.set_param(model.selected, "rot", a)
-			_set_hint("Gira la pieza alrededor de su base")
-		"tilt":
-			model.set_param(model.selected, "tilt", -(pos.y - _drag["origin"].y) / 40.0)
+			# the part turns as much as the pointer goes round its base, from wherever the arc was taken
+			var v: Vector2 = pos - _drag.c
+			if v.length() > 4.0 and model.selected >= 0 and model.selected < model.doc["parts"].size():
+				var step := wrapf(v.angle() - _drag.last, -PI, PI)
+				_drag.last = v.angle()
+				model.set_param(model.selected, "rot", wrapf(float(model.doc["parts"][model.selected].get("rot", 0.0)) + step * _drag.sign, -PI, PI))
 		"end":
 			var re := _stage_ray(pos + _drag.get("offset", Vector2.ZERO))
 			if absf(re[1].x) > 1e-4:
@@ -2457,7 +2867,7 @@ func _stage_motion(e: InputEventMouseMotion) -> void:
 			var res: Dictionary = view.leg_drag(_drag["leg"], _drag["joint"], _drag["side"], r3[0], r3[1], -camera.global_transform.basis.z)
 			if not res.is_empty():
 				model.set_leg_joint(_drag["leg"], res["key"], res["value"])
-			_set_hint("El pie se desliza por el suelo" if _drag["joint"] == "f" else "Suelta para fijar la rodilla")
+
 
 ## Limit a large pointer jump to one local pitch per step. Continue toward
 ## the latest target on held frames, even if the pointer has stopped moving.
@@ -2471,14 +2881,14 @@ func _follow_end() -> void:
 		_drag.erase("goal")
 	model.bend_end(idx, next.x, next.y)
 	view.set_active_node(0 if view.growing_tail else view.column.points.size() - 1)
-	_set_hint(T("límite") if model.end_capped else "")
+
 
 func _stage_release(_e: InputEventMouseButton) -> void:
 	if _drag.has("by"):
 		return                               # the camera button is turning the view: not this button's drag
 	var d := _drag
 	_drag = {}
-	_ghost.visible = false
+	_hand_down()
 	match d.get("kind", ""):
 		"cam":
 			if not d["moved"] and model.mode == "build":
@@ -2495,21 +2905,34 @@ func _stage_release(_e: InputEventMouseButton) -> void:
 				else:
 					model.remove_part(d["part"])
 					model.end()
-					_click()
-				_set_hint("")
-		"node", "rot", "tilt", "joint", "end":
+					_sound("remove")
+					_shiver_body()
+					_set_hover(-1)                   # the pointer is off the body: the spine it lit before the press does not come back until it returns
+		"node", "rot", "joint", "end":
 			model.end()
 			view.set_active_node(-1)
-			_set_hint("")
 	overlay.queue_redraw()
 
+## A leg that grows slides from under a pointer that stays: it keeps the wheel until the pointer moves, or the next notch would zoom.
+var _wheel_leg := {}
 func _stage_wheel(dir: float, pos: Vector2) -> void:
 	if model.mode == "build" and not model.playing:
 		if not _drag.is_empty():
 			return
+		if _wheel_leg.has("part") and pos.distance_to(_wheel_leg.pos) < CLICK_PX and int(_wheel_leg.part) < model.doc.parts.size() and parts_db.is_leg(model.doc.parts[_wheel_leg.part].type):
+			wheel_scale_part(_wheel_leg.part, dir, pos)
+			return
+		_wheel_leg = {}
 		var pick := _pick(pos)
+		# inside its arc the chosen part has the wheel, unless the pointer is on another part itself or on a vertebra
+		var hs := _handles()
+		if hs.has("r") and pos.distance_to(hs.c) <= hs.r + ARC_BAND_PX and pick.kind != "node" and not (pick.kind == "part" and pick.exact):
+			wheel_scale_part(model.selected, dir, pos)
+			return
 		if pick.kind == "part":
 			wheel_scale_part(pick.part, dir, pos)
+			if model.limited() and parts_db.is_leg(model.doc.parts[pick.part].type):
+				_wheel_leg = {"part": pick.part, "pos": pos}
 			return
 		if pick.kind == "node":
 			_wheel_tx()
@@ -2518,8 +2941,38 @@ func _stage_wheel(dir: float, pos: Vector2) -> void:
 			view.set_hover_node(view.pick_node(camera, pos))
 			return
 	var was := _dist_goal
-	_dist_goal = clampf(_dist_goal * (1.0 - dir * .08), maxf(DIST_MIN, _clear_dist()), DIST_MAX)
+	_dist_goal = clampf(_dist_goal * (ZOOM_STEP if dir > 0.0 else 1.0 / ZOOM_STEP), maxf(DIST_MIN, _clear_dist()), DIST_MAX)
 	_zoom *= _dist_goal / was
+	if model.mode != "test":                 # there the camera walks with the creature
+		var p := _under(pos)
+		var mid := p + (_target - p) * (_dist_goal / _dist)
+		_pan += mid - _spine_mid
+		_spine_mid = mid
+		_target_goal = mid
+
+const ZOOM_STEP := .92           # one notch, as before
+var _pan := Vector3.ZERO         # what zooming to the pointer moved the camera from the middle of the body
+
+## The place in the scene the zoom goes to: the skin or the part under the pointer; beside the body, the nearest edge of its box, so the body is never left behind.
+func _under(pos: Vector2) -> Vector3:
+	var r := _stage_ray(pos)
+	var pp: Dictionary = view.pick_part(camera, pos)
+	var h := _hit_body(pos)
+	if not pp.is_empty() and pp.exact and (h.is_empty() or pp.t < r[0].distance_to(h.point)):
+		return r[0] + r[1] * pp.t
+	if not h.is_empty():
+		return h.point
+	var lo := Vector2(INF, INF)
+	var hi := -lo
+	for i in 8:
+		var c := _framed_bounds.get_endpoint(i)
+		if not camera.is_position_behind(c):
+			lo = lo.min(camera.unproject_position(c))
+			hi = hi.max(camera.unproject_position(c))
+	if lo.x <= hi.x:
+		r = _stage_ray(pos.clamp(lo, hi))
+	var face := -camera.global_transform.basis.z
+	return r[0] + r[1] * ((_target - r[0]).dot(face) / r[1].dot(face))
 
 ## Wheel over a part scales it (up = in = bigger), clamped to the genome limits, both sides of a pair together.
 func wheel_scale_part(pi: int, dir: float, pos := Vector2.ZERO) -> Dictionary:
@@ -2528,10 +2981,11 @@ func wheel_scale_part(pi: int, dir: float, pos := Vector2.ZERO) -> Dictionary:
 	if res.is_empty():
 		return res
 	var label := T("Largo") if res["kind"] == "reach" else T("Tamaño")
-	_scale_fx = {"pos": pos, "text": "%s %.2f" % [label, res["value"]], "limit": res["at_limit"], "t": 1.2}
+	_scale_fx = {"pos": pos, "text": "%s %.2f" % [label, res["value"]], "limit": res["at_limit"], "t": 1.2, "part": pi}
 	return res
 
 func _wheel_tx() -> void:
+	_work_on_body()
 	if not _wheel_open:
 		model.begin()
 		_wheel_open = true
@@ -2541,7 +2995,6 @@ func _close_wheel_tx() -> void:
 	if _wheel_open:
 		_wheel_open = false
 		model.end()
-		_schedule_frame()
 
 # =================================================================== actuator ring
 ## A click (not a drag) on a limb opens the ring of actuators around it.
@@ -2555,10 +3008,9 @@ func _limb_centre(i: int) -> Vector2:
 	if a.is_empty():
 		return Vector2.ZERO
 	var pts := [camera.unproject_position(a["pos"])]
-	if parts_db.is_leg(model.doc["parts"][i]["type"]):
-		for h in view.leg_handles(i):
-			if h.joint == "f" and h.side == 1 and not camera.is_position_behind(h.pos):
-				pts.append(camera.unproject_position(h.pos))
+	var foot: Vector3 = view.leg_foot(i) if view.has_method("leg_foot") else a["pos"]      # any leg, also one without joints to pull; an arm stays at its root
+	if not camera.is_position_behind(foot):
+		pts.append(camera.unproject_position(foot))
 	var c := Vector2.ZERO
 	for q in pts:
 		c += q
@@ -2608,22 +3060,34 @@ func _close_ring() -> void:
 func ring_open() -> bool:
 	return _ring != null and is_instance_valid(_ring)
 
+## The creature shivers when the hand takes a part off it (A260.17): a quick roll that dies out. The Delete key does it without the show.
+const SHIVER_S := .3
+const SHIVER_DEG := 3.0          # starting value (creator_hand_shots; test_hand shiver checks the time)
+var _shiver := -1.0
+func _shiver_body() -> void:
+	_shiver = -1.0 if _reduced_motion() else 0.0
+
+func _tick_shiver(dt: float) -> void:
+	if _shiver < 0.0:
+		return
+	_shiver += dt
+	var k := _shiver / SHIVER_S
+	if k >= 1.0 or not _drag.is_empty():     # a new grip finds the body where it is
+		_shiver = -1.0
+		k = 1.0
+	view.rotation.z = deg_to_rad(SHIVER_DEG) * pow(1.0 - k, 2.0) * sin(k * TAU * 3.0)
+
 # =================================================================== overlay (handles, ghost, placement cursor)
 func _draw_overlay() -> void:
 	var off := stage.global_position - overlay.global_position
 	var hs := _handles()
 	_draw_arrows(off)
-	_draw_scale_readout(off)
-	if hs.has("tilt"):
-		# blue tilt slider (Godot-only; the web studio has a slider for it)
-		var tc: Vector2 = hs["c"] + off + Vector2(-64, 0)
-		overlay.draw_line(tc + Vector2(0, -52), tc + Vector2(0, 52), Color(ThemeFactory.SKY, .35), 1.5)
-		overlay.draw_circle(hs["tilt"] + off, 8, ThemeFactory.SKY)
-	# placement marker: green ring when the cursor is on the body (valid), red when it is not
-	var placing: bool = (_drag.get("kind", "") == "new" and _drag["moved"]) or _pending_type != ""
+	_draw_arc_handle(off, hs)
+	# placement marker, only where the part itself cannot be shown on the skin (the placeholder view)
+	var placing: bool = _hand == null and ((_drag.get("kind", "") == "new" and _drag["moved"]) or _pending_type != "")
 	if placing:
 		var pos := (_mouse - stage.global_position)
-		var h := _hit_body(pos)
+		var h := _aim_body(pos, _drag.get("over", false))
 		if not h.is_empty():
 			var sp := camera.unproject_position(h["point"]) + off
 			overlay.draw_arc(sp, 14, 0, TAU, 32, ThemeFactory.MOSS, 3.0, true)
@@ -2642,13 +3106,7 @@ func _draw_overlay() -> void:
 		for i in 9:
 			var a := float(i) / 9.0 * TAU + .4
 			overlay.draw_circle(pc + Vector2(cos(a), sin(a) * .7) * (8.0 + 30.0 * pe), 4.0 + 6.0 * pe, Color(.96, .94, .88, .55 * (1.0 - pk)))
-	if _hover_node >= 0 and _drag.is_empty() and _pending_type == "" and model.mode == "build":
-		var hint := _spine_hint()
-		var font := ThemeDB.fallback_font
-		var extent := font.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14)
-		var p := Vector2((overlay.size.x - extent.x) * .5, overlay.size.y - 36)
-		overlay.draw_rect(Rect2(p - Vector2(9, extent.y), extent + Vector2(18, 8)), ThemeFactory.GLASS)
-		overlay.draw_string(font, p, hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, ThemeFactory.PAPER)
+
 
 
 # A25: the world stays paused. Trying parts, levels, paint and layout is free; "Aplicar" (apply) keeps the
@@ -2689,6 +3147,7 @@ func _build_nest_shop() -> void:
 	rows.add_child(nest_evolve_button)
 	nest_choice.item_selected.connect(func(_i: int) -> void: _nest_labels())
 	nest_choice.clip_text = true
+	nest_choice.fit_to_longest_item = false      # the longest part name found so far pushed the drawer off the right edge
 	for b in [nest_apply_button, nest_evolve_button] + nest_actions:
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # long Spanish labels wrap inside the column instead of widening it
 	_nest_refresh()
@@ -2710,7 +3169,7 @@ func _nest_target(id: String) -> Dictionary:
 func nest_pending_cost(d: Dictionary = {}) -> int:
 	var seen := {}
 	var total := 0
-	for part in (d if not d.is_empty() else model.doc).parts:
+	for part in (d if not d.is_empty() else _sketch()).parts:
 		var id: String = part.type
 		if seen.has(id):
 			continue
@@ -2743,7 +3202,7 @@ func _nest_refresh() -> void:
 	if not nest_rows.is_empty():
 		nest_choice.select(mini(selected, nest_rows.size() - 1))
 	for id in palette_buttons:
-		palette_buttons[id].visible = unlocked.has(id)
+		palette_buttons[id].visible = unlocked.has(id) and not (model.limited() and parts_db.walks(id))
 		palette_buttons[id].disabled = not unlocked.has(id)
 	update_category_info()
 	for part in model.doc.parts:
@@ -2788,6 +3247,13 @@ func _nest_try(kind: int) -> void:
 	elif nest_tiers_on:
 		want.tier = mini(2, int(want.tier) + 1)
 	nest_plan[row.id] = want
+	model.begin()
+	for part in model.doc.parts:
+		if part.type == row.id:
+			part["level"] = want.level
+			part["tier"] = want.tier if nest_tiers_on else 0
+	model._touch()
+	model.end()
 	_nest_refresh()
 
 func _nest_doc() -> Dictionary:
@@ -2867,7 +3333,7 @@ func _draw_arrows(off: Vector2) -> void:
 	for k in arr:
 		var a: Dictionary = arr[k]
 		var hot: bool = _arrow_hot == k or (dragging and (_drag["head"] == (k == "head")))
-		var col: Color = ThemeFactory.AMBER if hot else ThemeFactory.PAPER
+		var col: Color = (ThemeFactory.DANGER if dragging and model.end_capped else ThemeFactory.AMBER) if hot else ThemeFactory.PAPER      # red: that end goes no further
 		col.a = clampf(alpha if not dragging else 1.0, 0.0, 1.0) * (1.0 if hot else .8)
 		var c: Vector2 = a["pos"] + off
 		var d: Vector2 = a["dir"]
@@ -2879,13 +3345,4 @@ func _draw_arrows(off: Vector2) -> void:
 		overlay.draw_line(c - d * sz * 1.6, c, Color(col, col.a * .9), 3.5, true)
 		overlay.draw_colored_polygon(PackedVector2Array([c + d * sz, c - d * sz * .3 + n * sz * .8, c - d * sz * .3 - n * sz * .8]), col)
 
-func _draw_scale_readout(off: Vector2) -> void:
-	if _scale_fx.is_empty():
-		return
-	var font := ThemeDB.fallback_font
-	var text: String = _scale_fx["text"] + (" · " + T("límite") if _scale_fx["limit"] else "")
-	var a := clampf(float(_scale_fx["t"]) / .3, 0.0, 1.0)
-	var sz := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13)
-	var p: Vector2 = _scale_fx["pos"] + off + Vector2(16, -22)
-	overlay.draw_rect(Rect2(p - Vector2(7, sz.y - 2), sz + Vector2(14, 8)), Color(ThemeFactory.GLASS, .9 * a))
-	overlay.draw_string(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(ThemeFactory.AMBER if _scale_fx["limit"] else ThemeFactory.PAPER, a))
+

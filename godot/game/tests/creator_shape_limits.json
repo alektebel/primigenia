@@ -1,36 +1,5 @@
 {
- "note": "STARTING VALUES (A261): how far each handle of the creator may take the starter; metres or times today's thickness. Checked by creator_shape_sweep.gd.",
- "box": {
-  "head": [-0.1, 0.1],
-  "tail": [-0.1, 0.4],
-  "head_up": [-0.05, 0.1],
-  "tail_up": [-0.1, 0.3],
-  "mid": [0, 1],
-  "arch": [0.0, 0.12],
-  "fat": [0.9, 1.5],
-  "belly": [0.95, 1.5],
-  "neck": [0.95, 1.3],
-  "lift": [0.0, 0.2]
- },
- "rules": [
-  {
-   "w": {
-    "lift": 1.0,
-    "arch": 1.0,
-    "head_up": 0.5
-   },
-   "max": 0.2
-  },
-  {
-   "w": {
-    "lift": 1.0,
-    "arch": 1.0,
-    "head": -1.0,
-    "tail": -1.0
-   },
-   "max": 0.2
-  }
- ],
+ "note": "The bodies creator_shape_sweep.gd tries (A261). The limits themselves live in studio/shape_limits.gd.",
  "today": [
   {
    "head": 2.0
@@ -200,6 +169,5 @@
    "fat": 1.5,
    "arch": 0.12
   }
- ],
- "thick": [0.85, 1.6]
+ ]
 }

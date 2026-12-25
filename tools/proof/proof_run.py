@@ -16,7 +16,7 @@
      the hatch after an apply): leave by keyboard alone, by Enter and Esc alone, by mouse alone; no state without an input; no stacked dialog; leaving
      keeps the creature and never applies a refused body; no unskippable wait                                                                  (must PASS)
  12. the open owner decision "the game refuses a body without mouth or legs": with the editor as it is the property FAILS (printed, expected); with the
-     guard rule it PASSES. The six regressions (esc ignored in a drag, a clicked part with no Esc, stacked dialogs, the EV-3 Esc trap, an unskippable
+     guard rule it PASSES. The regressions (esc ignored in a drag, a clicked part with no Esc, stacked dialogs, a Cancel that asks (A260.7), the EV-3 Esc trap, an unskippable
      hatch, a file dialog with no exit, Done applying a refused body) must FAIL                                                                   (must FAIL)
  13. the real editor against the model's busy x pending-class table, the real core against "the game accepts any body" (editor_states_tie.gd), and the
      hatch skip (skip_test.gd)                                                                                                                  (must agree)

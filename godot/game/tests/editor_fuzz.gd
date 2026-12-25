@@ -10,9 +10,11 @@ const CreatureScript := preload("res://creature/creature.gd")
 const ED := "res://studio/ui/studio.gd"
 ## op: weight. Starting values: about half of the steps put or move parts, the rest is everything else a hand can do.
 const OPS := {"add_drag": 16, "add_click": 8, "move": 14, "wheel": 8, "spine": 7, "arrow": 5, "joint": 7, "bead": 5, "orbit": 4, "undo": 6, "redo": 4, "key": 8, "delete": 4,
-	"button": 9, "slider": 5, "name": 2, "size": 2, "leave": 3, "empty": 2, "double": 3, "swing": 4, "hud_drag": 2}
+	"button": 9, "slider": 5, "name": 2, "size": 2, "leave": 6, "empty": 2, "double": 3, "swing": 4, "hud_drag": 2, "shape": 12}
 const CHAOS := ["right", "middle", "delete", "undo", "redo", "escape", "enter", "arrows", "wheel", "resize", "outside", "focus", "stats", "paint", "left_again", "save"]
 const SIZES := [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1080)]
+const Shape := preload("res://studio/shape_limits.gd")      # what the alpha's handles may make (A261)
+const Model := preload("res://studio/model.gd")
 const REPLAYS := 60                  # most replays spent on shrinking one break
 
 class Log extends Logger:
@@ -50,6 +52,8 @@ var here := Vector2(640, 360)
 var checked := {}                    # rule -> times checked
 var deep_n := 0
 var tour := false
+var reader: RefCounted                # shape_limits.gd of the line's first body
+var line_text := ""
 var t_boot := 0
 
 func _initialize() -> void:
@@ -191,7 +195,8 @@ func aim(a: float, b: float) -> Vector2:
 		3: return stage_pt(ed.view.part_anchor_at(f, 0.0) + Vector3(.001 * s, 0, 0))      # middle line, back
 		4:
 			for l in ed.view.creature.legs:                                 # under a foot
-				return stage_pt(ed.view.leg_handles(l.part_index)[1].pos + Vector3(0, -.03, 0))
+				var hs: Array = ed.view.leg_handles(l.part_index)           # none on a leg without joints
+				if hs.size() > 1: return stage_pt(hs[1].pos + Vector3(0, -.03, 0))
 		5:
 			if doc.parts.size() > 0:                                        # on another part
 				return part_pt(int(f * doc.parts.size()))
@@ -246,14 +251,14 @@ func make_steps(sd: int, n: int) -> Array:
 				bag.append(k)
 	var list := []
 	for i in n:
-		list.append([bag[rng.randi() % bag.size()], snappedf(rng.randf(), .0001), snappedf(rng.randf(), .0001), snappedf(rng.randf(), .0001), snappedf(rng.randf(), .0001),
-			snappedf(rng.randf(), .0001) if rng.randf() < .3 else -1.0])
+		list.append([bag[rng.randi() % bag.size()], snappedf(rng.randf() * .9999, .0001), snappedf(rng.randf() * .9999, .0001), snappedf(rng.randf() * .9999, .0001), snappedf(rng.randf() * .9999, .0001),
+			snappedf(rng.randf() * .9999, .0001) if rng.randf() < .3 else -1.0])
 	return list
 
 func start_of(sd: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = sd * 7919 + 1
-	return {"dna": [0, 30, 59, 60, 75, 400, 3000][rng.randi() % 7], "parts": rng.randi() % 4, "steps_on": rng.randf() < .3}
+	return {"dna": [0, 30, 59, 60, 400, 3000, 3000][rng.randi() % 7], "parts": [0, 1, 1, 2, 2, 3][rng.randi() % 6], "steps_on": rng.randf() < .3}
 
 func do(s: Array) -> void:
 	var op: String = s[0]
@@ -329,9 +334,8 @@ func do(s: Array) -> void:
 				await frames(14)
 				if not is_open(): return            # that click closed the editor
 				var hs: Dictionary = ed._handles()
-				var k := "rot" if b < .5 else "tilt"
-				if hs.has(k):
-					var p: Vector2 = hs[k] + ed.stage.global_position
+				if hs.has("rot"):                       # one arc turns the part (A260.9), taken anywhere along it
+					var p: Vector2 = hs.c + Vector2.from_angle(hs.a + (b - .5) * ed.ARC_SPAN) * hs.r + ed.stage.global_position
 					await drag(p, p + Vector2(c - .5, d - .5) * 400.0, 6, chaos, d)
 		"orbit":
 			to(Vector2(400 + a * 500, 200 + b * 300))
@@ -398,10 +402,53 @@ func do(s: Array) -> void:
 		"hud_drag":
 			var p0 := part_pt(int(a * np)) if np > 0 else aim(a, b)
 			await drag(p0, [Vector2(60, 300), Vector2(1200, 40), Vector2(1200, 690), Vector2(200, 30)][int(b * 4)], 6, chaos, d)
+		"shape":                                # the body handles, pulled far past their stops: legs' length, an end, the back, the trunk's vertebra, thickness
+			match int(a * 5.0):
+				0:
+					var ls: Array = range(np).filter(func(i): return ed.parts_db.is_leg(doc.parts[i].type))
+					if ls.is_empty(): return
+					to(part_pt(ls[int(b * ls.size())]))
+					await notches(c < .6, 1 + int(d * 20))
+				1:
+					if not ed.details_open:
+						await click(ed.details_button.get_global_rect().get_center())
+						await frames(16)
+						if not is_open(): return
+					var bs := kids(ed.right_card, func(n): return n is Button and not n.disabled and n.text.ends_with(ed.T("Añadir vértebra" if b < .5 else "Quitar vértebra")), [])
+					if not bs.is_empty():
+						bs[0].grab_focus()          # the panel scrolls to it
+						await frames(3)
+						await click(bs[0].get_global_rect().get_center())
+				2:
+					to(stage_pt(ed.view.part_anchor_at(.5, 0.0)))
+					await frames(12)
+					var ar: Dictionary = ed.spine_arrows()
+					if ar.is_empty(): return
+					var p: Vector2 = ar[ar.keys()[int(b * ar.size())]].pos + ed.stage.global_position
+					await drag(p, p + Vector2.from_angle(c * TAU) * 900.0 * d, 8, chaos, d)
+				_:
+					var pts: PackedVector3Array = ed.view.column.points
+					var at := stage_pt(pts[int(b * pts.size())])
+					to(at)
+					await frames(12)
+					if a < .8: await drag(at, at + Vector2(0, -1.0 if c < .7 else 1.0) * 600.0 * d, 8, chaos, d)
+					else: await notches(c < .6, 1 + int(d * 20))
 		"leave":
-			await leave(a, b)
+			if d < .7:                             # with something bought, so that Done is often an evolution
+				var btn = await palette(c)
+				if btn != null and int(ed.parts_db.by_id[String(btn.name).trim_prefix("Part_")].dna_cost) + ed.nest_pending_cost() <= balance():
+					await drag(btn.get_global_rect().get_center(), stage_pt(ed.view.part_anchor_at(.35 + .3 * b, .2 + .8 * c)), 6)
+					if not is_open(): return
+			await leave(a if d >= .5 else snappedf(b * .19, .01), c)
 
-## Opens the tab of a part the player has and gives its button.
+func notches(up: bool, n: int) -> void:
+	await frames(2)
+	for k in n:
+		button(MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN, true)
+		button(MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN, false)
+	await frames(30)                       # the wheel's edit closes by itself after .4 s
+
+## The tile of a part the player has, its tab clicked first: tabs open on a click (A260.13), a pointer that passes changes nothing.
 func palette(a: float):
 	if ed.model.mode != "build":
 		await click(ed.mode_buttons.build.get_global_rect().get_center())
@@ -409,19 +456,21 @@ func palette(a: float):
 	var ids: Array = ed.palette_buttons.keys().filter(func(id): return ed.palette_buttons[id].visible)
 	if ids.is_empty():
 		return null
-	var id: String = ids[int(a * ids.size())]
-	to(ed.category_tabs[ed.parts_db.by_id[id].category].get_global_rect().get_center())
+	return await tile(ids[int(a * ids.size())])
+
+func tile(id: String):
+	await click(ed.category_tabs[ed.parts_db.by_id[id].category].get_global_rect().get_center())
+	if not is_open(): return null
 	await frames(3)
 	var b: Button = ed.palette_buttons[id]
 	var sc: ScrollContainer = b.get_parent().get_parent().get_parent()
-	if b.is_visible_in_tree() and not sc.get_global_rect().has_point(b.get_global_rect().get_center()):
+	for k in 20:
+		if reachable(b) or not b.is_visible_in_tree():
+			break
 		to(sc.get_global_rect().get_center())
-		for k in 20:
-			button(MOUSE_BUTTON_WHEEL_DOWN, true)
-			button(MOUSE_BUTTON_WHEEL_DOWN, false)
-			await frames(2)
-			if reachable(b):
-				break
+		button(MOUSE_BUTTON_WHEEL_DOWN, true)
+		button(MOUSE_BUTTON_WHEEL_DOWN, false)
+		await frames(2)
 	return b if reachable(b) else null
 
 func popup(a: float, b: float) -> void:
@@ -482,6 +531,14 @@ func rule(id: String, ok: bool, what: Variant = "") -> bool:
 static func canon(v) -> String:
 	return JSON.stringify(JSON.parse_string(JSON.stringify(v)), "", true)
 
+## A level belongs to the kind of part, not to the piece (parts.level[] in the core): a second mouth put on beside one of level 2 goes out at level 2 too (seed 25).
+static func kind_levels(parts: Array) -> Array:
+	var out: Array = parts.duplicate(true)
+	for k in ["level", "tier"]:
+		for p in out:
+			if p.has(k): p[k] = parts.filter(func(q): return q.type == p.type).map(func(q): return q.get(k, 0)).max()
+	return out
+
 ## The editor closed: is the world what the exit says?
 func left(before: Dictionary, cancelled: bool) -> void:
 	await until(func(): return sui.hatch == null or not is_instance_valid(sui.hatch), 20000)
@@ -498,7 +555,7 @@ func left(before: Dictionary, cancelled: bool) -> void:
 	elif not cancelled and (before.changes):
 		var now: Dictionary = JSON.parse_string(canon(island._genome))
 		if int(stage.world.state().ancestry.count) != int(opened.count) or canon(now) != opened.genome:
-			rule("after", canon(now.parts) == canon(before.doc.parts) and canon(now.nodes) == canon(before.doc.nodes) and canon(now.skin) == canon(before.doc.skin),
+			rule("after", canon(now.parts) == canon(kind_levels(before.doc.parts)) and canon(now.nodes) == canon(before.doc.nodes) and canon(now.skin) == canon(before.doc.skin),
 				func(): return "the accepted body is not the one in the world: %s | %s" % [canon(before.doc.parts), canon(now.parts)])
 			await _live(now)
 
@@ -525,6 +582,9 @@ func _live(doc: Dictionary) -> void:
 
 func ed_parts() -> Dictionary:
 	return preload("res://studio/parts_db.gd").new().by_id
+
+func ed_parts_db() -> RefCounted:
+	return preload("res://studio/parts_db.gd").new()
 
 func finite(v) -> bool:
 	match typeof(v):
@@ -558,6 +618,13 @@ func check_step() -> void:
 		rule("tx", ed.view._active_node < 0, "a vertebra stays lit")
 	rule("same", drawn(ed.view.genome.parts) == drawn(doc.parts) and canon(ed.view.genome.nodes) == canon(doc.nodes) and canon(ed.view.genome.skin) == canon(doc.skin), func(): return "the body on screen is not the document: %s | log %s" % [diff(canon(doc), canon(ed.view.genome)), log.lines.slice(-2)])
 	rule("price", balance() >= 0, "negative DNA")
+	if m.limited():                        # the shape is one the survey allows, read from the vertebrae by a second reader (A261)
+		var line := JSON.stringify(island._line_genome)
+		if line != line_text:
+			line_text = line
+			reader = Shape.new(JSON.parse_string(line), Model.new(ed_parts_db()))
+		var s: Dictionary = reader.read(doc)
+		rule("shape", not s.is_empty() and Shape.allowed(s), func(): return "a body beyond the limits: %s" % (canon(s) if not s.is_empty() else "it cannot be read"))
 	# the world behind
 	rule("world", stage.paused and int(stage.cur.tick) == int(opened.tick) and int(stage.world.state().tick) == int(opened.tick), "the world ran while editing")
 	if ed.applied_genome.is_empty():
@@ -765,8 +832,14 @@ func begin(start: Dictionary) -> bool:
 		broke = "load: " + err
 		return false
 	stage.debug_now({"op": 6, "a": 2})             # the wild stands still: no raid between two openings
-	if int(start.dna) > 0:
-		stage.world.quest_award(0, int(start.dna))
+	var give := int(start.dna)
+	var step := 24                                 # the core gives at most 1000 per step and each step once (stage_dig.c): 3000 in one go was refused in silence
+	while give > 0:
+		if stage.world.quest_award(step, mini(give, 1000)) != 0:
+			broke = "load: the DNA was refused"
+			return false
+		give -= 1000
+		step += 1
 	var n: int = stage.cur.parts.discovered.size()
 	for i in ([] if int(start.parts) == 0 else (range(0, 49, 5) if int(start.parts) == 1 else range(0, 49))):
 		if stage.world.state().parts.discovered.all(func(r): return int(r.index) != i):
@@ -894,7 +967,7 @@ func _run() -> void:
 		var steps := make_steps(sd, per)
 		var at := await play(start, steps)
 		if at < 0:
-			print("  ok seed %d: %d steps, %.1f s" % [sd, per, (Time.get_ticks_msec() - t) / 1000.0])
+			print("  ok seed %d: %d steps, %.1f s (so far %d openings, %d evolutions, %d deep checks)" % [sd, per, (Time.get_ticks_msec() - t) / 1000.0, opens, evolved, deep_n])
 			continue
 		bad += 1
 		var short: Array = steps.slice(0, at + 1)

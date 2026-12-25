@@ -23,6 +23,7 @@ const Glyphs := preload("res://ui/glyphs.gd")
 const Style := preload("res://ui/style.gd")
 const Pointer := preload("res://game/player/pointer.gd")
 const Profile := preload("res://game/stage/profile.gd")
+const EditorFade := preload("res://game/stage/editor_fade.gd")
 const SongDuel := preload("res://ui/song_duel.gd")
 const Reach := preload("res://game/stage/social_reach.gd")
 const PointerFight := preload("res://game/player/pointer_fight.gd")
@@ -2160,9 +2161,12 @@ func open_nest_editor() -> void:
 		_refuse(-13)
 		return
 	ui.nest_prompt.new_parts.clear()
+	EditorFade.play(island)              # A260: the valley fades into the editor, which already answers
 	var editor = preload("res://studio/ui/studio.gd").new()
 	editor.nest_world = stage.world
 	editor.nest_genome = island._genome
+	if not stage.world.get_setup().get("family", []).is_empty():      # the alpha's world, the one whose body the shape survey measured
+		editor.nest_line = island._line_genome
 	stage.paused = true
 	var camera_before: Dictionary = island.camera_state()   # the camera comes back exactly as it was (play-1128 note 3bcd24)
 	island.editor_open = true
@@ -2174,32 +2178,38 @@ func open_nest_editor() -> void:
 	_open_on_reward(editor)
 	Game.loop_event.emit("editor_open", {"dna": int(stage.cur.get("social", {}).get("dna_balance", 0))})
 	layer.tree_exited.connect(func() -> void:
-		nest_editor = null
-		island.editor_open = false
-		island.restore_camera(camera_before)
+		if nest_editor == editor:             # closed and opened again within one frame: the newer editor keeps the screen
+			nest_editor = null
+			island.editor_open = false
+			island.restore_camera(camera_before)
 		Game.loop_event.emit("editor_close", {"dna": int(Game.stage.cur.get("social", {}).get("dna_balance", 0)) if Game.stage != null else -1}))
-	var reload := func(genome: Dictionary) -> void:
+	var reload := func(genome: Dictionary, evolved_now := false) -> void:
+		EditorFade.play(island)              # A260: the editor fades into what comes next
+		var old: Dictionary = island._genome
 		stage.paused = false                 # the scenario records the time state: save it running
 		var built = preload("res://devtools/scenario.gd").build(stage, island.scenario_ctx(), "save", "nest edit", "", false)
 		built.json.genome = genome
+		if evolved_now:
+			built.json.family_genome = genome      # the siblings take the new shape only now, not on "Hecho" (A263.6)
 		built.json.camera = camera_before
 		layer.queue_free()
 		var changed: bool = JSON.stringify(genome) != JSON.stringify(island._genome)
 		island.load_scenario({"dict": built.json, "state": built.state, "recipe": ""})
 		stage.paused = false                 # a loaded scenario starts paused; the nest edit resumes play
 		if changed:
-			play_hatch()
+			hand_over_new_body(old, evolved_now)
 	editor.exit_requested.connect(func() -> void:
 		if not editor.applied_genome.is_empty():
 			reload.call(editor.applied_genome)       # free repaint/rearrange kept on leaving
 			return
+		EditorFade.play(island)
 		stage.restore_from(stage.world.snapshot())
 		stage.paused = false
 		layer.queue_free())
 	editor.nest_confirmed.connect(func(genome: Dictionary) -> void:
 		if island.first_steps != null:
 			island.first_steps.evolved()
-		reload.call(genome))
+		reload.call(genome, true))
 
 ## review-feel F3: when the task in front is "grow", the editor opens on the spines it is about, not on the mouths.
 func _open_on_reward(editor) -> void:
@@ -2208,10 +2218,17 @@ func _open_on_reward(editor) -> void:
 		return
 	editor.show_part("pua")
 
+## THE HAND-OVER from the editor to the world with a new body on it: whatever shows the reward starts here, and only here.
+## `old` is the body left behind, `evolved_now` true after Evolve (false: a free repaint kept on leaving). The evolving cinematic
+## (ui/cinematics) takes the first evolution's place of the hatch: `if evolved_now and island.cine != null and island.cine.evolve(old): return`.
+func hand_over_new_body(old: Dictionary, _evolved_now: bool) -> void:
+	play_hatch(hatch_force, old)
+
 ## A73: the new body hatches from an egg at the nest. Purely visual: the C change is already done; the sim waits (stage.paused) while
 ## it plays and resumes when it ends or is skipped. Headless runs skip it unless `force`.
 var hatch: Node3D
-func play_hatch(force := false) -> void:
+var hatch_force := false              # tests: a headless run plays the hatch too
+func play_hatch(force := false, old := {}) -> void:
 	if hatch != null and is_instance_valid(hatch):
 		return
 	hatch = preload("res://game/stage/hatch_sequence.gd").new()
@@ -2221,6 +2238,7 @@ func play_hatch(force := false) -> void:
 		ui.visible = was_visible
 		stage.paused = false
 		hatch = null)
+	hatch.reward_types = hatch.new_parts(old, island._genome)
 	hatch.start(island, force)
 	if hatch != null and not hatch.done:
 		ui.visible = false               # a clean frame: no game HUD while the egg hatches (the dev time-control tag, dev builds only, stays)

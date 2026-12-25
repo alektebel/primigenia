@@ -100,6 +100,28 @@ func hand_handles() -> void:
 	await settle(420)
 	await shot("quieto-7s")
 
+## The four bugs one can see, for a before / after (run once with the old studio files, once with the new ones).
+func hand_pair() -> void:
+	await fresh(3000, 2)
+	await click(ed.category_tabs.weapons.get_global_rect().get_center())
+	await settle(6)
+	await shot("precio")
+	await place("pua", .5, 0.0)
+	await settle(30)
+	await shot("bola")
+	await fresh(3000, 2)
+	await place("maza", .6, .8)
+	await settle(4)
+	await shot("maza-cae")
+	await settle(40)
+	await shot("maza-queda")
+	await fresh(3000, 2)
+	await click(ed.mode_buttons.paint.get_global_rect().get_center())
+	await settle(20)
+	await click(ed.panel_box.find_child("PaintMore", true, false).get_global_rect().get_center())
+	await settle(20)
+	await shot("cajon")
+
 func _run() -> void:
 	t_boot = Time.get_ticks_msec()
 	var want := "tabs,parts,modes,handles"

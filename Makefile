@@ -492,6 +492,8 @@ godot-studio-test: godot
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_spine_v.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_picking_order.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_budget.gd
+	nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_live_drag.gd
+	nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_thumbs.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/bar_names_test.gd
 	node godot/studio/tests/node_check.js
 # Creator direct manipulation (wheel scale, joints, spine arrows, actuator ring), real view, real input path.
@@ -597,6 +599,16 @@ godot-nest-edit-test: godot
 godot-creator-solid-test: godot
 	nice -n 10 timeout 1200 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/creator_solid_test.gd
 	nice -n 10 timeout 7200 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/editor_fuzz.gd -- seeds=1-20 steps=300 noshrink
+# How far the body handles go in the alpha (A261): 2,000 random gestures, the stops, parts that stay on their spot, the legs' length, old bodies.
+.PHONY: godot-creator-limits-test
+godot-creator-limits-test: godot
+	nice -n 10 timeout 1800 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/creator_limits_test.gd
+# The hand, the camera, the way in and out, with a real pointer in the real valley (A260).
+.PHONY: godot-creator-hand-test
+godot-creator-hand-test: godot
+	nice -n 10 timeout 1200 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/test_hand.gd
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/test_camera_keep.gd
+	nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/test_editor_fade.gd
 .PHONY: godot-nest-family-test godot-nest-family-evidence
 godot-nest-family-test: godot
 	nice -n 10 timeout 900 $(GODOT) --headless --fixed-fps 60 --path godot --script res://game/tests/nest_family_test.gd
@@ -1082,7 +1094,7 @@ first-quest-test: $(BUILD)/first_quest_test
 .PHONY: godot-first-quest-e2e godot-first-quest-evidence
 # Runs the chain twice from the same seed and compares the final tick and world hash: the bot and the world are deterministic.
 # The replay starts from scenarios/creature/after_first_loop: whoever re-saves that scenario re-records this line in the same commit.
-FIRST_QUEST_GOLDEN := tick=4015 hash=013f320e700c9997
+FIRST_QUEST_GOLDEN := tick=4015 hash=23e7fafb30158c3a
 godot-first-quest-e2e: godot
 	nice -n 10 timeout 1500 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_quest_e2e.gd -- $(E2E_ARGS) | tee $(BUILD)/e2e_run1.txt
 	nice -n 10 timeout 1500 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_quest_e2e.gd -- $(E2E_ARGS) > $(BUILD)/e2e_run2.txt
@@ -1237,6 +1249,14 @@ $(BUILD)/review_rules_test: tests/test_review_rules.c $(HDRS) $(BUILD)/libcpore.
 review-rules-test: $(BUILD)/review_rules_test
 	nice -n 10 ./$(BUILD)/review_rules_test
 test: review-rules-test
+
+# creator-limits (A261.3): a reshaped body is looks only in the prologue's family
+.PHONY: shape-looks-test
+$(BUILD)/shape_looks_test: tests/test_shape_looks.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+shape-looks-test: $(BUILD)/shape_looks_test
+	nice -n 10 ./$(BUILD)/shape_looks_test
+test: shape-looks-test
 
 # AL-5: owner RTX run (default 10 seconds per spot + 2 seconds settling).
 # Agent smoke: LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a make bench BENCH_SECONDS=0.5 BENCH_WARMUP=0.2 BENCH_GODOT_ARGS='--rendering-driver opengl3 --resolution 640x360'

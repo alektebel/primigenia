@@ -189,6 +189,24 @@ int cp_stage_genome_form(const char *json,CpLineageForm *out){
  *out=f;ok=1;
  done:free(j);return ok?0:-1;
 }
+/* A261.3: in the prologue's family a reshaped body is looks only. The line keeps the radius, the contact traits and the safe fall of its first
+ * body; elsewhere the shape goes on deciding them. The trait of an arm (reach against height) is kept while the body already had the arm. */
+static float safe_drop_of(const char *body,float fallback);
+static void keep_line_shape(const CpStageWorld *w,CpLineageForm *f){
+ if(!w->setup.n_family||!w->ancestry.count)return;
+ const CpLineageForm *cur=&w->ancestry.forms[w->ancestry.count-1].form;
+ unsigned keep=CP_GRIP_LOW;int arm=cp_stage_part_id("arm_grasper");
+ if(arm>=0&&cur->parts[arm]&&f->parts[arm])keep|=CP_GRIP_ARM;
+ f->profile.radius_cm=w->ancestry.forms[0].form.profile.radius_cm;
+ f->profile.grip_traits=(uint16_t)((f->profile.grip_traits&~keep)|(cur->profile.grip_traits&keep));
+}
+/* The first body may be gone from the lineage (a free apply rewrites it), so when the living body's own legs would give another fall the one in force is kept
+ * as the bits of a float in home_x of the living form: a field that is 0 until that form becomes a cousin. 0 = read the legs. */
+static void keep_line_drop(CpStageWorld *w,float drop){
+ CpLineageGeneration *g=&w->ancestry.forms[w->ancestry.count-1];
+ g->home_x=0;
+ if(w->setup.n_family&&safe_drop_of(g->form.body,drop)!=drop)memcpy(&g->home_x,&drop,sizeof drop);
+}
 /* Evolve: the only nest action that spends DNA and starts a generation. Everything the genome adds
  * (new parts, higher levels, tiers when enabled) is priced here and charged atomically with the evolve. */
 int cp_stage_edit(CpStageWorld *w,const char *genome){
@@ -198,6 +216,7 @@ int cp_stage_edit(CpStageWorld *w,const char *genome){
  if(w->setup.n_family&&w->ancestry.count==1&&w->social.dna_total<CP_STAGE_FIRST_GROWTH_DNA)return CP_STAGE_ERR_NO_DNA;
  CpLineageForm f;if(cp_stage_genome_form(genome,&f))return -1;
  if(!w->ancestry.count)return -1;
+ keep_line_shape(w,&f);const float drop=cp_stage_safe_drop(w);
  Json *j=calloc(1,sizeof *j);if(!j)return -1;j->s=genome;if(value(j)<0){free(j);return -1;}
  CpStageParts *pp=&w->parts;int reqL[CP_STAGE_PART_COUNT]={0},reqT[CP_STAGE_PART_COUNT]={0};
  int parts=field(j,0,"parts"),rc=0;
@@ -226,6 +245,7 @@ int cp_stage_edit(CpStageWorld *w,const char *genome){
  w->social.dna_balance-=cost;
  int rc2=cp_stage_evolve(w,&f);
  if(rc2){*pp=saved;w->social.dna_balance=balance;w->hash=cp_stage_hash(w);return rc2;}
+ keep_line_drop(w,drop);
  w->social.used=1;pp->used=1;pp->adult_hp=f.profile.hp;
  if(pp->hatchling){w->player.profile.hp=f.profile.hp*3.f/5.f;w->player.hp=w->player.profile.hp;}
  w->events[w->ev_total%CP_STAGE_MAX_EVENTS]=(CpStageEvent){w->tick,CP_STAGE_EV_EDIT_ACCEPTED,0,0,0,(float)cost,w->player.x,w->player.z};w->ev_total++;w->hash=cp_stage_hash(w);return 0;
@@ -237,6 +257,7 @@ int cp_stage_apply(CpStageWorld *w,const char *genome){
  if(!cp_stage_can_edit(w))return CP_STAGE_ERR_NOT_AT_NEST;
  if(!w->ancestry.count)return -1;
  CpLineageForm f;if(cp_stage_genome_form(genome,&f))return -1;
+ keep_line_shape(w,&f);const float drop=cp_stage_safe_drop(w);
  CpLineageForm *cur=&w->ancestry.forms[w->ancestry.count-1].form;
  const CpCombatProfile *a=&cur->profile,*b=&f.profile;
  uint8_t ta[CB_PART_COUNT],tb[CB_PART_COUNT];cp_stage_genome_tiers(cur->body,ta);cp_stage_genome_tiers(f.body,tb);
@@ -245,6 +266,7 @@ int cp_stage_apply(CpStageWorld *w,const char *genome){
  cur->profile.grip_traits=w->player.profile.grip_traits=w->setup.player.grip_traits=b->grip_traits;
  cur->profile.grip_legs=w->player.profile.grip_legs=w->setup.player.grip_legs=b->grip_legs;
  cur->profile.radius_cm=b->radius_cm;w->player.profile.radius_cm=b->radius_cm;w->setup.player.radius_cm=b->radius_cm;
+ keep_line_drop(w,drop);
  w->hash=cp_stage_hash(w);return 0;
 }
 
@@ -281,8 +303,13 @@ void cp_stage_genome_tiers(const char *body,uint8_t tiers[CB_PART_COUNT]){
 float cp_stage_safe_drop(const CpStageWorld *w){
  float fallback=3*cp_combat_body_radius(&w->player.profile);
  if(!w->ancestry.count)return fallback;
+ const CpLineageGeneration *g=&w->ancestry.forms[w->ancestry.count-1];
+ if(g->home_x){float kept;memcpy(&kept,&g->home_x,sizeof kept);return kept;}   /* A261.3, keep_line_drop */
+ return safe_drop_of(g->form.body,fallback);
+}
+static float safe_drop_of(const char *body,float fallback){
  Json *j=calloc(1,sizeof *j);if(!j)return fallback;
- j->s=w->ancestry.forms[w->ancestry.count-1].form.body;
+ j->s=body;
  if(value(j)!=0){free(j);return fallback;}
  int parts=field(j,0,"parts"),n=0;float sum=0;
  if(parts>=0)for(int i=parts+1;i<j->t[parts].next;i=j->t[i].next){

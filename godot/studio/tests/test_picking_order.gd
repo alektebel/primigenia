@@ -154,7 +154,23 @@ func t_eye_on_spine() -> void:
 		ui.on_key_delete()
 		ok(m.doc.parts.size() == before - 1, "%s: the picked eye is removed" % seed_name)
 
+## Another part with one of its drawn copies (a pair has two, as pick_part measures them) nearer to `pos` than `px`; half a pixel more is a tie to pick_part, which
+## then asks which is in front: at 45 m the starter's own eye, 10.35 px away.
+func other_nearer(but: int, pos: Vector2, px: float) -> String:
+	var v = ui.view
+	var copies := []
+	for e in v.creature.parts:
+		copies.append([e.index, [e.node]])
+	for l in v.creature.legs:
+		copies.append([l.part_index, [l.upper, l.lower, l.foot]])
+	for c in copies:
+		var box: Rect2 = v._screen_box(ui.camera, c[1])
+		if c[0] != but and box.size.x >= 0.0 and box.get_center().distance_to(pos) <= px + .5:
+			return m.doc.parts[c[0]].type
+	return ""
+
 func t_hit_area() -> void:
+	var skipped := 0
 	for dist in [4.0, 13.0, 45.0]:
 		await fresh("Starter E", dist)
 		var eye: int = m.add_part("ojo", .55, 1.0)
@@ -166,16 +182,17 @@ func t_hit_area() -> void:
 			var c: Vector2 = ui.view._screen_box(ui.camera, [e.node]).get_center()
 			for off in [Vector2(10, 0), Vector2(-10, 0), Vector2(0, 10), Vector2(0, -10)]:
 				var pk: Dictionary = ui._pick(c + off)
-				var nearer := false                # another part's centre is nearer to the pointer: the order rule hands it the pick
-				for oi in m.doc.parts.size():
-					if oi != eye and part_pos(oi).distance_to(c + off) < 10.0:
-						nearer = true
-				if nearer:
+				var closer := other_nearer(eye, c + off, 10.0)      # a drawn copy of another part is nearer to the pointer than this eye: the order rule hands it the pick
+				if closer != "":
+					skipped += 1
+					print("  zoom %.0f, %s: %s is nearer" % [dist, off, closer])
 					continue
 				var vp: Dictionary = ui.view.pick_part(ui.camera, c + off)
-				# 24 px reach: the eye is picked, unless another part's mesh is exactly under that pointer (it wins by the order rule)
+				# 24 px reach: the eye is picked, unless another part's mesh is exactly under that pointer (it wins by the order rule) and shows there:
+				# one that lies under the skin gives way (plan creator-smooth, row 14), to the eye before the vertebra (ED-2: eyes first).
 				ok(pk["kind"] == "part" and (pk["part"] == eye or (not vp.is_empty() and vp["exact"])), "zoom %.0f: 10 px from an eye's centre picks the eye or an exact part (%s)" % [dist, str(pk)])
 			ok(ui._pick(c)["part"] == eye or ui.view.pick_part(ui.camera, c).get("exact", false), "zoom %.0f: the eye's own centre picks it" % dist)
+	ok(skipped <= 8, "most places were really tried (%d of 24 left out)" % skipped)
 
 func t_hover() -> void:
 	await fresh("Starter E")

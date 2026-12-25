@@ -1,12 +1,16 @@
 extends SceneTree
 ## The shape-limit sweep (A261, docs/briefs/creator-shape.md): bodies of the creator's shape controls, each measured (creator_shape_measure.gd) and judged
 ## against the unchanged body. Seeded, headless; the same line gives the same numbers.
-##   godot --headless --audio-driver Dummy --path godot --script res://game/tests/creator_shape_sweep.gd -- [set=short|line|pair|box|spike|valley|today] [seed=1] [n=40]
+##   godot --headless --audio-driver Dummy --path godot --script res://game/tests/creator_shape_sweep.gd -- [set=short|line|pair|box|hand|list|spike|valley|today] [seed=1] [n=40]
 ##       [out=<file.jsonl>] [part=0/1] [radius=51] [glue=1]
 ## set=short (the default, the test): the corners of the proposed limits must pass and the first shapes beyond them must fail. Exit 1 otherwise.
+## set=hand: bodies made with the creator's own handles, twelve random gestures each, most of them pulled past a stop: what a player can reach.
+## set=list list='[{"lift":.1,"head":-.08}]': just these.
 ## The other sets write one line per body to `out` (a body already there is skipped, so a stopped run goes on). set=judge reads `out` again and prints the verdicts.
 
 const Lib := preload("res://game/tests/creator_shape_lib.gd")
+const Shape := preload("res://studio/shape_limits.gd")
+const Model := preload("res://studio/model.gd")
 const LIMITS := "res://game/tests/creator_shape_limits.json"
 
 const LINES := {
@@ -34,7 +38,7 @@ const VALLEY := ["rondo", "zanco", "espinodo", "garfio", "babosa"]
 const VALLEY_SHAPES := [{}, {"head": .3}, {"tail": .4}, {"fat": 1.3}, {"lift": .15}, {"lift": -.1}]
 const SPIKES := ["spike:.25", "spike:.5", "spike:.8", "spike:.5:1.0", "spike:.08"]
 
-var args := {"set": "short", "seed": "1", "n": "40", "out": "", "part": "0/1", "radius": "51", "glue": "1"}
+var args := {"set": "short", "seed": "1", "n": "40", "out": "", "part": "0/1", "radius": "51", "glue": "1", "list": "[]"}
 var Me
 var ms
 var bases := {}
@@ -101,6 +105,12 @@ func _jobs(set_: String) -> Array:
 			rng.seed = int(args.seed)
 			for i in int(args.n):
 				out.append([SPIKES[i % SPIKES.size()] if set_ == "spike" or i % 2 == 1 else "starter", draw(rng, i % 3 == 0)])
+		"hand":
+			for i in int(args.n):
+				out.append(["starter", {"hand": int(args.seed) * 1000 + i}])
+		"list":
+			for s in JSON.parse_string(args.list):
+				out.append(["starter", s])
 		"today":
 			for s in limits().today:
 				out.append(["starter", s])
@@ -116,32 +126,50 @@ static func limits() -> Dictionary:
 static func draw(rng: RandomNumberGenerator, edge: bool) -> Dictionary:
 	for turn in 200:
 		var s := {}
-		for k in limits().box:
-			var lo: float = limits().box[k][0]
-			var hi: float = limits().box[k][1]
+		for k in Shape.BOX:
+			var lo: float = Shape.BOX[k][0]
+			var hi: float = Shape.BOX[k][1]
 			var v: float = [lo, Lib.ZERO[k], hi][rng.randi() % 3] if edge else rng.randf_range(lo, hi)
 			s[k] = int(round(v)) if k == "mid" else snappedf(v, .001)
 		if allowed(s):
 			return s
 	return {}
 
-## The proposed rule: the box, and the linear rules on top of it.
+## The rule of the creator, and nothing moved that it does not move.
 static func allowed(s: Dictionary) -> bool:
-	for k in s:
-		var b: Array = limits().box.get(k, [Lib.ZERO[k], Lib.ZERO[k]])
-		if float(s[k]) < float(b[0]) - 1e-6 or float(s[k]) > float(b[1]) + 1e-6:
-			return false
-	for k in ["belly", "neck", "rump"]:              # one vertebra's own thickness, with the whole body's
-		var th := float(s.get("fat", 1.0)) * float(s.get(k, 1.0))
-		if th < float(limits().thick[0]) - 1e-6 or th > float(limits().thick[1]) + 1e-6:
-			return false
-	for r in limits().rules:
-		var sum := 0.0
-		for k in r.w:
-			sum += float(r.w[k]) * float(s.get(k, Lib.ZERO[k]))
-		if sum > float(r.max) + 1e-6:
-			return false
-	return true
+	return s.keys().all(func(k): return Shape.BOX.has(k) or is_equal_approx(float(s[k]), float(Lib.ZERO[k]))) and Shape.allowed(s)
+
+static func by_hand(body: Dictionary, sd: int) -> RefCounted:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = sd
+	var m := Model.new(Lib.db())
+	m.import_doc(body)
+	m.set_line(body)
+	var parts: Array = m.doc.parts
+	var leg: int = range(parts.size()).filter(func(i): return Lib.is_leg(parts[i]))[0]
+	for g in 12:
+		var N: Array = m.doc.nodes
+		var far: float = [.05, .15, 1.0, 1.0][rng.randi() % 4]
+		var d := Vector2(rng.randf_range(-far, far), rng.randf_range(-far, far))
+		match rng.randi() % 6:
+			0: m.bend_end(N.size() - 1, N[-1].y + d.x, N[-1].z + d.y)
+			1: m.bend_end(0, N[0].y + d.x, N[0].z + d.y)
+			2:
+				var u := rng.randf_range(0, N.size() - 1)
+				m.pull(u, Model.Column.sample(N, u) + Vector3(0, d.x, d.y))
+			3:
+				var i := rng.randi() % N.size()
+				var whole := rng.randf() < .5
+				m.begin()
+				for q in (N.size() if whole else 1):
+					var at := q if whole else i
+					m.set_node_radius(at, N[at].r * (1.0 + clampf(d.x, -.5, 1.0)))
+				m.end()
+			4:
+				if d.x > 0: m.add_vertebra(3)
+				else: m.remove_vertebra(3)
+			5: m.scale_part(leg, 1.0 + d.x)
+	return m
 
 func one(base: String, s: Dictionary) -> Dictionary:
 	var glue: bool = args.glue != "0"
@@ -163,8 +191,16 @@ func one(base: String, s: Dictionary) -> Dictionary:
 
 func _measure(base: String, s: Dictionary, k: String, glue: bool, radius := -1) -> void:
 	var t := Time.get_ticks_msec()
-	var r := Lib.shaped(Lib.base(base), s, glue)
 	var d := {"key": k, "base": base, "s": s, "glue": glue}
+	var r: Dictionary
+	if s.has("hand"):
+		var m := by_hand(Lib.base(base), int(s.hand))
+		r = {"ok": m.validate().ok, "genome": m.doc, "error": "refused"}
+		d["controls"] = m.shape()
+		if not Shape.allowed(d.controls):
+			r = {"ok": false, "error": "the handles left the box"}
+	else:
+		r = Lib.shaped(Lib.base(base), s, glue)
 	if not r.ok:
 		d["error"] = r.error
 	else:

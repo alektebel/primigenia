@@ -40,6 +40,10 @@ func display_name(id: String, lang: String) -> String:
 func is_leg(type: String) -> bool:
 	return LEG.has(type)
 
+## The kinds with joints and the five fitted ones (sprinter, sucker, spring, hoof, gecko): everything the shelf calls a leg.
+func walks(type: String) -> bool:
+	return str(by_id.get(type, {}).get("category", "")) == "legs"
+
 ## Editable numeric params for the part panel (leg types only expose thickness).
 func param_keys(type: String) -> Array:
 	if is_leg(type):

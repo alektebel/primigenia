@@ -162,9 +162,9 @@ int cp_stage_lineage_export(const CpStageWorld *w,char *out,size_t cap){
  {int first=1;for(int sp=0;sp<CP_STAGE_SPECIES_DEFINED;sp++){const char *slug=cp_stage_species_slug(sp);if(!slug)continue;
   AJ("%s{\"index\":%d,\"slug\":\"%s\",\"name\":\"%s\",\"resolution\":%d,\"first_met\":%d,\"befriended\":%s,\"seen\":%s}",first?"":",",sp,slug,CP_STAGE_SPECIES[sp].name,w->social.resolution[sp],w->social.first_met[sp],w->social.resolution[sp]==CP_RES_ALLY?"true":"false",(w->social.species_seen>>sp&1u)?"true":"false");first=0;}}
  AJ("],\"generations\":[");
- for(unsigned i=0;i<w->ancestry.count;i++){
+ for(unsigned i=0;i<w->ancestry.count;i++){   /* the living form has no home yet: its home_x may hold the line's safe fall (stage_genome.c keep_line_drop) */
   const CpLineageGeneration *g=&w->ancestry.forms[i];char name[100];snprintf(name,sizeof name,"%s gen %u",g->form.name,g->generation);
-  AJ("%s{\"generation\":%u,\"cousin_id\":%d,\"species_key\":\"cousin:%u\",\"counts_progress\":false,\"home_cm\":[%d,%d],\"trust_bonus\":%d,\"temperament\":%d,\"diet\":%d,\"trait_mask\":%u,\"type\":%d,\"name\":",i?",":"",g->generation,g->cousin_id,g->generation,g->home_x,g->home_z,g->trust_bonus,g->temperament,g->diet,g->traits,g->type);
+  AJ("%s{\"generation\":%u,\"cousin_id\":%d,\"species_key\":\"cousin:%u\",\"counts_progress\":false,\"home_cm\":[%d,%d],\"trust_bonus\":%d,\"temperament\":%d,\"diet\":%d,\"trait_mask\":%u,\"type\":%d,\"name\":",i?",":"",g->generation,g->cousin_id,g->generation,i+1<w->ancestry.count?g->home_x:0,g->home_z,g->trust_bonus,g->temperament,g->diet,g->traits,g->type);
   int gt=g->type<0?type:g->type;char gc[8];cp_type_code(gt,gc);
   /* The preceding name key belongs to the generation name. */
   if(quoted(out,cap,&n,name))return -1;
