@@ -6,7 +6,7 @@ Rewritten 2026-12-24, 20:45, in the middle of a session with six agents running;
 
 ## If the session dies, resume from here
 
-**Resumed 2026-12-25 at 01:30 after the usage limit.** Running at 03:30, each committing as it goes: opening-rules tests (`alpha-candidate-5`), save and resume, creator body-shape limits, combat pass (`combat-pass`, `fix/combat-pass`), and the cinematics agent, which the owner drives directly (third trailer storyboard). Finished and waiting for the owner: sound page (`audio/sound-ear`, AL-15), pause screen and icon (D-52), galaxy (D-50), creator (D-51).
+**The machine went down on 2026-12-25 at 03:28 with no clean shutdown in the system log (a freeze or a power-off, under load over 50) and came back at 14:00.** Every agent process died; `/tmp` was wiped. At 14:10 all five agents were resumed from their own transcripts (`SendMessage` to the old agent id works after a reboot): opening-rules tests (`alpha-candidate-5`, bot runs stopped at 75 of 100), save and resume, creator body-shape limits, combat pass (four files were uncommitted), and the cinematics agent on the third trailer storyboard only. The table below shows the state at 03:30; nothing committed was lost. Page server restarted (pid file as before). Finished and waiting for the owner: sound page (`audio/sound-ear`, AL-15), pause screen and icon (D-52), galaxy (D-50), creator (D-51).
 
 Each agent commits as it goes. Start a fresh Opus agent per row, give it the worktree and the brief (each brief holds the whole task), and tell it to read `git log` and `git status` there first. Worktrees are under `/home/diego/Desarrollo/cpore-wt/`.
 
@@ -79,6 +79,7 @@ https://diegoatencia.dev/primigenia/ (site repo `alektebel.github.io`, main at 4
 - `tools/feedback/notes.py` looks in the wrong place on this machine: use `--dir ~/.local/share/primigenia/feedback/notes`. Read only; never mark a note done without a fix.
 - Pages for the owner are served over http (`python3 -m http.server <port> --bind 127.0.0.1`, pid recorded); `file://` fails in their browser. One server now serves every worktree: port 8765, rooted at `cpore-wt/`, pid in `cpore-wt/_agent/pages-http.pid` (restart it after a reboot; port 8899 belongs to another of the owner's sessions).
 - Before deleting anything: show the exact list, wait for the yes, push or back up first (owner 2026-12-24).
+- After a reboot every pid file is stale and its number may belong to another program: agents remove them and never kill by them. Scratch files go in the worktree's `build/`, never in `/tmp` (it is kept in memory and is wiped). Before each Godot launch an agent looks at `free -g` and waits under 4 GB.
 - Every Godot run by an agent needs isolated user data; `pkill` in any form stays forbidden; Codex has no quota until 2026-12-26.
 
 ## After the alpha
