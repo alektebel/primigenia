@@ -345,9 +345,13 @@ func _fl5(t) -> void:
 	var early = preload("res://game/stage/quest.gd").new()
 	st.social_events = []
 	st.nests[0].state = "alive"       # ALPHA-3: a broken mound now also gives the egg back, so this case needs the mound standing
-	t.eq(early.update(st), [], "FL5 nest and friends wait for scout step")
+	st.pack = []
+	t.eq(early.update(st), [], "FL5 nothing is done before the egg is back")
+	t.eq(early.active_steps().map(func(s): return s.id), ["egg_back", "friend"], "A265.3: a friend can be made while the egg is away, the mound waits for the egg")
+	st.pack = [{"id": 1}, {"id": 2}]
+	t.eq(early.update(st), ["friend"], "A265.3: and that friend counts")
 	early.skip()
-	t.eq(early.active_steps().map(func(s): return s.id), ["friend", "nest"], "FL5 card offers both paths")
+	t.eq(early.active_steps().map(func(s): return s.id), ["recruit", "nest"], "FL5 card offers both paths")
 	st.nests[0].state = "broken"
 	early.update(st)
 	var partial = preload("res://game/stage/quest.gd").new()

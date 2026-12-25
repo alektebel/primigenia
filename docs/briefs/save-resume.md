@@ -19,7 +19,7 @@ Tracker test advanced: ALPHA-PLAY. Pillar 3 (the pack is yours: what you made is
 | Lineage over | "Back to the last save"; without one, the menu | `stage_ui.gd:2381` |
 
 ## What changes
-1. **One file per save**, `slot1.json`, the world inside it (zstd, base64, md5). New `game/stage/save_slot.gd`. Written to `.tmp`, then the old one becomes `slot1.json.bak`, then `.tmp` takes its place.
+1. **One file per save**, `slot1.json`, the world inside it (zstd, base64, md5). New `game/stage/save_slot.gd`. Written to `.tmp`, then the old one becomes `slot1.json.bak`, then `.tmp` takes its place; it is forced to the disk first (`CporeWorld.sync_file`).
    No step needs "replace existing" (Windows), and at every instant one whole save is on disk. Settings go through the same write.
 2. **Autosave** (`game/stage/autosave.gd`): every **5 s of play** (STARTING VALUE: a save costs about 5.5 ms on a machine under load 34, so 5 s is 0.1 % of the time and less than one line of a song is lost; `save_resume_test cost` measures it),
    on each finished task, on a new friend, on a new body, on closing the end card, on leaving to the menu, on closing the window. A kill loses at most 5 s. The file write is on a worker thread. It shows nothing on screen.
@@ -40,4 +40,4 @@ Tracker test advanced: ALPHA-PLAY. Pillar 3 (the pack is yours: what you made is
 
 ## Proof
 `save_resume_test.gd` (one process saves and is killed with SIGKILL, another resumes and compares), driven by `tools/save_resume/run.py`: the hard cases, then 30 runs over 5 seeds with a kill in each of the six tasks.
-Same world hash 100 ticks later as the run that was not interrupted. Not changed: C core, snapshot layout, event ids.
+Same world hash 100 ticks later as the run that was not interrupted. Not changed: C core, snapshot layout, event ids. The extension gains one function.

@@ -8,6 +8,12 @@ extern "C" {
 #include <godot_cpp/variant/vector3.hpp>
 #include <cstring>
 #include <cstdlib>
+#include <fcntl.h>
+#ifdef _WIN32
+#include <io.h>
+#else
+#include <unistd.h>
+#endif
 #include <godot_cpp/classes/json.hpp>
 
 using namespace godot;
@@ -358,7 +364,23 @@ CporeWorld::CporeWorld() {
     cp_stage_reset(world.get(), &s);
 }
 
+bool CporeWorld::sync_file(const String &path) {
+#ifdef _WIN32
+    const int fd = _wopen((const wchar_t *)path.utf16().get_data(), _O_RDWR | _O_BINARY);
+    if (fd < 0) return false;
+    const bool ok = _commit(fd) == 0;
+    _close(fd);
+#else
+    const int fd = open(path.utf8().get_data(), O_RDWR);
+    if (fd < 0) return false;
+    const bool ok = fsync(fd) == 0;
+    close(fd);
+#endif
+    return ok;
+}
+
 void CporeWorld::_bind_methods() {
+    ClassDB::bind_static_method("CporeWorld", D_METHOD("sync_file", "path"), &CporeWorld::sync_file);
     ClassDB::bind_static_method("CporeWorld", D_METHOD("grip_profile", "genome"), &CporeWorld::grip_profile);
     ClassDB::bind_static_method("CporeWorld", D_METHOD("version"), &CporeWorld::version);
     ClassDB::bind_static_method("CporeWorld", D_METHOD("default_setup", "seed"), &CporeWorld::default_setup);

@@ -291,6 +291,8 @@ func _on_tick(state: Dictionary) -> void:
 	for id in START + LATER:
 		if not _done.has(id) and bool(_held.get(id, false)) and (id != "bite" or _goal.begins_with("egg") or current == "bite"):
 			_end(id, "done" if id == current and _seen else "known")
+	if _done.has("bite") and not _done.has("move"):
+		_end("move", "known")              # the first click was the thief: it is running after it already, "click the ground to walk" would come late
 	if strip.want or _tick_mark > 0:
 		_count()
 	var next := _wanted(state, g)

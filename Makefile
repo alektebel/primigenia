@@ -1078,7 +1078,8 @@ first-quest-test: $(BUILD)/first_quest_test
 .PHONY: godot-first-quest-e2e godot-first-quest-evidence
 # Runs the chain twice from the same seed and compares the final tick and world hash: the bot and the world are deterministic.
 # The replay starts from scenarios/creature/after_first_loop: whoever re-saves that scenario re-records this line in the same commit.
-FIRST_QUEST_GOLDEN := tick=4015 hash=013f320e700c9997
+# INTERIM (alpha candidate 5, the opening rules of A263 and A265.3): it is recorded again after the combat pass (A265) and the creator merge.
+FIRST_QUEST_GOLDEN := tick=4152 hash=d8ed229c5fdfc50f
 godot-first-quest-e2e: godot
 	nice -n 10 timeout 1500 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_quest_e2e.gd -- $(E2E_ARGS) | tee $(BUILD)/e2e_run1.txt
 	nice -n 10 timeout 1500 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_quest_e2e.gd -- $(E2E_ARGS) > $(BUILD)/e2e_run2.txt
@@ -1159,6 +1160,12 @@ godot-opening-chase-test: godot
 godot-thief-look-test: godot
 	LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/thief_look_test.gd -- seed=1 stills=$(abspath $(BUILD))/thief
 
+.PHONY: godot-first-control-test
+godot-first-control-test: godot
+	@failed=0; for seed in 1 7 42; do \
+	  LIBGL_ALWAYS_SOFTWARE=1 nice -n 10 timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" $(GODOT) --rendering-driver opengl3 --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_control_test.gd -- seed=$$seed stills=$(abspath $(BUILD))/first-control || failed=1; \
+	done; exit $$failed
+
 # goals-obvious: a bot that only does what the task card says plays the prologue to the end card; card, marks, done beats and reminder are checked on the way.
 # review-feel: the first fight's framing and picking (F1)
 .PHONY: godot-fight-frame-test
@@ -1202,7 +1209,7 @@ godot-goals-test: godot
 # The steps' game runs at 1x while a line is up, so the follow run takes one to two minutes.
 .PHONY: godot-first-steps-test
 godot-first-steps-test: godot
-	@failed=0; for run in "seed=1 mode=idle" "seed=1 mode=skip" "seed=1 mode=save" "seed=1 mode=follow" "seed=7 mode=follow" "seed=42 mode=follow"; do \
+	@failed=0; for run in "seed=1 mode=idle" "seed=1 mode=skip" "seed=1 mode=save" "seed=1 mode=follow" "seed=7 mode=follow" "seed=42 mode=follow" "seed=1 mode=click" "seed=7 mode=click" "seed=42 mode=click"; do \
 	  XDG_DATA_HOME=$(abspath $(BUILD))/first-steps-user XDG_CONFIG_HOME=$(abspath $(BUILD))/first-steps-user nice -n 10 timeout 1500 \
 	    $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_steps_test.gd -- $$run || failed=1; \
 	done; test $$failed -eq 0

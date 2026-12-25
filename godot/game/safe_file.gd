@@ -19,6 +19,8 @@ static func write(path: String, text: String) -> bool:
 	f.flush()
 	var good := f.get_error() == OK      # a full disk: the old file stays
 	f.close()
+	# to the disk before the old file moves: without this a power cut left the save and its backup at 0 bytes (2026-12-25), the renames had arrived and the text had not
+	CporeWorld.sync_file(ProjectSettings.globalize_path(tmp))
 	if not good:
 		DirAccess.remove_absolute(tmp)
 		return false

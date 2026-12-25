@@ -26,6 +26,8 @@ func begin(new_game: bool) -> void:
 		SaveSlot.begin_new()
 		_point = true
 		_soon = true
+	else:
+		_tick = int(island.stage.cur.tick)      # on disk already
 
 func soon() -> void:
 	_soon = true

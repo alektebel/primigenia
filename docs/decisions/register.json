@@ -17954,5 +17954,342 @@
     }
    }
   ]
+ },
+ {
+  "id": "A267",
+  "date": "2026-12-24",
+  "title": "Clean snapshots of the alpha on GitHub: `alpha` and `alpha-wip/*`, one commit each; the local alpha branches stay unpushed",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A267.1",
+    "text": "The alpha's content is published as snapshot branches (`alpha`, `alpha-wip/*`), one commit each on top of public main; the local alpha branches are never pushed.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A267.2",
+    "text": "A branch gets a snapshot only when its tree passes the licence, key and path checks; later snapshots are added on top, never forced.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A268",
+  "date": "2026-12-24",
+  "title": "The trailer is made here, storyboard first; plan in docs/plans/trailer.md",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A268.1",
+    "text": "The trailer is made in this project, storyboard first; the plan and shot list live in `docs/plans/trailer.md`.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-20",
+     "note": ""
+    }
+   },
+   {
+    "id": "A268.2",
+    "text": "The trailer shows only what the alpha contains; its footage is rendered from the merged alpha, and publishing it needs the owner's word each time.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-20",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A269",
+  "date": "2026-12-25",
+  "title": "The trailer takes the epic cut (second storyboard), with only the game's own sounds",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A269.1",
+    "text": "The trailer follows the second storyboard: the giant's footstep first, cinema cameras for the fights, evolving as the high point, the island last.",
+    "area": "process",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-20",
+     "note": ""
+    }
+   },
+   {
+    "id": "A269.2",
+    "text": "The trailer has no composed music: its rhythm and melody come from the game's own sounds and befriending notes.",
+    "area": "audio",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-20",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A270",
+  "date": "2026-12-25",
+  "title": "Two upgrades in the alpha (fighting, befriending), harder songs, a giant that can be befriended, a stress test of the fight",
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A272"
+  ],
+  "rules": [
+   {
+    "id": "A270.1",
+    "text": "The alpha has two upgrades: one for fighting and one for befriending.",
+    "area": "growth",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-22",
+     "note": ""
+    }
+   },
+   {
+    "id": "A270.2",
+    "text": "The befriending upgrade is a singing organ that unlocks another note; a harder song needs it. Which note, how it is found and which species: open (D-54).",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-22",
+     "note": ""
+    }
+   },
+   {
+    "id": "A270.3",
+    "text": "The fighting upgrade is the spikes or a spitting gland; open until the owner chooses (D-53).",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "replaced",
+    "replaced_by": [
+     "A272.1"
+    ],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-14",
+     "note": ""
+    }
+   },
+   {
+    "id": "A270.4",
+    "text": "Every stage has an easy and a hard species both to befriend and to kill.",
+    "area": "world",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A270.5",
+    "text": "The giant can be befriended by a strategy, as the equal of killing it; not in the alpha.",
+    "area": "social",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   },
+   {
+    "id": "A270.6",
+    "text": "The fighting loop gets a stress test once the combat pass is in.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-23",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A271",
+  "date": "2026-12-25",
+  "title": "The giant in play takes the approved head",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A271.1",
+    "text": "The giant in play has the head approved in the giant film (`giant-head.jpg`): own skull, hinged jaw; it is carried whole from `ui/cinematics` at the merge and compared with that picture before package 8.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "ALPHA-PLAY",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A272",
+  "date": "2026-12-25",
+  "title": "The alpha's fighting upgrade is the spikes; the spitting gland comes first after the alpha; the singing organ is a throat sac",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A272.1",
+    "text": "The alpha's one fighting upgrade is the spikes; the spitting gland is the first new attack after the alpha.",
+    "area": "combat",
+    "kind": "behaviour",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-14",
+     "note": ""
+    }
+   },
+   {
+    "id": "A272.2",
+    "text": "The singing organ is drawn as a throat sac that swells when the creature sings; look A (chain of three) or C (pair), not B.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-22",
+     "note": ""
+    }
+   }
+  ]
+ },
+ {
+  "id": "A273",
+  "date": "2026-12-25",
+  "title": "The trailer gets a third storyboard: more epic, the giant's approved face, the downloaded trees and cliff",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A273.1",
+    "text": "The trailer's storyboard is shot in the real valley with the giant's approved head (A271) and the owner's downloaded scenery; the second storyboard is not accepted as it stands. The shot list of A269 and 'only the game's own sounds' stay.",
+    "area": "look",
+    "kind": "taste",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-20",
+     "note": ""
+    }
+   },
+   {
+    "id": "A273.2",
+    "text": "Downloaded scenery is used only where the licence inside the file is CC BY, CC0 or public domain, with the author credited; Sketchfab Standard files are looked at only; the files stay outside the repo and are never committed.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   },
+   {
+    "id": "A273.3",
+    "text": "The trailer film is shot only from what the game ships: the downloaded trees, crag and rocks enter the game first, as a task of its own, if the owner says yes (D-57). Claude's reading.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "D-57",
+     "note": ""
+    }
+   }
+  ]
  }
 ]

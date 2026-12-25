@@ -93,7 +93,7 @@ static void qt(void) {
         again = 0;
         int d = done_mask, nw = -1;
         if (!(d & 1) && flag_egg) nw = 0;
-        else if (!(d & 2) && (d & 1) && pack_g() >= 1) nw = 1;
+        else if (!(d & 2) && pack_g() >= 1) nw = 1;                /* A265.3: a friend counts while the egg is away */
         else if (!(d & 4) && (d & 2) && pack_g() >= 2) nw = 2;
         else if (!(d & 8) && (d & 1) && mound()->state == CP_NEST_BROKEN) nw = 3;
         else if (!(d & 16) && (d & 4) && (d & 8) && w.ancestry.count > 1 && w.social.dna_total >= NEED_MODEL) nw = 4;

@@ -126,6 +126,9 @@ func _run() -> void:
 			if st.planet._tween != null: st.planet._tween.kill()
 			if focus == "quit": st.quit_button.grab_focus()
 			elif focus == "creator": st.creator_button.grab_focus()
+			elif focus == "ask":              # Start pressed once over a save: the button asks
+				st.play_button.grab_focus()
+				m.play_creature()
 			await _shot("%sepoch%d-%s-%dx%d-%s" % [tag, e, ["cell","creature","band","realm","industry","space"][e], sz.x, sz.y, lang])
 	DirAccess.remove_absolute(legacy_path)
 	if made_save: DirAccess.remove_absolute(save_path)

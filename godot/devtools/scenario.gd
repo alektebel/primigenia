@@ -139,6 +139,7 @@ static func save(stage, ctx: Dictionary, path: String, kind: String, note: Strin
 static func pack(built: Dictionary) -> String:
 	var d: Dictionary = built.json
 	var bytes: PackedByteArray = built.state
+	d.erase("lineage")                   # up to 36 kB of a chronicle the world holds itself; nobody reads it from the file
 	d["state_size"] = bytes.size()
 	d["state_md5"] = _md5(bytes)
 	d["state_z"] = Marshalls.raw_to_base64(bytes.compress(FileAccess.COMPRESSION_ZSTD))

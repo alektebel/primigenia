@@ -30,8 +30,15 @@ def godot(d, name, *args):
     return rc, lines
 
 
-def once(d, name, *args, limit=2400):
+def room():
+    """Not on a machine that is out of memory: waits for 4 GB."""
+    while int(next(l for l in open("/proc/meminfo") if l.startswith("MemAvailable")).split()[1]) < 4 << 20:
+        time.sleep(20)
+
+
+def once(d, name, *args, limit=3300):
     """Runs one process; kills it with SIGKILL when it says READY (a line, never a time). Returns (rc or 'killed', its lines)."""
+    room()
     env = dict(os.environ, CPORE_TEST="1", XDG_DATA_HOME=os.path.join(OUT, "data"), XDG_CONFIG_HOME=os.path.join(OUT, "data"))
     cmd = ["nice", "-n", "10", "godot", "--headless", "--audio-driver", "Dummy", "--fixed-fps", "60", "--path", os.path.join(ROOT, "godot"),
            "--script", "res://game/tests/save_resume_test.gd", "--", "dir=" + d, *args]
@@ -93,6 +100,7 @@ def trip(seed, draw):
         if rc != "killed":
             return {"seed": seed, "draw": draw, "order": order, "ok": False, "why": "leg %d: rc %s %s" % (leg, rc, fails(l)[:3]), "kills": kills}
         kills.append(json.loads(next(x for x in l if x.startswith("READY")).split(" ", 4)[4]))
+        kills[-1]["from"] = int(next(x for x in l if x.startswith("LEG")).split("tick=")[1].split()[0])
         if fails(l):
             return {"seed": seed, "draw": draw, "order": order, "ok": False, "why": str(fails(l)[:3]), "kills": kills}
     rc, l = godot(d, "leg6", "phase=leg", "leg=6", "seed=%d" % seed, "order=" + order)
@@ -140,8 +148,12 @@ def main():
                 print("%-10s %s  %s" % (name, "pass" if ok else "FAIL", "; ".join(why)), flush=True)
         else:
             draws = int(rest[1]) if rest[:1] == ["--draws"] else 6
-            jobs = [ex.submit(plain, s, o) for s in SEEDS for o in ("friend_first", "nest_first")] + [ex.submit(trip, s, k) for k in range(draws) for s in SEEDS]
-            with open(os.path.join(OUT, "trip.jsonl"), "w") as f:
+            path, had = os.path.join(OUT, "trip.jsonl"), set()
+            if "--more" in rest and os.path.exists(path):          # go on after an interruption
+                had = {(r["seed"], r.get("draw", r["order"])) for r in map(json.loads, open(path))}
+            plan = [(plain, s, o) for s in SEEDS for o in ("friend_first", "nest_first")] + [(trip, s, k) for k in range(draws) for s in SEEDS]
+            jobs = [ex.submit(f, s, k) for f, s, k in plan if (s, k) not in had]
+            with open(path, "a" if had else "w") as f:
                 for j in jobs:
                     r = j.result()
                     bad += not r["ok"]

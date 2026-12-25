@@ -174,7 +174,8 @@ enum { CP_SECRETS_SHARDS=1, CP_SECRETS_CAVE=2 };   /* setup.secrets bits; the ro
 #define CP_RAID_BACK_M .6f        /* ... to this high on the scout (radius .42 m). Checked on seeds 1, 7, 42 by test_first_loop.gd _opening */
 #define CP_RAID_OPEN_M 14.f       /* the scout is this far from the player's nest at the first step (still o8 of the storyboard; it was 18 m and coming) */
 #define CP_RAID_OPEN_SIDE_DEG 25.f /* this far from its mound's bearing towards the herd's, so it stands in the opening view and not behind the pack panel at its right edge */
-#define CP_RAID_CARRY_K .9f      /* an egg in its mouth slows it: 2.6 m/s against 2.9 (the player runs 5.4, sprints 8.0). At 1 a first-timer caught it in 28 to 48 % of runs, at .85 in 68 to 90 % */
+#define CP_RAID_CARRY_K .9f      /* STARTING VALUE. An egg in its mouth slows it: 2.6 m/s against 2.9 (the player runs 5.4, sprints 8.0). Caught by the bots of opening_chase_test.gd, 60 runs each on
+                                    seeds 1/7/42: first-timer 82/58/77 %, used to games 100 %, practised 100 %. For a first-timer 1 gave 28 to 48 % and .85 gave 68 to 90 % (over the test's 85 on one seed) */
 #define CP_RAID_GRAB_M 3.f        /* a scout that carries an egg is only engaged from this near: from the 20 m of a bite order it stopped and turned, and there was no chase */
 #define CP_RAID_SORTIE_T 900     /* STARTING VALUE: a scout still on its sortie after this long is stuck and it ends; there and back is under 500 ticks (test_review_rules r1_ends prints it) */
 #define CP_RAID_OPEN_T 2401      /* the next raid's deadline at the opening: what it was after the first one set out at tick 1 */

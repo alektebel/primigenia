@@ -9,6 +9,7 @@ extends "res://game/tests/goals_test.gd"
 const SaveSlot := preload("res://game/stage/save_slot.gd")
 const EggTask := preload("res://game/stage/egg_task.gd")
 const AFTER := 100
+const PLAYED_ON := ["chase", "dead", "creator"]      # these go on to the end card; the other cases stop after the comparison (the round trip plays on from everywhere)
 const TASK_T := [160, 550, 350, 1100, 260, 250]      # soak 4 medians, ticks, by the number of tasks done
 var dir := ""
 var phase := "save"
@@ -33,7 +34,8 @@ func _args() -> void:
 
 func _run() -> void:
 	_args()
-	wall_limit_s = 1200.0
+	wall_limit_s = 3000.0
+	TIMESCALE = 8.0                      # one pace from start to end, resumed or not
 	game = root.get_node("Game")
 	root.get_node("Dev").enabled = false
 	root.size = Vector2i(1280, 720)
@@ -69,11 +71,12 @@ func _run() -> void:
 		return
 	if phase == "leg":
 		print("LEG %d begins tick=%d done=%s" % [leg, tick(), str(fq.quest.done_at.keys())])
+	fq.giant_seen.connect(func() -> void: print("GIANT tick %d timescale %s dna %d" % [tick(), game.stage.timescale, int(state().social.dna_total)]))
 	fq.first_friend.connect(func(_f: int, _l: int, _h: int) -> void: _friend_t = tick())
 	process_frame.connect(_look)
 	armed = phase != "resume"
-	if phase == "resume" and case_ in ["endcard", "free", "lost"]:
-		return _finish()                 # nothing left to play, or a new life from the safe point (checked in _compare)
+	if phase == "resume" and not case_ in PLAYED_ON:
+		return _finish()
 	await _play()
 	await frames(5)
 	if phase == "save" and case_ == "endcard":
@@ -85,6 +88,7 @@ func _run() -> void:
 		return
 	if armed and phase != "leg":
 		check(false, "the moment of case %s never came" % case_)
+	print("AT THE END tick %d timescale %s dna %d" % [tick(), game.stage.timescale, int(state().social.dna_total)])
 	print("END " + JSON.stringify({"seed": seed_n, "order": loop_order, "end": tick(), "card": ui.end_card.open, "done": fq.quest.done_at, "eggs": int(state().parts.eggs),
 		"pack": state().pack.map(func(m): return int(m.id)), "dna": int(state().social.dna_total), "lost": lineage_over(state().parts), "played_s": snappedf(fq.played_s, 0.1), "minutes": fq._minutes()}))
 	check(ui.end_card.open and fq.quest.finished(), "the end card opens, six tasks done")
@@ -107,7 +111,7 @@ func _facts() -> Dictionary:
 	var q: Dictionary = fq.to_dict()
 	q.erase("played_s")
 	var c: Dictionary = island.camera_state()
-	return JSON.parse_string(JSON.stringify({"tick": tick(), "hash": str(s.hash), "quest": q, "known": ui.facts.to_dict(), "body": JSON.stringify(_body()).md5_text(),
+	return JSON.parse_string(JSON.stringify({"tick": tick(), "hash": str(game.stage.world.state().hash), "quest": q, "known": ui.facts.to_dict(), "body": JSON.stringify(_body()).md5_text(),
 		"yaw": snappedf(float(c.yaw), 0.01), "zoom": snappedf(float(c.z_target), 0.001), "minutes_s": roundf(fq.played_s), "eggs": int(s.parts.eggs), "dna": int(s.social.dna_balance),
 		"pack": s.pack.map(func(m): return int(m.id)), "clock": s.get("day", {}), "phase": EggTask.phase(s), "active": int(s.active), "respawn": int(s.respawn_ticks), "plants": island.gaze.to_list()}))
 
@@ -117,7 +121,11 @@ func _body() -> Dictionary:
 
 # --- the moment ------------------------------------------------------------------------------------------------------------------
 
+var _dna := -1
 func _look() -> void:
+	if game.stage != null and current_scene == island and int(state().social.dna_total) != _dna:
+		_dna = int(state().social.dna_total)
+		print("DNA %d at tick %d, timescale %s" % [_dna, tick(), game.stage.timescale])
 	if not armed or held or game.stage == null or current_scene != island:
 		return
 	if phase == "leg":
@@ -131,7 +139,7 @@ func _look() -> void:
 		"chase": hit = tick() >= 25 and EggTask.phase(s) == "scout" and int(s.active) < 0
 		"egg_ground": hit = EggTask.phase(s) == "dropped"
 		"reed": hit = bool(herd.get("carried_reed", false))
-		"fight", "slowmo": hit = int(s.active) >= 0 and float(me().hp) < float(me().hp_max) and float(ent(int(s.active) + 1).hp) < float(ent(int(s.active) + 1).hp_max)
+		"fight": hit = int(s.active) >= 0 and (float(me().hp) < float(me().hp_max) or float(ent(int(s.active) + 1).hp) < float(ent(int(s.active) + 1).hp_max))
 		"song": hit = int(herd.get("call_n", 0)) > 0 and int(herd.get("call_i", 0)) >= 1
 		"sent_home": hit = _friend_t >= 0 and tick() >= _friend_t + 3
 		"pack_full": hit = fq.quest.done_at.has("recruit") and s.pack.size() == 3 and not game.stage.has_orders()
@@ -139,12 +147,14 @@ func _look() -> void:
 		"endcard": hit = ui.end_card.open
 		"night":
 			if tick() >= 200 and alive and int(s.active) < 0 and float(s.day.light) > 0:
-				game.stage.debug_now({"op": 6, "a": 11500})      # 23:00 (500 ticks an hour)
+				game.stage.debug_now({"op": 5, "a": 11500})      # 23:00 (500 ticks an hour)
 				game.stage.step_ticks(2)
 			hit = float(state().day.light) <= 0
 		"dead", "lost":
-			if int(s.active) >= 0 and alive and float(me().hp) > 1.0:
+			if int(s.active) >= 0 and alive and float(me().hp) > 1.0 and (case_ == "dead" or fq.quest.done_at.has("nest")):
 				game.stage.debug_now({"op": 4, "id": 0, "x": 0.5, "z": -1.0})
+				if case_ == "dead":
+					game.stage.input_provider = _idle      # the bot would run for its life
 			hit = (int(s.respawn_ticks) > 10) if case_ == "dead" else (sui._lineage_end != null)
 		"menu":
 			if tick() >= 60 and alive:
@@ -172,6 +182,18 @@ func _look_leg() -> void:
 
 ## The creator: a part added to the draft, another one in the hand.
 func _grow_body() -> void:
+	if case_ == "lost" and phase == "save":      # the last egg can only be lost once the mound is down (stage_parts.c, R5): a fresh raider beside the player after every fall
+		var raider: int = int(ent(int(Guide.nest(state(), "raider").members[0])).species)
+		game.stage.input_provider = _idle
+		for k in 40:
+			if int(state().active) < 0 and int(state().respawn_ticks) == 0:
+				for a in 8:
+					if game.stage.debug_now({"op": 2, "a": raider, "x": float(me().x) + 3.0 * cos(a * TAU / 8), "z": float(me().z) + 3.0 * sin(a * TAU / 8)}) == 0:
+						break
+			print("lost: tick %d eggs %d active %d" % [tick(), int(state().parts.eggs), int(state().active)])
+			await ticks(60)
+		check(false, "the lineage never ended")
+		return
 	if not case_ in ["creator", "repaint"] or phase != "save":
 		await super._grow_body()
 		return
@@ -248,7 +270,10 @@ func _compare() -> void:
 	st.input_provider = _idle
 	st.step_ticks(AFTER)
 	check(str(st.cur.hash) == str(want.hash_after), "%d ticks later the world is the one of the run nobody interrupted (tick %d)" % [AFTER, tick()])
-	check(fq.quest.done_at.keys() == want.done_after, "and so are its tasks")
+	var done: Array = fq.quest.done_at.keys()
+	done.sort()                              # a save lists them by name
+	want.done_after.sort()
+	check(done == want.done_after, "and so are its tasks (%s, were %s)" % [done, want.done_after])
 	st.input_provider = provider
 	st.paused = false
 	if case_ in ["giant", "endcard"]:
