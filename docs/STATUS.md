@@ -28,7 +28,7 @@ Each agent commits as it goes. Start a fresh Opus agent per row, give it the wor
 2. (Launched 22:10: creator body-shape limits, see the table.)
 3. (Launched 22:40: sound page for the owner's ear, see the table.)
 3b. Trailer filming tool (A268, `docs/plans/trailer.md`), after the owner answers D-49 and never ahead of the three above.
-4. Merge into candidate 5, in this order: `integration/creator`, shape limits, `fix/save-resume`, `ui/alpha-shell`, `art/start-galaxy`, `ui/cinematics` (first remove the old jaw picture and tables there and keep candidate 5's jaws in `craneo.gd`; see `delete-git.md` below). Record the first-quest golden ONCE on the merged tree, with every scenario re-made in the same commit.
+4. **(Brief on main: `docs/briefs/package-8.md`; give it to the candidate 5 agent when its test queue ends.)** Merge into candidate 5, in this order: `integration/creator`, shape limits, `fix/save-resume`, `ui/alpha-shell`, `art/start-galaxy`, `ui/cinematics` (first remove the old jaw picture and tables there and keep candidate 5's jaws in `craneo.gd`; see `delete-git.md` below). Record the first-quest golden ONCE on the merged tree, with every scenario re-made in the same commit.
 5. In-play animation faults (below), scenery from what we own (rocks, log, stump; bones if the owner says yes: tracker D-48), then package 8, a night of automatic play (about 300 bot runs, creator bot, save/load, long sessions), the owner's run, Windows build.
 
 ## The package to play
