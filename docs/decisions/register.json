@@ -18479,5 +18479,29 @@
     }
    }
   ]
+ },
+ {
+  "id": "A276",
+  "date": "2026-12-25",
+  "title": "Trailer music: ours and the free-licence tracks; Epidemic Sound only by the owner's own hand",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A276.1",
+    "text": "The trailer's music is picked from scores made by us and CC0 or CC BY tracks. Tracks from a paid library enter only if the owner downloads them themselves, for the trailer only, never the game or the repo; agents do not sign up, log in or download there.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
