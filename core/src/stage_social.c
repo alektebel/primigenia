@@ -322,7 +322,7 @@ static void check_bond(CpStageWorld *w,int i,int nest_beat){
     if(c->bonded||c->trust<CP_SOC_BOND_TRUST)return;
     if(cp_stage_family(w,i)){c->bonded=c->ever_bonded=1;cp_stage_pack_add(w,i);return;}
     if(!nest_beat&&cp_stage_grazer_nest(w,i)>=0)return;
-    const int first=w->setup.n_family&&w->nests.n>=3&&!befriended_before(w);   /* only in the prologue */
+    const int prologue=w->setup.n_family&&w->nests.n>=3,first=prologue&&!befriended_before(w);
     c->bonded=1;
     s->latched[sp]++;
     push(w,CP_STAGE_EV_BOND_MADE,i+1,sp,(float)c->trust,0,0);
@@ -333,7 +333,7 @@ static void check_bond(CpStageWorld *w,int i,int nest_beat){
         deed(w,CP_DEED_BEFRIENDS,i+1);
     }
     if(first)cp_stage_first_friend(w,i);
-    else if(!w->song.used)cp_stage_pack_add(w,i);
+    else if(!w->song.used&&!prologue)cp_stage_pack_add(w,i);   /* A263.3: in the prologue later friends wait for U, also when a slot is free (they used to slip in without a word) */
     if(s->resolution[sp]==CP_RES_OPEN&&s->latched[sp]>=ALLY_NEED)resolve_species(w,sp,CP_RES_ALLY,i+1);
 }
 static void add_trust(CpStageWorld *w,int i,int delta){

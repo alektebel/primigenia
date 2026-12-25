@@ -280,6 +280,16 @@ func _guide(state: Dictionary) -> void:
 	var me := Vector2(float(state.entities[0].x), float(state.entities[0].z))
 	var marks: Array = []
 	var sui = island.stage_ui
+	# before the marks: the song puts its creature down when it ends, and the mark is drawn on it from the same tick
+	var call: Array = goals.filter(func(g): return String(g.key) == "herd_answer")
+	if not call.is_empty() and _called != int(call[0].id):
+		_called = int(call[0].id)
+		sui.hear_call(_called)
+	elif call.is_empty() and _called != 0 and goals.any(func(g): return String(g.key) == "herd_listen" and int(g.id) == absi(_called)):
+		_called = -absi(_called)               # between two phrases the keys stay; the next call is heard anew
+	elif call.is_empty() and _called != 0:
+		_called = 0
+		sui.release_verb(&"befriend")
 	for g in goals.slice(0, 1):
 		var name_key := Guide.mark_key(g)
 		if name_key == "" or Guide.has_own_mark(g) or (int(g.id) > 0 and int(g.id) == sui.selected_id):      # a picked creature has its own arrows and name
@@ -295,15 +305,6 @@ func _guide(state: Dictionary) -> void:
 	ui.goal_mark.set_items(marks)
 	if sui.pack_slots != null:
 		sui.pack_slots.point_home = goals.any(func(g): return String(g.key) == "friend_slot")
-	var call: Array = goals.filter(func(g): return String(g.key) == "herd_answer")
-	if not call.is_empty() and _called != int(call[0].id):
-		_called = int(call[0].id)
-		sui.hear_call(_called)
-	elif call.is_empty() and _called != 0 and goals.any(func(g): return String(g.key) == "herd_listen" and int(g.id) == absi(_called)):
-		_called = -absi(_called)               # between two phrases the keys stay; the next call is heard anew
-	elif call.is_empty() and _called != 0:
-		_called = 0
-		sui.release_verb(&"befriend")
 	if goals.is_empty():
 		_was_at = me
 		return

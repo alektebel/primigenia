@@ -30,6 +30,7 @@ var was_dead := false
 var reminded := false
 var warned := false
 var lose := false                    # A265.3: the thief gets away with the egg
+var roomy := false                   # a slot of the pack is free while the second friend is being called (siblings died before)
 var first_friends: Array = []        # [tick, friend, leader, sent home] of each first_friend signal: one
 var died_at: Array = []
 var mute_cards := 0                 # ticks with neither the card's line nor the strip
@@ -135,6 +136,8 @@ func _play() -> void:
 			key_tick = tick()
 			last_act = -100
 			timeline.append([tick(), String(g.step), last_key])
+			if String(g.step) == "recruit" and not last_key in ["friend_slot", "friend_join"]:
+				roomy = state().pack.size() < Guide.PACK_MAX
 			print("  goal t=%d %s/%s (%.0f, %.0f) %.0f m %s" % [tick(), g.step, g.key, g.x, g.z, Vector2(g.x, g.z).distance_to(_here()), str(g.args)])
 			if not seen_keys.has(last_key):
 				seen_keys[last_key] = tick()
@@ -369,7 +372,7 @@ func _report() -> void:
 		check(locked <= 3, "the herd is free as soon as the scout is stopped (%d ticks locked)" % locked)
 		check(first_friends.size() == 1, "the first friend is told once (%s)" % str(first_friends))
 		var keys: Array = timeline.map(func(t): return "%s/%s" % [t[1], t[2]])
-		check(not keys.has("friend/friend_slot") and not keys.has("friend/friend_join") and keys.has("recruit/friend_slot") and keys.has("recruit/friend_join"), "making room and U are asked for the second friend, not for the first")
+		check(not keys.has("friend/friend_slot") and not keys.has("friend/friend_join") and keys.has("recruit/friend_join") and (keys.has("recruit/friend_slot") or roomy), "U (and room, when the pack is full) is asked for the second friend, not for the first (room already: %s)" % roomy)
 		if lose:
 			var order: Array = timeline.map(func(t): return String(t[2])).filter(func(k): return k in ["egg_mound", "mound_go", "herd_answer"])
 			check(not order.is_empty() and order[0] == "herd_answer" and int(task_at.friend) < int(task_at.egg_back), "A265.3: the thief got away: the herd first, the mound with a friend (%s)" % str(order))

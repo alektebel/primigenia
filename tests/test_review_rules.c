@@ -210,7 +210,20 @@ static void a263_first_friend(void){
     /* with room nobody goes home */
     at_call(3);for(int j=0;j<w.setup.n;j++)if(cp_stage_family(&w,j)){cp_stage_pack_remove(&w,j);break;}
     assert(sing_on(1,8,400)>0&&cp_stage_pack_count(&w)==3&&!events(CP_STAGE_EV_FRIEND_LEFT,CP_PACK_LEFT_DISBAND));
-    PASS("A263.3 the first friend is in the pack in the tick of the last note, the farthest sibling goes home; the second one waits for room and U");
+    /* two siblings short (dead at the mound first): there is room for the second friend too, and it still waits for U */
+    at_call(9);for(int j=0,out=0;j<w.setup.n&&out<2;j++)if(cp_stage_family(&w,j)){cp_stage_pack_remove(&w,j);out++;}
+    assert(sing_on(1,8,400)>0&&cp_stage_pack_count(&w)==2);
+    int f1=-1,f2=-1;for(int i=0;i<4;i++)if(w.social.c[i].bonded)f1=i;
+    for(int t=0;t<1200&&friends()<2;t++){
+        const CpStageNest *n=herd();if(n->singer){w.player.x=w.wild[n->singer-1].x-2;w.player.z=w.wild[n->singer-1].z;}
+        if(n->call_n&&n->beat_t>=0&&t%8==0)key(n->call[n->call_i]);
+        idle(1);
+    }
+    for(int i=0;i<4;i++)if(w.social.c[i].bonded&&i!=f1)f2=i;
+    assert(f2>=0&&cp_stage_pack_count(&w)==2&&cp_stage_pack_slot(&w,f2)<0);
+    w.player.x=w.wild[f2].x-2;w.player.z=w.wild[f2].z;
+    assert(cp_stage_order(&w,&(CpStageInput){.verb=CP_STAGE_RECRUIT,.target=f2+1})==0&&cp_stage_pack_slot(&w,f2)>=0&&cp_stage_pack_count(&w)==3);
+    PASS("A263.3 the first friend is in the pack in the tick of the last note, the farthest sibling goes home; the second one waits for U, with a full pack and with room");
 }
 /* Hostile reproduction 1: 40 wrong keys during the call. Bound: playing right from then on, the friend is there within 20 s. */
 static void h_wrong_keys(void){
