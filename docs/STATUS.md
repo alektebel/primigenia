@@ -23,6 +23,8 @@ Each agent commits as it goes. Start a fresh Opus agent per row, give it the wor
 
 **Queued, no agent yet** (launch as slots free, in this order):
 1. **(Launched 2026-12-25 in `combat-pass`, branch `fix/combat-pass`.)** Combat pass: brief on main, `docs/briefs/combat-pass.md` (tracker AL-14). Launch it the moment a slot frees:** `git worktree add -b fix/combat-pass ../cpore-wt/combat-pass integration/alpha-candidate-5`, copy the brief into it, commit, start an Opus agent on it. Seven changes with their proof numbers: the first fight teaches the dodge, the mound as a pack fight, the spines felt, the fight camera, friends back after death, raider sizes in order. It may take snapshot 28 and event 44 if it must; it does not bump the stage version.
+1b. **Stress test of the fight (A270.6, tracker AL-23): brief on main, `docs/briefs/fight-stress.md`.** Same worktree and branch as the combat pass, after its seven changes; the combat agent was told on 2026-12-25 to take it next. Seven bot policies on five fights, the three worst faults ranked, small fixes, five fights for the owner to mark fun or boring.
+1c. **The singing organ (A270.2, tracker AL-22): no brief yet.** A survey of the song code is running (2026-12-25); the brief follows it. Launch only after the merges into candidate 5 (work-in-progress limit).
 2. (Launched 22:10: creator body-shape limits, see the table.)
 3. (Launched 22:40: sound page for the owner's ear, see the table.)
 3b. Trailer filming tool (A268, `docs/plans/trailer.md`), after the owner answers D-49 and never ahead of the three above.
@@ -39,7 +41,8 @@ First-quest golden on candidate 4: tick 4015 `013f320e700c9997`. Stage version 1
 
 1. Run the capture on their graphics card and pick clear, soft or rich [AL-9]: `cd ~/Desarrollo/cpore-wt/valley-look && __NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia __VK_LAYER_NV_optimus=NVIDIA_only bash build/gpu_look_capture.sh`. Until then nobody has seen the daytime fix on a real card.
 2. Play package 8 when it exists [ALPHA-PLAY]; hear the sound [AL-15].
-3. The trailer storyboard: the cut and three choices [D-49], page https://claude.ai/artifact/1ZzVV38a8L4AhsvDLTdqFs (A268).
+3. The alpha's fighting upgrade: the spikes now and the spitting gland after the alpha [D-53] (A270.3). The trailer's cut is decided (A269, second storyboard https://claude.ai/artifact/2jx6MA68ee1HAGYuqTT8J6); its filming tool waits for package 8.
+3b. The pause screen's three points: icon, testers' address, full name in the credits [D-52]. The sound page: pick A, B or C in three rows [AL-15], `http://127.0.0.1:8765/sound-ear/build/parts-review/sonido/index.html`.
 4. Pick the start-screen galaxy [D-50] and say yes or no to five small removals in the creator [D-51]; both pages are served at the owner's machine: `http://127.0.0.1:8765/start-galaxy/build/parts-review/pantalla-inicial/index.html` and `http://127.0.0.1:8765/creator-int/build/parts-review/creador/index.html`.
 4b. Open decisions: alpha length [D-42]; licence strictness and two CC BY jaws to download [D-43]; Claude's choices in A259.7 [D-44]; cinematic for later friends [D-45]; how testers send notes [D-46]; three CC0 packs [D-47]; bones as scenery [D-48].
 5. Remove the three old packages named above. The upload to itch needs their explicit go at that moment.
