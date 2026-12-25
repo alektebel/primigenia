@@ -9,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(ROOT, "build", "save-resume")
-CASES = ["chase", "egg_ground", "fight", "reed", "song", "sent_home", "pack_full", "creator", "repaint", "hatch", "dead", "lost", "giant", "endcard", "free", "night", "menu"]
+CASES = ["chase", "egg_ground", "fight", "reed", "song", "sent_home", "pack_full", "creator", "repaint", "hatch", "dead", "lost", "giant", "endcard", "free", "night", "menu", "held"]
 SEEDS = [1, 2, 7, 13, 42]
 
 

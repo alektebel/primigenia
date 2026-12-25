@@ -35,6 +35,7 @@ var _order_queue: Array = []               # console/agent orders for the next t
 # D7 time control (PLAN-devtools step 6): presentation only, it changes *when* ticks run, never what they compute.
 var timescale := 1.0
 var paused := false
+var held := false            # a continued game before the player's first press (stage/hold.gd); apart from `paused`, which the editor, the hatch and the console set and clear
 var max_steps_per_frame := 60
 var achieved_scale := 1.0     # simulated seconds per real second in the last frame (< timescale when capped)
 
@@ -220,7 +221,7 @@ func step_once() -> void:
 # Called every frame with the frame time; steps as many 0.1 s ticks as have accumulated (times timescale),
 # at most max_steps_per_frame. Paused adds nothing. Returns the ticks stepped.
 func advance(delta: float) -> int:
-	if paused:
+	if paused or held:
 		achieved_scale = 0.0
 		return 0
 	acc += minf(delta, 0.25) * timescale

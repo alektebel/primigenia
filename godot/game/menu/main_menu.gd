@@ -539,6 +539,7 @@ func continue_game() -> void:
 	if parsed.is_empty():                 # it was there when the screen opened
 		Game.goto_menu()
 		return
+	parsed["hold"] = true                 # the world waits for the first press (stage/hold.gd)
 	Game.pending_scenario = parsed
 	Game.creature_legacy = {}
 	var isl: Dictionary = parsed.dict.get("island", {})

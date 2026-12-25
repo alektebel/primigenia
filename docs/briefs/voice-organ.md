@@ -1,6 +1,8 @@
 # The singing organ: the alpha's befriending upgrade
 
-**Not to launch yet.** It waits for the owner's answers to tracker D-54 (the shape below is Claude's proposal), D-55 and D-56 (the look), and for package 8: it is built on the merged candidate, because the organ is placed in the merged creator.
+**Not to launch before package 8:** it is built on the merged candidate, because the organ is placed in the merged creator and it changes the stage version.
+
+**The owner answered on 2026-12-25 (A275):** two voice notes without the organ and three with it, learned from the first Rondo friend, the Zanco as the hard species (D-54: "Yes to both"); evolving works with either upgrade (D-55, same answer); the look is A, the chain of three sacs, one swelling per note (D-56: "A, the chain of three"). The shape below is no longer a proposal.
 
 Decision: A270.1, A270.2 (owner 2026-12-25: "perhpas you need to get a singing organ in order to unlock another note. there should be an easy to befriend species and hard"; "a single upgrade for attacking … and another single upgrade for befriending"). Tracker test: **AL-22**. Pillars: 1 (the body you build is the game you play) and 3 ("the pack is yours").
 

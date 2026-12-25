@@ -118,3 +118,15 @@ Extra cost over the first cut: new cameras for three fights and four extra bodie
 | 23 | 42.5 | 1.0 | The pass | Black. | Total silence. | P |
 | 24 | 43.5 | 4.0 | The pass | The camera rises over the pass. The whole island, and something moving through the sand. | The three notes, far away, answered by something else. | C |
 | 25 | 47.5 | 2.5 | The pass | The name. | One last footstep. | P |
+
+## Third storyboard, music and the story (2026-12-25, A273 and A274)
+
+The owner did not accept the second storyboard as it stood ("this is the old story board still, giants face is not the current and you have not updated trees or art to suit the ones we have downloaded") and accepted the third: "yeah now the storyboard is much cooler". **The third storyboard is the plan of record**: 50 s, 26 shots, seven beats, shot in the real valley with the approved giant and the downloaded trees and crag. Page at the owner's machine: `http://127.0.0.1:8765/cinematics/build/trailer-3/index.html`; sheet `docs/evidence/cinematics/trailer-3.jpg` on `ui/cinematics`; built by `~/Desarrollo/cpore-refs/trailer/make_board3.py`. The second cut's table above is kept for history.
+
+Changed by the owner the same day (A274):
+1. **Music and sound**, epic. This replaces "only the game's own sounds, no composed music" (A269.2). The owner picks the music by ear from candidates; ours is grown from the game's befriending notes; outside music only under CC0 or CC BY and only if the owner allows the download (D-59).
+2. **The story:** the ones who took the egg are too strong for you alone; you need friends; you befriend another creature; together you beat them. The cut gets a beat of failing alone at the mound, and the mound is shown twice from the same camera, lost alone and won together.
+
+Next step: an animatic (the stills cut to time, with sound and two or three music versions): brief `docs/briefs/trailer-animatic.md`.
+
+Still true: the film itself is shot only from what the game ships (AL-20: "everything in it is in the alpha they then play"). The downloaded trees, crag and rocks are in the storyboard only until the owner answers D-57; the filming tool waits for that and for package 8.

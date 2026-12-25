@@ -29,6 +29,7 @@ const ActorHost := preload("res://game/actors/actor_host.gd")
 const StageUI := preload("res://game/stage/stage_ui.gd")
 const Scenario := preload("res://devtools/scenario.gd")
 const SaveSlot := preload("res://game/stage/save_slot.gd")
+const Hold := preload("res://game/stage/hold.gd")
 const StrategicIcons := preload("res://game/island/strategic_icons.gd")
 const GroundMarks := preload("res://game/island/ground_marks.gd")
 const CellLegacy := preload("res://cell/cell_legacy.gd")
@@ -65,6 +66,7 @@ var stage_ui
 var first_steps: Node            # FirstSteps: the guided start (game/stage/first_steps.gd)
 var first_quest                  # FirstQuest: the task chain, the dig verb and the flame's burn (game/stage/first_quest.gd)
 var autosave: Node             # Autosave (game/stage/autosave.gd)
+var hold: Node                 # Hold (game/stage/hold.gd) while a continued game waits for the first press
 var _save_failed := false      # the save that was to be continued did not load: back to the start screen
 var ground_marks               # GroundMarks: the white circle where you click, the rings under creatures
 var _had_dest := false
@@ -678,6 +680,10 @@ func _build_stage() -> void:
 				_save_failed = true
 		elif bool(parsed.get("slot", false)) and Game.autosave_allowed:
 			autosave.begin(false)
+		if err == "" and bool(parsed.get("hold", false)) and Hold.wanted():
+			hold = Hold.new()
+			hold.setup(self, Game.veil)
+			add_child(hold)
 
 # --- scenarios and saves (devtools/scenario.gd) ------------------------------------------------------
 

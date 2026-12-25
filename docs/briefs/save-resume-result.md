@@ -59,6 +59,25 @@ DNA within 3, except one run with 36 less: its bot killed one raider fewer befor
 Two false alarms on the way, both in the test and not in the game: the bot ran the last wait at 16x or 8x depending on whether it had been restarted (so the wait after the giant looked doubled and 12 DNA went missing); now it has one pace.
 A test script edited during a run stopped one trip; redone. The trips were run in two parts around the power cut: the first 20 before the disk fix, the last 10 with it.
 
+## Continue waits for the first press (owner, 2026-12-25: A275.2, D-58)
+After Continue the world stands still until the first key, click or pad button (`game/stage/hold.gd`). No text, no screen, no sound. `docs/evidence/save-resume/continue-held.jpg`.
+
+| First press | What it does | Why |
+|---|---|---|
+| W A S D, Shift, Ctrl | Starts the world and also walks or runs | Harmless, and the player is already moving off |
+| Esc | Opens the menu; the world stays still until it closes | In a fight Esc first drops the target, and the fight would run on |
+| Click, any other key, pad button | Starts the world and nothing else; the release of that click is ignored too | On a foe the press alone already charges the bite; E, U and the numbers would act |
+| Wheel, Alt, system key, Alt+F4, Alt+Tab | Nothing | They do not mean "go on" |
+
+- Only Continue on the start screen. Not a new game, Load in the Esc menu, "back to the last save", or dev scenarios.
+- Off when nobody is at the keyboard: headless, `--script` or `CPORE_TEST=1`. Bots never wait.
+- Nothing is written during the wait, closing the window included. The wait is not counted as time played.
+- Presses made behind the loading screen do not count.
+- Grass and leaves still sway: their wind runs in the shaders. Creatures and the camera are still. I left it, because it shows the game has not hung.
+
+Test: case `held` (saved in a fight): no tick, no bone and no camera movement in 600 frames; then a click on the foe, and 100 ticks later the world hash is that of the run nobody interrupted.
+With the wait in: all 18 cases pass (every other case also checks that a bot does not wait), save-slot, save-fixes, alpha-release, start-screen, song-load, goals (seed 1) and play pass, first-quest golden unmoved. The 30-run trip was not repeated. The wait was only seen in tests that switch it on: nobody has yet pressed Continue in a normal launch.
+
 ## Other suites
 Green: save-slot, save-fixes, alpha-release, start-screen, song-load (soak 4's dead keys), nest-edit, editor-exit, goals (seeds 1 and 7), first-quest e2e with its golden (4152 d8ed229c5fdfc50f, the base's).
 Play test: 252 of 252.
@@ -77,7 +96,6 @@ Tests changed to the new behaviour: `save_fixes_test`, `alpha_release_test`, `te
 
 ## Limits
 - A kill loses up to 5 s of play. With the creator open nothing is saved, so its draft is lost.
-- Continue in mid-fight or mid-chase starts at full speed as soon as the world is up. If testers find that unfair, hold the world until their first key. **Owner's call.**
 - The Esc menu has no Quit: Main menu saves and leaves.
 - The new thief opening and the combat pass must run `run.py cases` again after they merge; any change to the core's snapshot makes older saves "another version".
 - Everything ran headless on the debug extension. No exported package was built or run; `tools/ship/build.sh` must rebuild the release extension, or saving fails there for want of `sync_file`.

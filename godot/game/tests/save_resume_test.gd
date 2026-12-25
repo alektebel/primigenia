@@ -5,8 +5,10 @@ extends "res://game/tests/goals_test.gd"
 #                              facts.json; then the process stands still and waits to be killed
 #   phase=resume case=<name>   the start screen, Enter on what has the focus (Continue), the same facts, the same hash 100 ticks later, then the bot plays on to the end card
 #   phase=leg leg=<i>          the round trip: starts or continues, plays, and prints READY at a random moment of task i (nothing is saved for the occasion); leg=6 plays to the end
+#   phase=resume case=held     saved in a fight; Continue as a player gets it (game/stage/hold.gd): nothing moves before the first press, and which presses do more than start the world
 #   phase=cost                 what a save costs
 const SaveSlot := preload("res://game/stage/save_slot.gd")
+const Hold := preload("res://game/stage/hold.gd")
 const EggTask := preload("res://game/stage/egg_task.gd")
 const AFTER := 100
 const PLAYED_ON := ["chase", "dead", "creator"]      # these go on to the end card; the other cases stop after the comparison (the round trip plays on from everywhere)
@@ -49,6 +51,7 @@ func _run() -> void:
 		return _finish()
 	await frames(5)
 	var going_on := SaveSlot.exists()
+	Hold.in_tests = phase == "resume" and case_ == "held"
 	var menu = current_scene
 	game.island_ready.connect(_on_island, CONNECT_ONE_SHOT)
 	if going_on:
@@ -61,6 +64,10 @@ func _run() -> void:
 		menu.play_button.pressed.emit()
 	if not check(await until_ms(func(): return _scene_is("island.gd"), 240000), "the game starts"):
 		return _finish()
+	if phase == "resume" and case_ == "held":
+		await _held()
+		return _finish()
+	check(island.hold == null, "nobody is at the keyboard: the world does not wait")
 	if phase == "resume":
 		await _compare()
 	_started_at = tick()
@@ -100,7 +107,7 @@ func _on_island() -> void:
 	sui = island.stage_ui
 	ui = sui.ui
 	fq = island.first_quest
-	if phase == "resume":
+	if phase == "resume" and case_ != "held":
 		game.stage.paused = true
 
 func _idle() -> Dictionary:
@@ -139,7 +146,7 @@ func _look() -> void:
 		"chase": hit = tick() >= 25 and EggTask.phase(s) == "scout" and int(s.active) < 0
 		"egg_ground": hit = EggTask.phase(s) == "dropped"
 		"reed": hit = bool(herd.get("carried_reed", false))
-		"fight": hit = int(s.active) >= 0 and (float(me().hp) < float(me().hp_max) or float(ent(int(s.active) + 1).hp) < float(ent(int(s.active) + 1).hp_max))
+		"fight", "held": hit = int(s.active) >= 0 and (float(me().hp) < float(me().hp_max) or float(ent(int(s.active) + 1).hp) < float(ent(int(s.active) + 1).hp_max))
 		"song": hit = int(herd.get("call_n", 0)) > 0 and int(herd.get("call_i", 0)) >= 1
 		"sent_home": hit = _friend_t >= 0 and tick() >= _friend_t + 3
 		"pack_full": hit = fq.quest.done_at.has("recruit") and s.pack.size() == 3 and not game.stage.has_orders()
@@ -281,6 +288,97 @@ func _compare() -> void:
 	elif case_ == "free":
 		await frames(400)
 		check(fq.free_play and not ui.end_card.open and not ui.quest_card.visible, "free play goes on, no card again")
+
+## What stands on the screen, to the millimetre.
+func _picture() -> String:
+	var out := [str(island.camera.global_transform)]
+	for i in island.hosts:
+		out.append(str(island.hosts[i].global_transform))
+		for sk in island.hosts[i].find_children("*", "Skeleton3D", true, false):
+			for b in sk.get_bone_count():
+				out.append(str(sk.get_bone_pose(b)))
+	return "\n".join(out).md5_text()
+
+func _mouse(button: MouseButton, pressed: bool, at: Vector2) -> void:
+	var e := InputEventMouseButton.new()
+	e.button_index = button
+	e.pressed = pressed
+	e.position = at
+	e.global_position = at
+	root.push_input(e)
+
+func _press_key(code: Key, pressed := true, alt := false) -> void:
+	var e := InputEventKey.new()
+	e.keycode = code
+	e.physical_keycode = code
+	e.pressed = pressed
+	e.alt_pressed = alt
+	root.push_input(e)
+
+func _hold_again() -> void:
+	var h := Hold.new()
+	h.setup(island, null)
+	island.add_child(h)
+	island.hold = h
+	check(await until(func(): return h.still, 600), "it holds again")
+
+func _held() -> void:
+	var want: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(dir + "/facts.json"))
+	var st = game.stage
+	st.input_provider = _idle
+	check(island.hold != null and st.held, "a continued game holds")
+	_mouse(MOUSE_BUTTON_LEFT, true, Vector2(640, 360))        # behind the loading screen
+	_mouse(MOUSE_BUTTON_LEFT, false, Vector2(640, 360))
+	check(await until(func(): return island.hold.still, 2000), "the picture comes to rest (%.2f s after the loading screen)" % island.hold._rest_s)
+	check(not is_instance_valid(game.veil), "the loading screen is gone")
+	var file := FileAccess.get_file_as_string(SaveSlot.path())
+	var pic := _picture()
+	var played: float = fq.played_s
+	await frames(600)                                          # ten seconds of frames
+	check(tick() == int(want.tick) and str(st.world.state().hash) == str(want.hash), "continued in a fight: no tick passes before the first press (tick %d)" % tick())
+	check(_picture() == pic, "nothing on the screen moves")
+	check(fq.played_s == played, "the wait is not time played")
+	check(int(state().active) >= 0, "it is a fight")
+	for k in 3:
+		_mouse(MOUSE_BUTTON_WHEEL_UP, true, Vector2(640, 360))
+	_press_key(KEY_ALT)
+	_press_key(KEY_F4, true, true)
+	await frames(20)
+	check(st.held and paused and tick() == int(want.tick), "the wheel, Alt and Alt+F4 are no first press")
+	root.propagate_notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	SaveSlot.finish()
+	check(island.autosave.saves == 0 and FileAccess.get_file_as_string(SaveSlot.path()) == file, "nothing is written while it holds, closing the window included")
+	# the first press is a click on the foe: it starts the world and nothing else
+	var foe := int(state().active) + 1
+	var at: Vector2 = island.camera.unproject_position(island.hosts[foe].global_position + Vector3.UP * 0.4)
+	check(int(sui.pf.pick_foe.call(at)) == foe, "the click is on the foe (on a running world its press alone charges the bite)")
+	_mouse(MOUSE_BUTTON_LEFT, true, at)
+	check(not st.held and not paused and not sui.pf.left_pending() and not island.gesture.down, "a click starts the world and is no bite")
+	await frames(2)
+	_mouse(MOUSE_BUTTON_LEFT, false, at)
+	check(await until(func(): return tick() >= int(want.tick) + AFTER, 3000) and tick() == int(want.tick) + AFTER, "the world runs")
+	check(str(st.cur.hash) == str(want.hash_after), "%d ticks later it is the world of the run nobody interrupted: the click left no trace in it" % AFTER)
+	# other first presses
+	await _hold_again()
+	var t := tick()
+	_press_key(KEY_E)
+	_press_key(KEY_E, false)
+	check(not paused and _editor() == null and not st.has_orders(), "E starts the world and does nothing else")
+	await _hold_again()
+	var pad := InputEventJoypadButton.new()
+	pad.button_index = JOY_BUTTON_A
+	pad.pressed = true
+	root.push_input(pad)
+	check(not paused and not st.held, "a pad button starts the world")
+	await _hold_again()
+	_press_key(KEY_W)
+	check(not paused and not root.is_input_handled(), "W starts the world and walks")
+	_press_key(KEY_W, false)
+	await _hold_again()
+	t = tick()
+	_press_key(KEY_ESCAPE)
+	await frames(30)
+	check(not paused and ui.paused and tick() == t, "Esc opens the menu, no tick in between (paused %s, menu %s, ticks %d, dying %s, locked %d, active %d)" % [paused, ui.paused, tick() - t, sui._dying, sui.locked_id, int(state().active)])
 
 func hosts_fit() -> bool:
 	var n: int = state().entities.size()

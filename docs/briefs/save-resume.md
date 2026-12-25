@@ -30,6 +30,7 @@ Tracker test advanced: ALPHA-PLAY. Pillar 3 (the pack is yours: what you made is
 6. **Start screen:** the save is checked when the screen opens. One this build cannot read is renamed `slot1.old-<time>.json` and there is simply no Continue. Damaged: the backup, then the safe point.
    Start with a save asks once, on the button itself. The game it replaces is kept as `slot1.prev.json`.
 7. Only games started from the start screen are autosaved: `--play`, `--agent`, `--scenario`, the arena and dev beats never write the player's save.
+8. **Continue waits for the first press** (A275.2): see the result note.
 
 ## Words
 | Text | Why |

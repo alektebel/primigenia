@@ -40,7 +40,7 @@ func _calm() -> bool:
 	return int(st.get("active", -1)) < 0 and int(st.get("respawn_ticks", 0)) == 0 and not bool(st.entities[0].get("dead", false))
 
 func _process(dt: float) -> void:
-	if not on or island._building:
+	if not on or island._building or island.stage.held:
 		return
 	_clock += dt * island.stage.timescale      # seconds of the game's own time: a bot at 8x is saved as often per tick as a player
 	if not (_soon or _clock >= EVERY_S or (_point and _calm())):
@@ -63,7 +63,7 @@ func save(safe_point: bool, wait := false) -> void:
 
 ## The window closes or the island goes away.
 func leave() -> void:
-	if not on or island._building or _lost():
+	if not on or island._building or island.stage.held or _lost():      # held: what is on disk is what is on screen
 		SaveSlot.finish()
 		return
 	island.stage.drain_orders()
