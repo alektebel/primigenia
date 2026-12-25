@@ -66,20 +66,39 @@ The rules do not touch the chain that the golden runs (dig, wings, fire): from t
 The egg is back at tick 77 to 78 (before: 153 to 181), the friend at 525 to 537 (566 to 594), the last task at 2270 to 2462.
 
 ## Three runs watched
-One of three. **Run 1** (seed 1, follow, `run1-follow-1..4.jpg`, a still every 2 s of play): the thief is in sight from the first still, the direction is clear (its "!" mark, up and to the right), the nest shows two eggs, the egg drops at 0:08 and is back at 0:12.8.
-The first friend takes Neri's place in the pack column at 1:00. The mound falls at 3:05, the giant is seen at 3:50. The bot chases at full speed, so this says the picture reads, not how hard the chase is.
-Still to do: seed 7 (mound first) and seed 42 (ambush).
+A still every 2 s of play, on sheets in `docs/evidence/alpha-candidate-5/`. All three end with no death. The bot reacts at once, so they say whether the picture reads, not how hard the chase is.
+
+| Run | Egg back | First friend | Mound falls | Giant seen |
+|---|---|---|---|---|
+| 1, seed 1, herd first | 0:13 | 1:00 | 3:05 | 3:51 |
+| 2, seed 7, mound first | 0:13 | 2:50 | 1:52 | 3:44 |
+| 3, seed 42, the bot that meets the thief | 0:12 | 1:56 | 3:57 | 4:42 |
+
+- **The opening reads without the film.** In all three the thief is in sight from the first still, its way is clear (the "!" mark, up and to the right) and the nest shows two eggs. The egg in its tusks can only be made out from close by.
+- The first friend takes a sibling's card in the pack column in the same moment.
+- **Odd, not from these rules:** in run 2 at 0:30 the mound's own health bar fills the whole width of the screen for a moment, because the camera stands right at it (`mound-bar-fills-screen.jpg`). For the combat pass.
+- In run 3 the player stands still from 0:12 to 1:12: that is how this bot is made (before the change its first friend also came late, between 1:50 and 2:30).
+
+## The two first clicks (`first_steps_test.gd`, seeds 1 / 7 / 42)
+| | waits for the first line (`mode=follow`) | clicks the thief before any line (`mode=click`) |
+|---|---|---|
+| runs that pass | 3 of 3 (73 checks each) | 3 of 3 (78 checks each) |
+| bite lesson | shown, ended by biting | skipped |
+| tutorial left on screen in the chase | (it is teaching) | 0 ticks |
+| that one click | | from 14.4 m at tick 4; the egg is out of the tusks at tick 68; then picked up and back |
+| later lessons | all, in order | all, in order |
+
+**A game fault was found this way and fixed** (`first_steps.gd`): after a first click on the thief, "Click the ground to walk" still came up, for 1.3 s, while the creature was already running. That click now counts as walking too. A click during the loading screen's 0.25 s fade is still lost.
 
 ## Tests
-Old reds, seen on the merged tree before any rule change: camera, verb-target, ui, social, heights (as on candidate 4). `godot-first-loop-valley-check` was red there only because my copy of the tree had no `docs/`.
+On the final rules. "Changed" means the test expected the old opening and was brought up to date.
 
-| On the new rules | |
+| | |
 |---|---|
-| Green on the final rules | goals (14 runs), first-loop e2e, first-quest e2e (twice, with the new golden), first control (3 seeds) |
-| Green when each change was made | chase, thief look, first-quest tie (42 checks) and model, review rules (C) |
-| Was red, fixed | first-steps: the test bot bit in the first tick, before the lesson could show, and one check still expected the mound after a lost egg. Idle, skip and save modes pass now; the three follow runs are not finished |
-| Running | `make -k test` (C) on the final core: no failure so far |
-| Not run on the final rules | godot-test, review2, social-any, nest-edit, nest-family, play-notes, song-load, trap sweep, valley check, valley-look check, fight-frame, save-fixes, play, proof, and the old reds again |
+| Green | `make test` (C), first-quest e2e, first control, chase, thief look, song-load, nest-edit, nest-family, social-any, save-fixes, fight-frame; goals and first-loop e2e (run before the walking-lesson fix) |
+| Green, test changed | first-steps; `review2` (the thief drops the egg and it must be picked up; bodies are moved off the mound before clicking it); `godot-test` (a friend can be made while the egg is away) |
+| Red, as before the rule changes | ui (the same one check) |
+| Not run yet on the final rules | play-notes, play, camera, verb-target, valley check, heights, proof, props-ground, review-feel, alpha-release, editor-exit, stale-creature, social, trap sweep, valley-look check |
 
 ## For the merges that come next
 - **`integration/creator`** (at b50c6d61): `git merge-tree` finds no conflict. It also re-made the scenario and the golden (weapon size), so neither side's golden is right on the merged tree. After the merge: run `first_loop_e2e.gd` seed 1 `friend_first`
@@ -109,6 +128,9 @@ the scout stays at its mound and the raid comes on the old clock (first raid bet
 | 2. The pack at the mound | `cp_stage_nest_bite` (`stage_nest.c`): 40 ticks between bites, 190 hp; `defender()` picks the guard that answers; orders in `stage_world.c`; `nest_break` pays | Only the player bites the mound. Pack mates act only in fights: `friend_pick`, `friend_pick_pt`, `pt_friend_act`, `pack_foe`, `pack_join` | A field per pack mate changes the snapshot (next free: 28). The proof model, its C tie and the golden move |
 | 4a. Spines felt | `pua` in `parts.json` is `cosmetic`; `profile.gd` turns its horn type into charge 1 | Nothing in `combat.c` hurts an attacker that bites spines | A new rule in the core, not a number. Guard against it changing every spined species |
 | 4b. End card never in a fight | `_end_soon`, `_end_card_due` (`first_quest.gd`) | Already so: it waits for no fight, player alive and `CALM_S` 2 s; `review2_test.gd` checks it | Perhaps the owner saw a fight start just after the 2 s: ask what was on screen |
+
+- **The mound's health bar** is drawn in the world and fills the screen when the camera is close to it in the fight (`mound-bar-fills-screen.jpg`).
+- **Bodies at the mound:** a dead guard lying between the camera and the mound takes the click meant for the mound (the player goes to eat it). It is how clicks on bodies already work, but a group fight there will make it common.
 
 ## Not checked
 - Nothing was seen on the owner's graphics card or played by a person; all pictures are software rendering.

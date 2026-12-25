@@ -75,3 +75,46 @@ Cost, measured by the cinematics agent on 2026-12-24 with the machine overloaded
 
 - The closing image is not chosen yet. If the owner picks the one where the camera rises over the pass and shows the island (cinematics agent's option A), the trailer could end on it instead of on black: ask then. It shows land the alpha does not let you reach.
 - A vertical cut for phones only if the owner asks.
+
+## Second storyboard (2026-12-25)
+
+The owner asked the cinematics agent whether the trailer could be cooler; the first cut retells the alpha in order and reads flat. Second version, for the owner to compare (D-49): https://claude.ai/artifact/2jx6MA68ee1HAGYuqTT8J6, built by `~/Desarrollo/cpore-refs/trailer/make_board2.py`. Still 50 s, now 25 shots. If the owner picks it, it replaces the shot list above.
+
+What changes:
+1. It opens on black with one enormous footstep and a trembling nest, so the giant is felt 40 s before it is seen.
+2. The chase and the three fights are filmed with low cameras and no game screen. The song and the creator keep the real screen, so it still reads as a game.
+3. One rhythm: heartbeat, footfalls, drums, bites on the beat, then silence when the giant turns its head. Still only the game's own sounds.
+4. Evolving is the high point: four quick cuts of the same pose with a different body.
+5. It ends on the closing film's island shot (cinematics option A), then the name. That shows land the alpha does not reach; the owner decides.
+
+Extra cost over the first cut: new cameras for three fights and four extra bodies for the evolving cuts.
+
+**Adopted by the owner on 2026-12-25 (A269): this second cut is the plan of record; the first shot list above is kept for history only.** Sound: only the game's own, no composed music. State letters as above (C cinematic, P to film, F to film after the fight changes).
+
+| # | Start s | Length s | Beat | What happens | Sound | State |
+|---|---|---|---|---|---|---|
+| 01 | 0 | 2.0 | Something walks | Black. One enormous footstep. | A single deep thud. Silence. | P |
+| 02 | 2 | 2.0 | Something walks | A nest trembles. The eggs rock, pebbles jump. | Shells tick against each other. | C |
+| 03 | 4 | 2.0 | Taken | A horned snout slides in between the eggs. | A breath. A heartbeat starts. | C |
+| 04 | 6 | 1.5 | Taken | It takes one and runs. | Grass rush. | C |
+| 05 | 7.5 | 1.5 | Taken | Your egg cracks from inside. | Three cracks, on the heartbeat. | C |
+| 06 | 9 | 1.5 | Taken | You stand up. The thief is still in sight. | Your first call. | C |
+| 07 | 10.5 | 2.5 | Run it down | Low through the grass beside the pack at full run, across the stream. | The heartbeat becomes footfalls. | P |
+| 08 | 13 | 2.0 | Run it down | It turns and lunges. You sidestep and bite. | A hiss, a miss, your bite, on the beat. | F |
+| 09 | 15 | 2.0 | Run it down | The raiders' mound, from below. The whole pack bites until it bursts. | Footfalls become drums. A bite on every beat. | F |
+| 10 | 17 | 3.0 | Sing | A Rondo lifts its head. You sing its call back, key by key. | The drums stop. Its three notes, then yours. | P |
+| 11 | 20 | 2.0 | Sing | Nose to nose. | Both voices together. | C |
+| 12 | 22 | 3.0 | Change | The creator, real screen. A hand drags spines onto your back. | The drums return, quiet. Clicks in time. | P |
+| 13 | 25 | 0.75 | Change | Same pose, a new body. | Beat. | P |
+| 14 | 25.75 | 0.75 | Change | Another. | Beat. | P |
+| 15 | 26.5 | 0.75 | Change | Another. | Beat. | P |
+| 16 | 27.25 | 0.75 | Change | Another, faster. | Beat. | P |
+| 17 | 28 | 1.5 | Change | An egg closes round you. Spines push through the shell. | One held note. | C |
+| 18 | 29.5 | 1.5 | Change | You hatch again and call. | A deeper call than before. | C |
+| 19 | 31 | 2.0 | Change | A raider bites you and is thrown back by the spines. | Drums at full. A yelp. | F |
+| 20 | 33 | 3.0 | The pass | Far off between the cliffs, something grey moves. | Everything drops to a low rumble. | C |
+| 21 | 36 | 3.0 | The pass | The footstep again, now beside your rock. | The thud from the first second. | C |
+| 22 | 39 | 3.5 | The pass | Its head turns and finds you. | A breath. | C |
+| 23 | 42.5 | 1.0 | The pass | Black. | Total silence. | P |
+| 24 | 43.5 | 4.0 | The pass | The camera rises over the pass. The whole island, and something moving through the sand. | The three notes, far away, answered by something else. | C |
+| 25 | 47.5 | 2.5 | The pass | The name. | One last footstep. | P |

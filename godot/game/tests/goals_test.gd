@@ -75,7 +75,8 @@ func _run() -> void:
 	fq.first_friend.connect(func(friend: int, leader: int, sent_home: int) -> void:
 		first_friends.append([tick(), friend, leader, sent_home])
 		var cards: Array = state().pack.map(func(m): return int(m.id))
-		check(friend != leader and cards.has(friend) and not cards.has(sent_home) and cards.size() == 3, "A263.3: the first friend is in the pack at once, sibling %d is on its way home" % sent_home))
+		check(friend != leader and cards.has(friend) and not cards.has(sent_home) and (cards.size() == 3 if sent_home > 0 else cards.size() <= 3),      # nobody has to go when there was room (play_notes_test sends the siblings home itself)
+			"A263.3: the first friend is in the pack at once (%s), sent home: %d" % [str(cards), sent_home]))
 	fq.giant_seen.connect(func() -> void: giant_seen += 1)
 	fq.task_done.connect(func(id: String) -> void:
 		task_at[id] = tick()
@@ -366,7 +367,7 @@ func _report() -> void:
 		check(bool(ui.quest_card.model.get("finished", false)), "no new task stands behind the end card")
 		check(not _is_marked(), "no mark is left behind the end card")
 		check(locked <= 3, "the herd is free as soon as the scout is stopped (%d ticks locked)" % locked)
-		check(first_friends.size() == 1 and int(first_friends[0][3]) > 0, "the first friend is told once, with who went home (%s)" % str(first_friends))
+		check(first_friends.size() == 1, "the first friend is told once (%s)" % str(first_friends))
 		var keys: Array = timeline.map(func(t): return "%s/%s" % [t[1], t[2]])
 		check(not keys.has("friend/friend_slot") and not keys.has("friend/friend_join") and keys.has("recruit/friend_slot") and keys.has("recruit/friend_join"), "making room and U are asked for the second friend, not for the first")
 		if lose:

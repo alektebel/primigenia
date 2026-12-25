@@ -1209,7 +1209,7 @@ godot-goals-test: godot
 # The steps' game runs at 1x while a line is up, so the follow run takes one to two minutes.
 .PHONY: godot-first-steps-test
 godot-first-steps-test: godot
-	@failed=0; for run in "seed=1 mode=idle" "seed=1 mode=skip" "seed=1 mode=save" "seed=1 mode=follow" "seed=7 mode=follow" "seed=42 mode=follow"; do \
+	@failed=0; for run in "seed=1 mode=idle" "seed=1 mode=skip" "seed=1 mode=save" "seed=1 mode=follow" "seed=7 mode=follow" "seed=42 mode=follow" "seed=1 mode=click" "seed=7 mode=click" "seed=42 mode=click"; do \
 	  XDG_DATA_HOME=$(abspath $(BUILD))/first-steps-user XDG_CONFIG_HOME=$(abspath $(BUILD))/first-steps-user nice -n 10 timeout 1500 \
 	    $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_steps_test.gd -- $$run || failed=1; \
 	done; test $$failed -eq 0

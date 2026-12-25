@@ -35,10 +35,16 @@ func _play() -> void:
 	var raiders: Array = mound.members
 	await until(func(): return int(_nest("raider").raiders) != 0, 600)
 	await ticks(3)
-	for i in range(1, state().entities.size()):      # the scout is stopped on its way in
+	for i in range(1, state().entities.size()):      # the thief is stopped: it lets the egg go (A263.2: play opens with the egg in its tusks), and the player picks it up
 		if sui._on_raid(i):
 			game.stage.world.debug({"op": 3, "id": i})
-	check(await until(func(): return fq.quest.done_at.has("egg_back"), 1200), "stopping the scout on its way in closes the egg task")
+	var t0 := tick()
+	while not fq.quest.done_at.has("egg_back") and tick() < t0 + 400:
+		await _do(fq.front())
+		await ticks(1)
+	check(fq.quest.done_at.has("egg_back"), "stopping the thief and picking the egg up closes the egg task (tick %d)" % tick())
+	_keys_up()
+	island.player_input.clear_destination()
 	await ticks(2)
 	# H: both open tasks are on the card
 	var also: Array = ui.quest_card.model.get("also", [])
@@ -135,6 +141,8 @@ func _play() -> void:
 	for id in raiders:                   # a debug kill in a fight does not take the ones waiting in it
 		if not bool(ent(int(id)).dead):
 			game.stage.world.debug({"op": 3, "id": int(id)})
+	for id in raiders:                   # where they fell depends on the fight; a body in front of the mound takes the click (to eat it), and this is about the mound
+		_tp(int(id), m.x + 30.0, m.y + 30.0)
 	await ticks(60)                      # the bite of the fight cools down
 	var hp0 := float(_nest("raider").hp)
 	for up: float in [0.3, 1.1]:
