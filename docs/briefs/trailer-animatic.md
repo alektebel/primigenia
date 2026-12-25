@@ -59,3 +59,27 @@ The first second is quiet, so the page cannot startle the owner.
 
 ## Result
 `docs/briefs/trailer-animatic-result.md`: what changed in the shot list (old and new timings), which sounds are the game's and which are new, the measured numbers above for each version, what is rough, and the questions for the owner (at most three).
+
+## Round 2 (2026-12-25): the owner's own downloads, and music cut to the film
+
+The owner chose "go with the free ones and our own" (A276), then downloaded six tracks and one short sound themselves and asked Claude to "check the ones Ive downloaded". Copies (the originals in the owner's downloads folder are not to be touched): `~/Desarrollo/cpore-refs/trailer/music/owner-2026-12-25/`. Never committed, never in the game.
+
+By their names (`author-title-number.mp3`) they are Pixabay downloads; no agent has confirmed each page. Pixabay's licence allows free use, commercial too, without credit, and forbids passing the file on as it is. Write that in `LICENCES.md` as "Pixabay Content License, downloaded by the owner, page not confirmed", one row a file. They are for the trailer only.
+
+Measured by Claude (nobody has heard them; tempo guesses are weak except where marked):
+
+| File | Length | Loudness | Range | Shape of the level over time | Tempo guess |
+|---|---|---|---|---|---|
+| dpatterson_composer … lux-revelo | 2:58 | −14.2 LUFS | 11.9 LU | quiet start, builds for 20 s, dips at 65 to 90 s, climax at 110 to 130 s; little under 150 Hz | 146 (weak) |
+| psychronic-bones-of-the-first-sky | 3:41 | −12.0 | 9.3 | quiet start, two swells in 35 s, long loud stretch to 135 s, then a drop | 169 (weak) |
+| iamwanderingkhan-path-of-light | 3:09 | −13.3 | 9.3 | quiet 15 s, builds to a plateau from 50 s; strong low end | 110 (fair) |
+| retrosunrise-rise-emotion | 1:14 | −14.7 | 10.2 | loud from the start, peak at 45 to 55 s, a real ending | 176 (weak) |
+| psychronic-remnant-surge | 3:27 | −12.1 | 4.1 | loud and level from the first second | 143 (weak) |
+| u_lz2hatwzm5-intense-orchestral … | 1:09 | −13.7 | 4.1 | loud and level; a tension bed | 120 (good) |
+| ElevenLabs_A_deep_voice_booming … | 0:01 | | | one second, 17 kB: looks cut short; not used until the owner sends it again |
+
+### What to do
+1. **Cut every outside track to the film, not from its first second.** This applies to the owner's six and to the three you already have (your note says they were not re-timed). For each: find its beat and its sections by measurement; put a quiet part under the opening; make its first loud arrival land on the cut where the pack runs in; its peak on the roars; a hard stop into the silence at the pass; its biggest hit on the island shot; let it ring out under the name. Joins on a beat, cross-faded 30 to 60 ms (STARTING VALUES), no stretch of more than 4 % (STARTING VALUE). Where a track has no quiet part (remnant-surge, the intense orchestral one), duck it by level and say so.
+2. The game's sounds stay on top as now (footstep, roar, notes, breath at least 6 dB over the music); the planned silences stay silent.
+3. The page: group the buttons, "Ours" (2), "Free" (3), "Yours" (6), in the order of the table above. Same measured checks as round 1 for every version.
+4. Report for each track what you did to it (which seconds went where, any stretch) and the one thing most likely to sound wrong, so the owner knows where to listen.
