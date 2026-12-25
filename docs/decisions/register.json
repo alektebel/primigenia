@@ -18076,8 +18076,10 @@
   "id": "A270",
   "date": "2026-12-25",
   "title": "Two upgrades in the alpha (fighting, befriending), harder songs, a giant that can be befriended, a stress test of the fight",
-  "status": "active",
-  "replaced_by": [],
+  "status": "partly_replaced",
+  "replaced_by": [
+   "A272"
+  ],
   "rules": [
    {
     "id": "A270.1",
