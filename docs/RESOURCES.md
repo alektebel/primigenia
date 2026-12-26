@@ -248,6 +248,25 @@ Shared while asking whether real bird or dinosaur movement could serve Zanco (th
 - **What we can take:** (1) the finding itself, as a rule for two-legged bird bodies: between walking and running there is a third gait, "grounded running", bouncing like a run but with a foot always on the ground, which the paper says suits a crouched bird leg; (2) against the plain text tables, as a check and not as shipped data: how much the thigh, knee and ankle each swing in a stride, how much the body rises, falls and pitches, steps per second at a speed, and from the large archives at which speed one gait gives way to the next. The tables open with Python as they are; no OpenSim or MATLAB is needed to read them.
 - Tracker D-68 (Zanco's bird walk).
 
+### The ostrich model and its measured walk and run (owner downloaded it 2026-12-26)
+`Ostrich_PeerJ2015.zip` from https://simtk.org/projects/ostrich_model ; paper: Hutchinson, Rankin, Rubenson, Rosenbluth, Siston, Delp 2015, PeerJ 3:e1001, doi 10.7717/peerj.1001. Read in place in the owner's downloads folder on 2026-12-26; nothing copied.
+- **What it is:** a 3D model of both legs of an ostrich (pelvis, thigh, shin, the long foot bone, toes; 36 muscles; 17 bone meshes) and, unlike the emu, **the measured motion of a real ostrich**: one walking trial and one running trial as plain text tables, 200 moments a second, with hip, knee, ankle and toe-joint angles and the body's height, pitch and travel. Its readme: "kinematic data ... for representative walk/run trials from an ostrich subject". No neck or head.
+- **First numbers, measured by Claude from the two tables** (the left leg's ranges equal the right's, so one leg was probably measured and mirrored; whether a table is exactly one stride is not stated):
+
+| | Walk | Run |
+|---|---|---|
+| Speed | 1.22 m/s | 3.46 m/s |
+| Length of the trial | 1.315 s, 1.60 m travelled | 0.725 s, 2.51 m travelled |
+| Body height (hips) | 1.15 to 1.22 m: rises and falls 6.7 cm | 1.10 to 1.23 m: 12.9 cm |
+| Body pitch | 7 to 14 degrees | 7 to 16 degrees |
+| Thigh (hip) swing | 20 degrees | 15 degrees |
+| Knee swing | 51 degrees | 58 degrees |
+| Ankle swing (the "backward knee") | 73 degrees | 96 degrees |
+| Toe joint swing | 112 degrees | 142 degrees |
+
+  So in a real ostrich the thigh hardly swings and the motion grows toward the foot: the ankle moves four to six times as much as the thigh, the toe joint more still, and the thigh swings less in the run than in the walk.
+- **Licence:** SimTK labels the download "Custom Use Agreement"; its text could not be read by an agent (the owner saw it in the browser when downloading), the archive holds no licence file, and the model's own credit line is "Original Ostrich Model from Hutchinson et al. 2015 PeerJ paper". PeerJ articles are published under CC BY 4.0 (from memory; the article page refused the request), so findings and numbers printed in the paper can be cited. **Until the agreement's words are known: a check only, nothing from the files ships.**
+
 ## Open studies of real animal movement (survey of 2026-12-26, after the owner's question "what other movements could benefit from simtk?")
 A read-only web survey by a Sonnet agent: SimTK first, then Dryad, Zenodo and open papers; about 55 page reads; nothing downloaded, so no file's contents are checked. "(page)" = the licence was seen on the source's own page; "(search)" = seen only in a search summary: open the record before using a file. Rule as always (A249.3): files only under CC0, public domain or CC BY; a published finding can always be cited. Our bodies move by rules, so what we take is timing, angles and findings, never a played-back animation.
 
