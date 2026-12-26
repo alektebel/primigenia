@@ -62,7 +62,7 @@ Old reds that package 8 will still carry: ui (Befriend petals), camera (one jump
 Not yet. In order:
 1. Package 8 exists (agents, this night or the morning).
 2. **The owner plays it and passes it [ALPHA-PLAY].** Whatever they find is fixed first (package 9 if needed).
-3. A night of automatic play on the passed candidate: about 300 bot runs, creator bot, save and load, long sessions.
+3. A night of automatic play on the passed candidate: about 300 bot runs, creator bot, save and load, long sessions [AL-28; brief `docs/briefs/alpha-night.md`, written, not launched].
 4. The Windows package runs on a real Windows machine (it has never run; wine is only a smoke test). Who has one: the owner or a tester [D-63].
 5. Credits complete: the audit of 2026-12-26 (`docs/reviews/licence-audit-package-8-2026-12-26.md`) lists what is missing: the origin of the six menu pictures [D-65], the owner's yes to the font and software licences [D-66], notices for the compiler libraries and Godot's third-party parts, four small gaps. A credits task after package 8 [AL-27].
 6. The private itch page with a key (A264.2). `butler` and `tools/ship/upload.sh` are on the machine. **The login and the upload need the owner's explicit go at that moment.**
@@ -104,7 +104,7 @@ Not required for it, the owner's call: the singing organ's rules and the downloa
 
 **Package 7**, Linux only: `cpore-wt/alpha-candidate-4/build/ship/package-7/primigenia-linux.zip` (sha256 `226f8681…c6e5`), `integration/alpha-candidate-4` at 1a940657. The owner played it on 2026-12-24: "now the game is actually funny", then got stuck at the mound (fixed since).
 
-Goldens: candidate 4 `4015 013f320e700c9997`; candidate 5 `4152 d8ed229c5fdfc50f`; candidate 6 interim `3136 1a1596cce38fdeb5` (the final one is recorded once, after the cinematics). Stage version 12 (since a8e57a82 on candidate 6; main still 11), snapshot 27; the bump to 12 happens once at the end of package 8. **Next free event id 44. Next decision id A279.** Decisions of this session: A262 to A277. Next tracker ids: test AL-28, decision D-69.
+Goldens: candidate 4 `4015 013f320e700c9997`; candidate 5 `4152 d8ed229c5fdfc50f`; candidate 6 interim `3136 1a1596cce38fdeb5` (the final one is recorded once, after the cinematics). Stage version 12 (since a8e57a82 on candidate 6; main still 11), snapshot 27; the bump to 12 happens once at the end of package 8. **Next free event id 44. Next decision id A279.** Decisions of this session: A262 to A277. Next tracker ids: test AL-29, decision D-69.
 
 ## Known faults to fix next (Claude's list)
 
