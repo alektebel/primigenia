@@ -17,6 +17,13 @@ static func apply_parts(c, act: Dictionary) -> void:
 		if h.has("jaw") and h.jaw is Node3D:
 			var gape: float = GAPE.get(str(e.type), 1.0)
 			h.jaw.rotation.x = 0.06 + (jaw_a - 0.06) * gape
+			var gape_max := float(h.jaw.get_meta("gape_max", 0.0))   # a skull mouth names its own largest opening (mouth_looks.gd `gape`)
+			if gape_max > 0.0:
+				h.jaw.rotation.x = gape_max * clampf((jaw_a - 0.06) / 0.75, 0.0, 1.0)
+			if h.jaw.has_meta("bone"):   # mouth v3: the jaw is a bone of the skeleton; the node above carries the rigid parts (teeth, tongue)
+				var sk: Skeleton3D = h.jaw.get_meta("skeleton")
+				var jb: int = h.jaw.get_meta("bone")
+				sk.set_bone_pose_rotation(jb, sk.get_bone_rest(jb).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, h.jaw.rotation.x))
 		if h.has("pinch"):
 			for q in h.pinch:
 				q.rotation.y = float(q.get_meta("sx", 1.0)) * (0.25 - jaw_a * 1.1)
@@ -37,8 +44,13 @@ static func apply_parts(c, act: Dictionary) -> void:
 			h.wing.rotation.z = 0.12 + 0.8 * d
 			h.wing.rotation.y = lerpf(0.32, 0.12, d)
 		if h.has("sacs"):
-			for sac in h.sacs:
-				sac.scale = Vector3.ONE * (1.0 + 0.35 * float(p.sacs))
+			var each: Array = p.get("sac_each", [])      # how full each one is, when a song fills them one by one (throat_sac.gd); else all alike
+			for i in h.sacs.size():
+				var sac: Node3D = h.sacs[i]
+				var air: float = each[i] if i < each.size() else p.sacs
+				sac.scale = Vector3.ONE * (1.0 + float(sac.get_meta("swell", 0.35)) * air)
+				if sac.has_meta("tissue"):
+					sac.get_meta("tissue").set_shader_parameter("full", clampf(air, 0.0, 1.0))
 		if h.has("arm"):
 			h.arm.rotation.x = 1.0 * float(p.arms)
 	var s: float = p.inflate

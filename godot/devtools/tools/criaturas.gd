@@ -58,12 +58,18 @@ func _run() -> void:
 			await _head(true)
 		"stills":
 			await _stills()
+		"dientes":
+			await _dientes()
+		"dientes_stills":
+			await _dientes_stills()
+		"game":
+			await _game()
 	quit()
 
 # ---------------------------------------------------------------- the creature
 
 func _build() -> void:
-	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/%s.json" % job.id))
+	var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(str(job.id) if str(job.id).begins_with("res://") else "res://game/data/%s.json" % job.id))
 	Exemplars.NEW_MOUTH = bool(job.get("new_mouth", true))
 	var swap := str(job.get("swap", ""))
 	if swap != "":
@@ -266,3 +272,148 @@ func _stills() -> void:
 	if c.plan_kind == "radial":   # nothing opens: show the disc from the other side instead
 		stage.orbit(_head_target(), PI * 1.28, fr.hpitch, fr.hd, 34.0)
 	await _save("head_open")
+
+
+# ---------------------------------------------------------------- teeth review (look only)
+
+## Free camera round the head (no floor clamp), yaw 0 = from the front. The floor is hidden for views from below.
+func _cam(yaw: float, pitch: float, mult := 1.0, fov := 34.0) -> void:
+	var cp := cos(pitch)
+	var d: float = fr.hd * mult
+	var pos: Vector3 = fr.hctr + Vector3(sin(yaw) * cp, sin(pitch), cos(yaw) * cp) * d
+	stage.camera.fov = fov
+	stage.camera.look_at_from_position(pos, fr.hctr)
+
+func _floor(on: bool) -> void:
+	for n in stage.world_root.get_children():
+		if n is MeshInstance3D and (n as MeshInstance3D).mesh is PlaneMesh:
+			n.visible = on
+
+## 10 s: the head swings left and right with the jaw closed, then the jaw opens and closes slowly (twice) from a three-quarter view.
+func _dientes() -> void:
+	var n := int(job.frames)
+	_cam(0.0, .2, float(job.get("cam", .8)))
+	for k in 3:
+		await RenderingServer.frame_post_draw
+	for f in n:
+		if _done("%04d" % f):
+			continue
+		var u := float(f) / n
+		var yaw := 0.0
+		var open := 0.0
+		if u < .5:
+			yaw = deg_to_rad(75.0) * sin(TAU * u / .5)
+		else:
+			var w := (u - .5) / .5
+			yaw = deg_to_rad(38.0)
+			open = OPEN * (.5 - .5 * cos(TAU * w * 2.0))
+		_jaw(open)
+		_cam(yaw, .2 if u < .5 else .12, float(job.get("cam", .8)))
+		await _save("%04d" % f)
+
+## Screen rectangle [x0, y0, x1, y1] of the mouth (every mesh of the fauces part, jaw included) with the camera as it is now.
+func _mouth_rect() -> Array:
+	var lo := Vector2(INF, INF)
+	var hi := -lo
+	for e in c.parts:
+		if str(e.type) != "fauces" or int(e.side) != 1:
+			continue
+		for mi in (e.node as Node3D).find_children("*", "MeshInstance3D", true, false):
+			var nm := str(mi.name)
+			if not (nm.begins_with("Tooth") or nm.begins_with("Lip") or nm.begins_with("Tongue") or nm.begins_with("Pharynx") or nm.begins_with("Enamel")):
+				continue
+			var geo: CreatureGeo = mi.get_meta("geo")
+			for v in geo.pos:
+				var w: Vector3 = mi.global_transform * v
+				if stage.camera.is_position_behind(w):
+					continue
+				var q := stage.camera.unproject_position(w)
+				lo = lo.min(q)
+				hi = hi.max(q)
+	return [lo.x, lo.y, hi.x, hi.y]
+
+var regions := {}
+
+## Teeth mask: every mesh black and unshaded, teeth white, sky black; the same camera. Saved as <name>_mask.jpg (the validator counts tooth pixels in it).
+func _mask(name: String, crop = null) -> void:
+	var saved := {}
+	var env: Environment = null
+	for n in stage.world_root.find_children("*", "WorldEnvironment", true, false):
+		env = (n as WorldEnvironment).environment
+	var old_bg := env.background_mode
+	var old_col := env.background_color
+	var old_tm := env.tonemap_mode
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color.BLACK
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	var black := StandardMaterial3D.new()
+	black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	black.albedo_color = Color.BLACK
+	var white := StandardMaterial3D.new()
+	white.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	white.albedo_color = Color.WHITE
+	for mi in stage.world_root.find_children("*", "MeshInstance3D", true, false):
+		saved[mi] = [mi.material_override, mi.cast_shadow]
+		mi.material_override = white if mi.has_meta("tooth") else black
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var img: Image = stage.viewport.get_texture().get_image()
+	if crop != null:
+		img = img.get_region(crop[0])
+		img.resize(int(crop[1]), int(crop[2]), Image.INTERPOLATE_NEAREST)
+	img.save_jpg("%s/%s_mask.jpg" % [job.out, name], .95)
+	for mi in saved:
+		mi.material_override = saved[mi][0]
+		mi.cast_shadow = saved[mi][1]
+	env.background_mode = old_bg
+	env.background_color = old_col
+	env.tonemap_mode = old_tm
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	await RenderingServer.frame_post_draw
+
+func _dientes_stills() -> void:
+	_jaw(0.0)
+	for k in 3:
+		await RenderingServer.frame_post_draw
+	var views := {
+		"front": [0.0, .08, 0.0, true], "side": [PI * .5, .05, 0.0, true], "quarter": [PI * .27, .2, 0.0, true],
+		"open_front": [0.0, .1, OPEN, true], "open_quarter": [PI * .27, .15, OPEN, true],
+		"low_side": [PI * .5, -.28, 0.0, true], "low_side_open": [PI * .5, -.28, OPEN, true],
+		"below": [PI * .22, -.95, 0.0, false], "below_open": [PI * .22, -.95, OPEN, false]}
+	for name in views:
+		var v: Array = views[name]
+		_floor(bool(v[3]))
+		_jaw(float(v[2]))
+		_cam(float(v[0]), float(v[1]), float(job.get("cam", .62)))
+		await _save(name)
+		regions[name] = _mouth_rect()
+		await _mask(name)
+	_floor(true)
+	var f := FileAccess.open("%s/regions.json" % job.out, FileAccess.WRITE)
+	f.store_string(JSON.stringify(regions))
+
+## Game distance: the valley camera (fov 48, 11.87 m), the head centred; saves the 1920x1080 frame and a 4x crop of the head.
+func _game() -> void:
+	_jaw(0.0)
+	for k in 3:
+		await RenderingServer.frame_post_draw
+	for pair in [["game_quarter", PI * .27], ["game_side", PI * .5]]:
+		stage.camera.fov = 48.0
+		var cp := cos(.25)
+		stage.camera.look_at_from_position(fr.hctr + Vector3(sin(float(pair[1])) * cp, sin(.25), cos(float(pair[1])) * cp) * 11.87, fr.hctr)
+		await RenderingServer.frame_post_draw
+		var img: Image = stage.viewport.get_texture().get_image()
+		var w := 240
+		var h := 135
+		var x0 := size.x / 2 - w / 2
+		var y0 := size.y / 2 - h / 2
+		var crop := img.get_region(Rect2i(x0, y0, w, h))
+		crop.resize(w * 4, h * 4, Image.INTERPOLATE_NEAREST)
+		crop.save_jpg("%s/%s.jpg" % [job.out, pair[0]], .93)
+		await _mask(str(pair[0]), [Rect2i(x0, y0, w, h), w * 4, h * 4])
+		var rc := _mouth_rect()
+		regions[pair[0]] = [(rc[0] - x0) * 4, (rc[1] - y0) * 4, (rc[2] - x0) * 4, (rc[3] - y0) * 4]
+	var f := FileAccess.open("%s/regions.json" % job.out, FileAccess.WRITE)
+	f.store_string(JSON.stringify(regions))

@@ -34,6 +34,7 @@ func _run() -> void:
 	_test_build_robustness()
 	_test_every_part()
 	_test_rig()
+	_test_standard_legs()
 	_test_species_bodies()
 	print("creature tests: %d checks, %d failures (%d ms)" % [checks, failures.size(), Time.get_ticks_msec() - t0])
 	quit(0 if failures.is_empty() else 1)
@@ -51,7 +52,7 @@ func _test_assets() -> void:
 	var table: Dictionary = lib["table"]
 	check(table.get("schema") == "cpore.studio-parts/1", "parts.json schema")
 	var web_parts: Array = table["parts"].filter(func(e): return not bool(e.get("godot_only", false)))
-	check(web_parts.size() == 47 and table["parts"].size() == 50, "47 web parts + 3 Godot-only parts (2 wings, fire gland) in parts.json (got %d / %d)" % [web_parts.size(), table["parts"].size()])
+	check(web_parts.size() == 47 and table["parts"].size() == 51, "47 web parts + 4 Godot-only parts (2 wings, fire gland, singing sac) in parts.json (got %d / %d)" % [web_parts.size(), table["parts"].size()])
 	for entry in table["parts"]:
 		check(lib["entries"].has(entry["id"]), "library entry " + entry["id"])
 		if entry.has("file"):
@@ -402,7 +403,7 @@ func _test_every_part() -> void:
 			check(verts > 0, "%s on %s has geometry" % [id, seed_name])
 			_creature_ok(c, id + "@" + seed_name)
 			count += 1
-	check(count == 100, "50 parts x 2 seeds built (got %d)" % count)
+	check(count == 102, "51 parts x 2 seeds built (got %d)" % count)
 	c.queue_free()
 
 
@@ -478,3 +479,47 @@ func _test_species_bodies() -> void:
 			check(not seen.has(key) or id == "merodeador", "species body %s differs in proportion" % id)
 			seen.append(key)
 		c.queue_free()
+
+
+# LEG-1. Recorded on de644440 before the mesh change. Include both editor width
+# limits as well as the authored pose. No mesh vertices enter the rig fingerprint.
+# Six re-recorded 2026-12-23 (alpha-candidate-4): Garfio, Merodeador, Rondo (the v3 mouth adds a jaw bone: with MOUTH_V3=0 the old three pass),
+# Espinodo and its variant (longer tail, 97a86bf9), the starter (80 % size, a36432e9, 1f3c8a84; and its jaw bone;
+# again the same day when its eyes came back, and nothing else: 4d18d030 -> 88037b97).
+func _test_standard_legs() -> void:
+	var expected := {
+		"acechalunas": "c7f1699d1c81bbd981fc0e72cb5802d643d16a21b30f042403aea3147b343e97",
+		"babosa": "aa6941fd6d901b642e940fc65dab359e5adb801fc076695529f819c2c53157cc",
+		"espinodo": "cc441cdf8915665a55552965a2092791c4155af49430a13f0fcf71f2baa0fb8b",
+		"espinodo_jabali": "f23fc858169577b274a606d2b6bef9cd51409b1f1acfc3e4d31c6f91103bfad1",
+		"flyer": "88f19d87561948e010b68516f697bd9244d710b73ec420655f9c0ad57ffe703d",
+		"garfio": "f492fcd09e97658e2525f6459f5919804be8c2321ba0cb024f6762bba034b158",
+		"hatchling": "963fdb1d4bb369e89261564bf02d6b32526c326e92ca3302bc18701d1f5e8433",
+		"merodeador": "d3c17106bee524266fdc50cd0f89410a574755ca32bbf6d8d12cea87a9c1d14d",
+		"rondo": "042bc351a9cb91be03045b8b4175aef2b4f2d94d6a006ed79704aec71a948a0b",
+		"starters/c_sprawler": "5584449a93e5c4e8b80bb54dade6efb2ff656b4ea23d3bf3571d7541eeadd97b",
+		"starters/d_knuckle": "b94760dc374e42693abcd3cae8e2686053464b0dee48278b1e23c15b27476a6f",
+		"starters/e_first": "88037b975e0fbc95aeabfdf10890aa3420c2f928644df8711918cc66acebdd6b",
+	}
+	for id in expected:
+		var g: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/%s.json" % id))
+		var rig := []
+		for width in [0.0, .05, .45]:
+			if width > 0.0:
+				for p in g.parts:
+					if p.type == "pata":
+						p.w = width
+			var c := Creature.new()
+			root.add_child(c)
+			check(c.load_genome(g).ok, "%s width %s loads" % [id, width])
+			c.pose_legs_rest()
+			var sk := c.skeleton
+			for i in sk.get_bone_count():
+				rig.append([sk.get_bone_name(i), sk.get_bone_parent(i), sk.get_bone_rest(i)])
+			for l in c.legs:
+				rig.append([l.part_index, l.side, l.hip_bone, l.hip, l.knee, l.ankle,
+					l.rest_knee, l.rest_foot, l.pole, l.hinge, l.front, l.home, l.hang,
+					l.width, l.upper_length, l.lower_length, l.total_length(), l.toe_reach,
+					l.toe_out, l.foot_target, l.foot.transform, c.stride_hint])
+			c.free()
+		check(str(rig).sha256_text() == expected[id], "%s skeleton, joints, contact and reach (got %s)" % [id, str(rig).sha256_text()])

@@ -89,6 +89,21 @@ static func lake_arrays(data) -> Dictionary:
 		idx.append_array([base, base + 1, base + 2, base, base + 2, base + 3])
 	return {"verts": verts, "cols": cols, "idx": idx}
 
+## The lake level per map cell for the grass shader (R32F, NO_POND where no lake quad lies). From the finished lake arrays: four vertices per cell.
+const NO_POND := -1.0e5
+static func lake_level_tex(data, la: Dictionary) -> ImageTexture:
+	var n: int = data.n
+	var lv := PackedFloat32Array()
+	lv.resize(n * n)
+	lv.fill(NO_POND)
+	var verts: PackedVector3Array = la.get("verts", PackedVector3Array())
+	for q in range(0, verts.size(), 4):
+		var mid := (verts[q] + verts[q + 2]) * 0.5
+		lv[data.cell_index(mid.x, mid.z)] = mid.y
+	return ImageTexture.create_from_image(Image.create_from_data(n, n, false, Image.FORMAT_RF, lv.to_byte_array()))
+
+var pond_tex: ImageTexture        # for the grass (island.gd); null when the island has no pond
+
 ## `lakes_in`: the lake mesh data when already computed (`lake_arrays`, on a worker thread, see island.gd); else computed here.
 func build(data, lakes_in = null) -> void:
 	_data = data
@@ -117,6 +132,7 @@ func build(data, lakes_in = null) -> void:
 	var la: Dictionary = lake_arrays(data) if lakes_in == null else lakes_in
 	if la.is_empty():
 		return
+	pond_tex = lake_level_tex(data, la)
 	var verts: PackedVector3Array = la.verts
 	var cols: PackedColorArray = la.cols
 	var idx: PackedInt32Array = la.idx

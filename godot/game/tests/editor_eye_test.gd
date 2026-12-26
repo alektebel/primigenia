@@ -27,6 +27,8 @@ func run() -> void:
 	await process_frame
 	var m = ui.model
 	m.new_from_seed("Starter E")
+	while _eyes(m) > 0:                               # it has its own eyes since 2026-12-23: start from none, as this test always did
+		m.remove_part(_first_eye(m))
 	var eye: int = m.add_part("ojo", .85, .9)
 	check(eye >= 0, "an eye is added to the starter")
 	var cost_with: int = m.standalone_cost(m.doc)

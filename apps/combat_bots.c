@@ -209,6 +209,42 @@ static int fo_stalk(CpBot *b, const CpCombatWorld *w, int self, int foe, float s
     return fo_heading(out, foe, ux, uy, gap > stalk_gap + 0.7f ? 1.0f : 0.0f, (float)b->stalk_dir);
 }
 
+/* RULE-1: step in for the basic attack. best_attack marks down a move that is out of reach by a flat factor, however small the shortfall, so a fighter whose
+ * run-in ended between the reach of its bite (1.8 m) and the reach of its tail (2.2 m) chose the tail, hit from where it stood, and chose it again for ever: against a
+ * standing target it never took the last step and never bit. So a longer close-range move without a cooldown is an opener, not a stance: it is not repeated while the slow
+ * it left on the target still runs (a status does not stack, so the repeat buys nothing), nor thrown from outside the strike band (the stalk between
+ * two throws outlasts the slow); the order becomes the ready basic attack, and a standing attack order walks in until it reaches (combat.c CB_V_ATTACK). Left alone: ranged moves (they want the room), engage moves (they cover the distance themselves) and moves with a cooldown (they
+ * cannot repeat for ever). Refusing the first tail strike as well broke the A188 balance: the starter alone against Garfio 45.5 -> 0 % (test_pack.c). Checked by
+ * tests/test_bot_reach.c. */
+static int fo_step_in(const CpCombatWorld *w, int self, int foe, int m)
+{
+    const CpCombatMove *mv = &CP_COMBAT_MOVES[m];
+    if (mv->role == CB_ROLE_BASIC || mv->role == CB_ROLE_ENGAGE || (mv->flags & CB_F_RANGED) || mv->cooldown) return m;
+    const int band = cp_combat_fo_band(w, self);
+    if (mv->status == CB_ST_SLOW && w->c[foe].slow_t == 0 && (band == CB_FOB_STRIKE || band == CB_FOB_GRAPPLE)) return m;
+    const CpCombatCreature *me = &w->c[self];
+    for (int k = 0; k < CB_MOVE_COUNT; k++) {
+        if (CP_COMBAT_MOVES[k].role != CB_ROLE_BASIC || CP_COMBAT_MOVES[k].reach >= mv->reach || !bot_available(me, k)) continue;
+        if (me->stamina < cp_combat_move_stamina(&me->prof, k)) continue;
+        CpCombatPreview p;
+        cp_combat_preview(w, self, k, foe, &p);
+        if (!p.in_reach) return k;
+    }
+    return m;
+}
+
+/* RULE-1: a raider's charge is preceded by its telegraph (a dodge) and waits until it can pay for both. The stage gives a fighter as its most the stamina it comes
+ * to the fight with, so one that comes with less than the two together would wait for ever: it circled at touching distance, faster than the player turns, and nobody was hurt
+ * again. A fighter that can never pay for the pair fights with its basic attack (-1: get the breath for it first). Checked by tests/test_bot_reach.c (5). */
+static int fo_affordable(const CpCombatCreature *me, int m)
+{
+    if (CP_COMBAT_MOVES[m].role != CB_ROLE_ENGAGE ||
+        me->prof.stamina >= cp_combat_move_stamina(&me->prof, CB_DODGE) + cp_combat_move_stamina(&me->prof, m)) return m;
+    for (int k = 0; k < CB_MOVE_COUNT; k++)
+        if (CP_COMBAT_MOVES[k].role == CB_ROLE_BASIC && offensive(k) && bot_available(me, k) && me->stamina >= cp_combat_move_stamina(&me->prof, k)) return k;
+    return -1;
+}
+
 /* The engage step of a fo_on fighter that wants move m (-1: nothing it can do now). Stalk until the patience is out, then attack. */
 static int fo_engage(CpBot *b, const CpCombatWorld *w, int self, int foe, int m, CpCombatAction *out)
 {
@@ -221,6 +257,7 @@ static int fo_engage(CpBot *b, const CpCombatWorld *w, int self, int foe, int m,
         if(b->side_st&&b->spam_move>=0&&CP_COMBAT_MOVES[b->spam_move].role==CB_ROLE_ENGAGE)m=b->spam_move;
         else if(!b->side_st)b->spam_move=m;
     }
+    if (b->sidestep_first && m >= 0) m = fo_affordable(me, m);
     if (b->timer > 0 && b->kind != BOT_RANDOM) b->timer--;
     if (m < 0) {                       /* nothing it can do now: circle at the stalk gap, or stand its ground (facing) when the foe is already on top of it */
         b->fo_atk = 0; b->side_st = 0;
@@ -320,7 +357,7 @@ static int punish(const CpCombatWorld *w, int self, int foe, CpCombatAction *out
 static int greedy(CpBot *b, const CpCombatWorld *w, int self, int foe, CpCombatAction *out)
 {
     int m = best_attack(w, self, foe,b->kind==BOT_COUNTER_NAIVE);
-    if (w->c[self].fo_on) return fo_engage(b, w, self, foe, m, out);   /* A164: stalk, then attack; the face-off layer decides where the body is */
+    if (w->c[self].fo_on) return fo_engage(b, w, self, foe, m < 0 ? m : fo_step_in(w, self, foe, m), out);   /* A164: stalk, then attack; the face-off layer decides where the body is */
     if (m < 0) {                                  /* nothing affordable or useful: rest, closing in */
         out->verb = CB_V_APPROACH; out->target = (int8_t)foe; out->move = 0; out->dir = 0;
         const CpCombatCreature *me = &w->c[self];

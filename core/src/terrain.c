@@ -1613,6 +1613,33 @@ static void river_water(const CpTerrainParams *p, CpTerrain *t, const CpTerrainW
             t->height[i] = ws->scratch[i] - .55f;
 }
 
+/* Authored streams (CHANNEL with CP_ISL_F_RIVER) for a desc generated without the river network (rivers 0): from the lowest cell within 8 m of the
+ * channel's first point the D8 receivers are followed to the sea or the edge. A cell on the way is a STREAM: 0.35 m of water over the bed, under the
+ * 0.5 m a pond needs, so every body wades it. The heights are not touched; a pond on the way keeps its own level. */
+static void desc_streams(const CpTerrainParams *p, const CpIslandDesc *d, CpTerrain *t, const CpTerrainWorkspace *ws)
+{
+    int n = p->n;
+    float cell = p->size_m / (float)n, half = p->size_m * .5f;
+    for (int f = 0; f < d->nfeat; f++) {
+        const CpIslandFeature *q = &d->feat[f];
+        int k = -1, m = (int)(8.f / cell) + 1, cx, cy;
+        if (q->kind != CP_ISL_CHANNEL || !(q->flags & CP_ISL_F_RIVER)) continue;
+        cx = (int)(((float)d->pt[q->pt0].x_dm / 10.f * d->scale + half) / cell);
+        cy = (int)(((float)d->pt[q->pt0].y_dm / 10.f * d->scale + half) / cell);
+        for (int y = cy - m; y <= cy + m; y++) for (int x = cx - m; x <= cx + m; x++)
+            if (x >= 0 && y >= 0 && x < n && y < n && (k < 0 || t->height[y * n + x] < t->height[k])) k = y * n + x;
+        for (int guard = 0; k >= 0 && guard < 8 * n && t->height[k] > 0.5f && !t->river[k]; guard++) {
+            int dir = 0, r = ws->recv[k];
+            if (r >= 0) for (dir = 0; dir < 8; dir++) if (r == k + DY[dir] * n + DX[dir]) break;
+            if (ws->scratch[k] - t->height[k] <= 0.3f) {
+                t->river[k] = (uint8_t)(CP_TERR_RIVER_STREAM | ((dir < 8 && r >= 0 ? dir + 1 : 0) << 2));
+                ws->scratch[k] = t->height[k] + 0.35f;
+            }
+            k = r;
+        }
+    }
+}
+
 /* ---- trails (route certification) ----------------------------------------------------------------------- */
 
 static float trail_grad(const float *h, int n, int x, int y, float cell)
@@ -2164,7 +2191,10 @@ static int generate_impl(const CpTerrainParams *p, const CpIslandDesc *d, CpTerr
                                   ws->recv,ws->ups,ws->queue,NULL,NULL);
     /* river_water first: it reads the corridor mask the trails left in the material bytes, which material_map then overwrites */
     if (p->rivers > 0.f && n >= 64) river_water(p, out, ws);
-    else if (out->river) memset(out->river, 0, (size_t)nn);
+    else if (out->river) {
+        memset(out->river, 0, (size_t)nn);
+        if (d) desc_streams(p, d, out, ws);
+    }
     /* trails and fords may have set the floor of an entrance after it was recorded; the record is always the final floor */
     for (int c = 0; c < out->cave_count; c++) {
         CpTerrainCave *v = &out->caves[c];

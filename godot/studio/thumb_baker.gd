@@ -107,7 +107,10 @@ func model_for(id: String, slot := "bake") -> Dictionary:
 			inner.add_child(segs[k])
 	else:
 		var m: Dictionary = maker.meta(id)
+		var was: bool = maker.welded          # the mouth of the head is skin of the head and has no mesh of its own: its picture is the loose kind (as carry_part.gd)
+		maker.welded = false
 		inner.add_child(maker.make(p, Vector3(0, 1, 0)))
+		maker.welded = was
 		if m.get("responsive", false) and m.get("category", "") in ["wings", "fins"]:
 			inner.rotation.x = -.65
 	maker.finalize(pivot)                 # meshes are built from the geometry once the part tree is final

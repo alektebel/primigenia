@@ -98,7 +98,8 @@ func _draw() -> void:
 	var a := alpha
 	var name_col := Color(Palette.BONE, a)
 	var size := Style.u(23.0)
-	Style.text(self, Style.font_italic(), _anchor, p.species, size, name_col)
+	if is_carcass():                     # a living creature has its name on the info card
+		Style.text(self, Style.font_italic(), _anchor, p.species, size, name_col)
 	var y := _anchor.y + Style.u(20.0)
 	if is_carcass():
 		Style.text(self, Style.font_sans(), Vector2(_anchor.x, y + Style.u(6.0)), Strings.t("remains"), Style.u(13.5), Color(Palette.FOG, a))

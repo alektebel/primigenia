@@ -23,6 +23,7 @@ const KEEP_LANE := 4.0
 const S1_BOTTOM := [0.1795, 0.1988]
 const S1_HALF := 0.6        # the bush mesh's half width in mesh units (aabb -0.59..0.62)
 const BUSH_RING := 0.35
+const STAGE_VIEW_HALF := 17.0      # half width of the open view from the overlook to the pass: the giant (5 m and up) with room on both sides at 40 m
 const SIGHT_HALF := 10.0   # the pass corridor to the far needle stays clear this far each side of x = 0
 
 var chunks_total := 0
@@ -50,8 +51,8 @@ static func keepouts(nest: Vector2) -> Dictionary:
 	var features: Dictionary = meta.get("features", {})
 	for name in features:
 		var pts: Array = features[name].points
-		if pts.size() < 2:
-			continue
+		if pts.size() < 2 or (int(features[name].kind) == Landmarks.RANGE):
+			continue                                       # ridges and mountains carry trees; channels and the goat path are walked
 		var line := PackedVector2Array()
 		for p: Vector3 in pts:
 			line.append(Vector2(p.x, p.z))
@@ -59,11 +60,12 @@ static func keepouts(nest: Vector2) -> Dictionary:
 	var guard: Vector2 = marks.get("Pass guard", Vector2(5, -174))
 	var out: Vector2 = marks.get("Pass out", Vector2(0, -250))
 	var needle: Vector2 = marks.get("Far grey needle", Vector2(0, -500))
-	# the sight corridor: nest -> pass -> far needle, and nest -> each hollow
+	# the sight corridor: nest -> pass -> far needle, and the walked lines
 	lanes.append([PackedVector2Array([nest, guard, out, needle]), SIGHT_HALF])
-	for name in ["Grazer hollow", "Raider hollow"]:
-		if marks.has(name):
-			lanes.append([PackedVector2Array([nest, marks[name]]), SIGHT_HALF * 0.5])
+	if marks.has("Overlook"):
+		lanes.append([PackedVector2Array([marks["Overlook"], guard]), STAGE_VIEW_HALF])   # the first sight of the giant (A257): nothing stands in it
+	for line in Landmarks.routes(meta):
+		lanes.append([line, SIGHT_HALF * 0.5])
 	return {"discs": discs, "lanes": lanes}
 
 static func _seg_dist(p: Vector2, a: Vector2, b: Vector2) -> float:
@@ -84,11 +86,15 @@ static func blocked(p: Vector2, keep: Dictionary, margin: float = 0.0) -> bool:
 				return true
 	return false
 
-## Forest weight 0..1 by distance from the valley centre: the foot of the wall and the crest shelf with its outer slope.
+## Forest weight 0..1 by distance from the valley centre: the scree slopes under the crags, thinning upwards.
 static func ring_weight(r: float) -> float:
-	var foot := smoothstep(95.0, 125.0, r) * (1.0 - smoothstep(168.0, 178.0, r))
-	var crest := smoothstep(184.0, 194.0, r) * (1.0 - smoothstep(236.0, 262.0, r))
-	return maxf(foot, crest)
+	return smoothstep(98.0, 130.0, r) * (1.0 - smoothstep(178.0, 226.0, r))
+
+## Groves on the high ground between the hollows (rise = metres above the nest, nz2 = a slow noise -1..1): the ridges read as ridges from far away.
+static func grove_weight(r: float, rise: float, nz2: float) -> float:
+	if r < 26.0 or r > 130.0:
+		return 0.0
+	return smoothstep(3.0, 6.0, rise) * smoothstep(-0.05, 0.35, nz2) * 0.55
 
 static func _cell_rng(world_seed: int, kind: int, i: int, j: int) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
@@ -107,7 +113,8 @@ static func plan(data, world_seed: int, nest: Vector2, density: float = 1.0) -> 
 	noise.frequency = 0.011
 	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	var out := {}
-	var limit := 275.0
+	var limit := 230.0
+	var floor_y: float = data.ground(nest.x, nest.y)
 	for kind in [0, 1, 2]:
 		var cell: float = [CELL_P1, CELL_B1, CELL_S1][kind]
 		var n := int(ceil(2.0 * limit / cell))
@@ -124,7 +131,7 @@ static func plan(data, world_seed: int, nest: Vector2, density: float = 1.0) -> 
 				var rj := rng.randf()
 				var rv := rng.randi()
 				var r := Vector2(x - nest.x, z - nest.y).length()
-				var w := ring_weight(r)
+				var w := maxf(ring_weight(r), grove_weight(r, data.ground(x, z) - floor_y, noise.get_noise_2d(x * 2.3 + 500.0, z * 2.3)))
 				if w <= 0.01:
 					continue
 				var nz := noise.get_noise_2d(x, z)

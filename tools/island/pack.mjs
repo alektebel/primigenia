@@ -10,7 +10,7 @@ export const CALIB_KEYS = ['rain_scale_pm', 'p_inf_mm', 'qc_ref_pm', 'snow_cC', 
   'treeline_cC', 'tundra_cC', 'p_scrub_mm', 'p_meadow_mm', 'p_dryforest_mm', 'p_jungle_mm', 'canopy_p_full_mm', 'tau_s'];
 export const MASK_KEYS = ['climate_bias', 'canopy', 'erosion', 'protect'];
 const KIND = { massif: 1, range: 2, ring: 3, plateau: 4, terrace: 5, badlands: 6, channel: 7, islet: 8, cone: 9 };
-const FLAG_SEA = 1, FLAG_RIVER = 2, FLAG_SPLINE = 4;
+const FLAG_SEA = 1, FLAG_RIVER = 2, FLAG_SPLINE = 4, FLAG_OVER = 8;
 const INT_LIM = 1 << 24;
 
 // JSON key per C field, by kind. Fields not named stay 0.
@@ -91,7 +91,8 @@ export function packIsland(j) {
       if (f.sea) r.flags |= FLAG_SEA;
       if (f.river) r.flags |= FLAG_RIVER;
       if (f.spline) r.flags |= FLAG_SPLINE;   // centripetal Catmull-Rom through the points (core/include/cpore/island.h)
-    } else if (f.sea || f.river || f.spline || f.pts) throw new Error(`${what}: sea, river, spline and pts belong to range and channel features`);
+      if (f.over) { if (f.kind !== 'range') throw new Error(`${what}: over belongs to ranges`); r.flags |= FLAG_OVER; }   // added on top of the plateaus
+    } else if (f.sea || f.river || f.spline || f.over || f.pts) throw new Error(`${what}: sea, river, spline and pts belong to range and channel features`);
     fr.push(r);
   }
   if (pts.length > LIMITS.pt) throw new Error('too many polyline points');

@@ -14,6 +14,7 @@ func run(t) -> void:
 	for a in ["NVIDIA GeForce RTX 4070 Laptop GPU", "AMD Radeon RX 7900 XTX (radeonsi, navi31)", "AMD Radeon RX 7600M XT", "Apple M2"]:
 		t.eq(Chunks.resolve_tier("auto", a), 3, "auto on discrete GPU '%s' is high" % a)
 	t.eq(Chunks.resolve_tier("bogus", "NVIDIA GeForce RTX 4090"), 3, "an unknown setting behaves as auto")
+	t.eq([Chunks.tier_msaa(1), Chunks.tier_msaa(2), Chunks.tier_msaa(3)], [Viewport.MSAA_DISABLED, Viewport.MSAA_4X, Viewport.MSAA_4X], "only the light tier draws without multisampling")
 	for n in ["low", "medium", "high"]:
 		var sh: Shader = load("res://game/shaders/terrain_%s.gdshader" % n)
 		t.check(sh != null and sh.code.contains("#define ROCK_TIER") and sh.code.contains("terrain_body.gdshaderinc"), "terrain_%s.gdshader is a tier variant of the body" % n)

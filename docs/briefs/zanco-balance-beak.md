@@ -18,3 +18,10 @@ The beak's edges stay inside the head (owner, earlier: "take care that the beak 
 
 ## Proof and page
 `eval_balance` before → after for Zanco plus the table for all creatures; suites exit 0 (godot-test, godot-creature-test, godot-studio-test, godot-play-test, godot-actions-test, godot-first-quest-e2e unchanged hash); mesh fixtures re-recorded for Zanco only. Owner page (Spanish, plain): `build/parts-review/zanco-equilibrio/index.html`: antes | ahora from the side with the centre of mass and the feet marked, a walk and a run clip, and the three beaks side by side closed and open.
+
+## A254.7 Corredor: a sprinter's head (added 2026-12-22, from the lead; to be recorded in DESIGN.md)
+Owner, on the Corredor (`starters/b_runner.json`) in Blender: "face of corredor should be more pointy, like a jet. perhaps a bigger better beak? Idk think about it. other than that great. no ears or aerodynamic ears". Design the head as one streamlined shape (skull tapering into a long, sharp, slightly down-curved beak, low forehead, eyes under a brow, no step, neck flowing into the head). Ears: (a) none, (b) small swept-back fins. Three options on the same body, closed and open, side / three-quarter / front / game distance, plus a running clip of the favourite. Body, legs, feet and pattern stay.
+
+## Added references and requests (2026-12-22)
+- Grey heron scan (Pigcraft, CC BY 4.0) as a measured reference only; credit in `tools/ship/CREDITS.txt`; the mesh is never copied into the repo.
+- Part symmetry (owner, on the Merodeador: "fix the thorns so that they are symmetrical"): check `tools/eval/eval_symmetry.py` for every creature, fix accidents, list intended cases.

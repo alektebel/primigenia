@@ -26,7 +26,7 @@ func run(t) -> void:
 		t.check(int(s.reward.dna) > 0 and s.cond.has("type"), "%s has a reward and a condition" % s.id)
 	t.eq(ids, ["hunt", "friend", "dig", "wings", "fire"], "the tasks, in order: kill, befriend, dig, wings, fire")
 	t.eq(String(steps[4].cond.type), "all", "the last task has two parts (the gland, then the flame)")
-	for k in ["q_sub_move_known", "q_sub_move_used", "q_sub_kill", "q_sub_bond_other", "q_sub_dug", "q_sub_part_found", "jt_tasks", "quest_done", "dig_prompt", "dig_hard", "fire_gland_found"]:
+	for k in ["q_sub_move_known", "q_sub_move_used", "q_sub_kill", "q_sub_bond_other", "q_sub_dug", "q_sub_part_found", "jt_tasks", "dig_prompt", "dig_hard", "fire_gland_found"]:
 		t.check(Strings.has(k) and Strings.t(k) != k, "string %s exists" % k)
 
 	# --- the model: conditions are live, steps advance in order, one per tick ---

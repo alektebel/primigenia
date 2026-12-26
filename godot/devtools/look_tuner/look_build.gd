@@ -28,7 +28,12 @@ static func build(parent: Node, rec: Dictionary, new_mouth: bool) -> Creature:
 		Fauces.look_override = swap
 	var c := Creature.new()
 	parent.add_child(c)
+	# The tuner's mouth sliders edit mouth_looks.gd, which the v3 mouths (craneo.gd, the default of the alpha's four species) do not read: without this
+	# they would move nothing on Merodeador. The tuner shows the mouth it edits.
+	var v3 := OS.get_environment("MOUTH_V3")
+	OS.set_environment("MOUTH_V3", "0")
 	c.load_genome(g)
+	OS.set_environment("MOUTH_V3", v3)
 	Fauces.look_override = ""
 	if c.has_method("pose_legs_rest"):
 		c.pose_legs_rest()

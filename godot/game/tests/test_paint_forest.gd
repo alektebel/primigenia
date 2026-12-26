@@ -68,6 +68,8 @@ func run(t) -> void:
 						if p.distance_to(marks[name]) < (20.0 if name == "Pass guard" else 12.0):
 							inside += 1
 					for name in meta.features:
+						if int(meta.features[name].kind) == Landmarks.RANGE:
+							continue
 						var pts: Array = meta.features[name].points
 						for q in range(1, pts.size()):
 							if _seg(p, Vector2(pts[q - 1].x, pts[q - 1].z), Vector2(pts[q].x, pts[q].z)) < 4.0:
@@ -75,7 +77,7 @@ func run(t) -> void:
 					if absf(p.x) < 10.0 and p.y < -150.0:
 						corridor += 1
 					var r := p.length()
-					if r < 93.0 or r > 265.0:
+					if r < 26.0 or r > 232.0:
 						out_of_ring += 1
 					var n: Vector3 = data.normal(p.x, p.y)
 					if rad_to_deg(acos(n.y)) > PaintForest.MAX_SLOPE_DEG + 0.01:

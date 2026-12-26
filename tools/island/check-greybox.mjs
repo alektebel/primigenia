@@ -10,23 +10,23 @@ const feature = name => {
   assert.ok(f, `missing FL6a feature: ${name}`);
   return f;
 };
-const ring = feature('Valley cliff ring');
-assert.equal(ring.kind, 'ring');
-assert.equal(ring.r_dm, 2100);
-assert.equal(ring.half_dm, 300);
-assert.equal(ring.h_cm, 4000);
+// The valley is closed by a mountain ring, not a cliff ring (A257): the crest line goes all the way round, 60 m or more over the floor.
+const wall = feature('Valley mountains');
+assert.equal(wall.kind, 'range');
+assert.ok(wall.over, 'the walls stand on the floor plateau');
+assert.ok(wall.pts.every(p => p[3] >= 6000), 'crest at least 60 m over the floor');
 const pass = feature('Only northern pass');
 assert.equal(pass.kind, 'channel');
-assert.equal(pass.pts[0][2] * scale, 60);
-assert.ok(pass.pts.slice(1, 5).every(p => p[2] * scale === 60),
-  '12m grid-safe slot (starting value tuned from 8m)');
-assert.equal(pass.pts[4][2] * scale, 60);
-assert.ok(Math.abs(pass.pts.at(-1)[1] - pass.pts[0][1]) * scale >= 600, 'pass spans ring');
+assert.ok(pass.pts.slice(0, 5).every(p => p[2] * scale === 70),
+  '14m slot: the seed noise shifts it by up to 3m and the way out must stay straight (was 12m between cliffs)');
+const stream = feature('Stream');
+assert.ok(stream.river, 'the stream carries water');
+assert.ok(stream.pts.every((p, k) => !k || p[3] <= stream.pts[k - 1][3]), 'the stream bed never climbs');
 const ledge = feature('Pass ledge');
 assert.equal(ledge.kind, 'plateau');
 assert.equal(ledge.r_dm * scale, 60);
 const goat = feature('Goat path');
-assert.equal(goat.kind, 'range');
+assert.equal(goat.kind, 'channel');
 let length = 0;
 for (let i = 1; i < goat.pts.length; ++i) {
   const a = goat.pts[i - 1], b = goat.pts[i];
@@ -36,7 +36,7 @@ for (let i = 1; i < goat.pts.length; ++i) {
   assert.ok((a[3] - b[3]) / 100 / distance <= 0.35, 'path authored grade <= .35');
 }
 assert.ok(length >= 45 && length <= 65, `goat path length ${length}`);
-for (const name of ['Pass guard', 'Pass out', 'Ledge lip', 'Sinkhole'])
+for (const name of ['Grazer hollow', 'Raider hollow', 'Zanco meadow', 'Garfio den', 'Overlook', 'Waterfall', 'Pass guard', 'Pass out', 'Ledge lip', 'Sinkhole'])
   assert.ok(source.marks.some(m => m.name === name), `missing ${name} mark`);
 const mark = name => source.marks.find(m => m.name === name);
 const guard = mark('Pass guard'), sink = mark('Sinkhole');

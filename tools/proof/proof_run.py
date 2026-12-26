@@ -16,7 +16,7 @@
      the hatch after an apply): leave by keyboard alone, by Enter and Esc alone, by mouse alone; no state without an input; no stacked dialog; leaving
      keeps the creature and never applies a refused body; no unskippable wait                                                                  (must PASS)
  12. the open owner decision "the game refuses a body without mouth or legs": with the editor as it is the property FAILS (printed, expected); with the
-     guard rule it PASSES. The six regressions (esc ignored in a drag, a clicked part with no Esc, stacked dialogs, the EV-3 Esc trap, an unskippable
+     guard rule it PASSES. The regressions (esc ignored in a drag, a clicked part with no Esc, stacked dialogs, a Cancel that asks (A260.7), the EV-3 Esc trap, an unskippable
      hatch, a file dialog with no exit, Done applying a refused body) must FAIL                                                                   (must FAIL)
  13. the real editor against the model's busy x pending-class table, the real core against "the game accepts any body" (editor_states_tie.gd), and the
      hatch skip (skip_test.gd)                                                                                                                  (must agree)
@@ -66,7 +66,7 @@ for bug, harm in (("egg-in-mound", False), ("leader", True), ("ritual", True), (
 
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
-    okr = m.run_reeds(regrow=False, label="old rule reed")
+    okr = m.run_reeds(keeps=False, label="old rule reed")
 out = buf.getvalue()
 print(out, end="")
 if okr or "SHORTEST PATH TO A DEAD END" not in out:
@@ -94,7 +94,8 @@ import json
 table = os.path.join(os.path.dirname(tie_bin), "prologue_quest_table.json")
 json.dump(m.quest_table(), open(table, "w"))
 godot = os.environ.get("GODOT", "godot")
-env = dict(os.environ, XDG_DATA_HOME=os.path.join(os.path.dirname(tie_bin), "xdg"), XDG_CONFIG_HOME=os.path.join(os.path.dirname(tie_bin), "xdgc"))
+env = dict(os.environ, XDG_DATA_HOME=os.path.join(build, "xdg"), XDG_CONFIG_HOME=os.path.join(build, "xdgc")   # absolute: godot ignores a relative one and writes into the player's own folder
+          )
 g = subprocess.run(["nice", "-n", "10", "timeout", "120", godot, "--headless", "--audio-driver", "Dummy", "--path", "godot", "--script",
                     "res://game/tests/prologue_quest_tie.gd", "--", "table=" + os.path.abspath(table)], capture_output=True, text=True, env=env)
 print("\n".join(l for l in g.stdout.splitlines() if l.startswith(("quest-tie", "FAIL"))))

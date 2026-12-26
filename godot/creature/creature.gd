@@ -16,11 +16,14 @@ extends Node3D
 
 signal built
 
+const LongTail := preload("res://creature/long_tail.gd")
+const ColourZones := preload("res://creature/colour_zones.gd")
 const NSP := 60          ## spine samples between the first and last node
 const NC := 6            ## rounded end-cap rings at each end
 const NS := NSP + 2 * NC ## rings along the body (72)
 const RN := 22           ## vertices per ring
 const BONE_STRIDE := 4   ## rings per spine bone
+const Craneo := preload("res://creature/craneo.gd")
 const X0 := Vector3(1, 0, 0)
 const Y := Vector3(0, 1, 0)
 const ZA := Vector3(0, 0, 1)
@@ -52,6 +55,7 @@ var tail_bones := PackedInt32Array()   ## t < .35, tail tip first
 var torso_bones := PackedInt32Array()
 var neck_bones := PackedInt32Array()   ## .68 <= t, below the head bone
 var head_bone := -1
+var jaw_bone := -1                     ## mouth v3 only (craneo.gd): the lower jaw's bone, child of the head bone, NOT a spine bone (not in spine_bones)
 var root_bone := -1                    ## bone at the widest ring (chain root)
 var legs: Array = []                   ## CreatureLegChain
 var parts: Array = []                  ## see part_entries in CREATURE.md
@@ -172,6 +176,7 @@ func build(g: Dictionary) -> void:
 	_build_skeleton(body_geo)
 	_build_parts()
 	_layout_legs()
+	ColourZones.apply(self)
 	_build_growth()
 	_compute_stats()
 	_setup_actuation()
@@ -180,7 +185,11 @@ func build(g: Dictionary) -> void:
 
 
 func _clear() -> void:
+	_live = {}
 	_weld_half = 0
+	jaw_bone = -1
+	if has_meta("v3_grown"):
+		remove_meta("v3_grown")
 	_cap_hidden = false
 	plan_kind = "bilateral"
 	radial = null
@@ -280,6 +289,8 @@ func _weld_anchor(t: float, ang: float) -> Dictionary:
 
 ## Invert the ray's actual body triangle. Outside the strip keep the old spine projection.
 func weld_pick(face: int, point: Vector3) -> Dictionary:
+	if jaw_bone >= 0:
+		return _v3_pick(point)
 	if _weld_half == 0 or face < HEAD_RING * RN * 2:
 		return {}
 	var cell := face / 2
@@ -302,6 +313,44 @@ func weld_pick(face: int, point: Vector3) -> Dictionary:
 	var y := w.y if face % 2 == 0 else 1.0 - w.x
 	return {"t": lerpf(HEAD_T, 1.0, (row + clampf(y, 0, 1)) / _weld_steps()),
 		"ang": (col + clampf(x, 0, 1)) * TAU / RN, "point": point}
+
+
+## Mouth v3 (craneo.gd): the head's skin is the skull's, but parts still mount on the anchor surface (eyes and horns must not move). A click on
+## the head maps to the NEAREST point of that mount surface: a coarse grid over (t, ang), then two finer passes. Off the head: {} (the
+## caller's spine mapping). The snout itself is not a mount surface; its distance to the mount surface is the head growth (A251.1).
+func _v3_pick(point: Vector3) -> Dictionary:
+	var t0 := HEAD_T - .14
+	var best := INF
+	var bt := 0.0
+	var ba := 0.0
+	for i in 25:
+		var t := lerpf(t0, 1.0, i / 24.0)
+		for j in 32:
+			var a := -PI + TAU * j / 32.0
+			var d: float = (anchor(t, a)["p"] as Vector3).distance_squared_to(point)
+			if d < best:
+				best = d
+				bt = t
+				ba = a
+	if bt <= t0 + .001:
+		return {}
+	var st := (1.0 - t0) / 24.0
+	var sa := TAU / 32.0
+	for _refine in 2:
+		var ct := bt
+		var ca := ba
+		for i in range(-4, 5):
+			var t := clampf(ct + st * i / 4.0, t0, 1.0)
+			for j in range(-4, 5):
+				var a := ca + sa * j / 4.0
+				var d: float = (anchor(t, a)["p"] as Vector3).distance_squared_to(point)
+				if d < best:
+					best = d
+					bt = t
+					ba = a
+		st /= 4.0
+		sa /= 4.0
+	return {"t": bt, "ang": wrapf(ba, -PI, PI), "point": point}
 
 
 ## Radius of the anatomical spine at t (end caps excluded).
@@ -412,6 +461,18 @@ func _build_skeleton(body_geo: CreatureGeo) -> void:
 		skeleton.set_bone_pose(k, local)
 	root_bone = root_k
 	head_bone = head_k
+	if _weld_part >= 0 and Craneo.applies(bio):
+		# Mouth v3: the lower jaw is a bone under the head bone, hinged at the condyle (craneo.gd). Appended last: no spine bone index moves.
+		var cr = Craneo.new(maker)
+		cr.prepare(self)   # grows the head to the skull first (owner A251.1): the hinge is planned on the grown outline
+		var jb := skeleton.get_bone_count()
+		skeleton.add_bone("jaw")
+		bone_ring.append(bone_ring[head_k])
+		skeleton.set_bone_parent(jb, head_k)
+		var jl: Transform3D = (globals[head_k] as Transform3D).affine_inverse() * cr.hinge_transform()
+		skeleton.set_bone_rest(jb, jl)
+		skeleton.set_bone_pose(jb, jl)
+		jaw_bone = jb
 	for k in rings.size():
 		spine_bones.append(k)
 		var t := float(rings[k]) / (NS - 1)
@@ -557,6 +618,11 @@ func _build_parts() -> void:
 	for n in nodes:
 		max_r = max(max_r, float(n["r"]))
 	var plist: Array = genome["parts"]
+	var mounts := []
+	for part in plist:
+		if maker.is_leg(part.type) and not float(part.t) in mounts:
+			mounts.append(float(part.t))
+	mounts.sort()
 	# Build the skull on the original cap before mounting anything on its surface,
 	# even when an imported genome lists an eye before the mouth.
 	var eye_surface: TriangleMesh
@@ -564,6 +630,7 @@ func _build_parts() -> void:
 	if _weld_part > 0:
 		order.erase(_weld_part)
 		order.push_front(_weld_part)
+	var beaked := radial == null and BeakProposals.form_of(str(genome.get("name", ""))) != "" and plist.any(func(q): return q["type"] == "pico" and _centered(q))
 	for pi in order:
 		var p: Dictionary = plist[pi]
 		var m: Dictionary = maker.meta(p["type"])
@@ -580,8 +647,19 @@ func _build_parts() -> void:
 			var A := anchor(pt, sg * pang)
 			var o: Vector3 = A["p"]
 			if maker.is_leg(p["type"]):
-				_make_leg(pi, p, sg, A)
+				_make_leg(pi, p, sg, A, mounts.find(pt) >= mounts.size() / 2.0)
 				continue
+			if p["type"] == "ojo" and jaw_bone >= 0 and _weld_part >= 0 and _weld_part < pi:   # a v3 skull may say where its eyes sit (look only: `parts` keeps the genes)
+				var ea := _skull_eye(sg)
+				if not ea.is_empty():
+					A = ea
+					o = A["p"]
+			if p["type"] in ["tallo", "eye_stalk"] and beaked:   # a beaked head carries its eye stalks on the skull, not on the neck behind it (look only)
+				var sa := BeakProposals.stalk_anchor(BeakProposals.form_of(str(genome.get("name", ""))), rest[NC + NSP - 1], rad[NC + NSP - 1], atan2((frames[NC + NSP - 1]["t"] as Vector3).y, (frames[NC + NSP - 1]["t"] as Vector3).z), sg)
+				if not sa.is_empty():
+					A = sa
+					o = A["p"]
+					pt = HEAD_T
 			var ctx := {"head": float(nodes[-1]["r"]), "body": max_r, "height": o.y + ground_offset, "mouthHeight": float(nodes[-1]["y"]) + ground_offset}
 			var sink := 0.0 if String(p["type"]).begins_with("tail_") else .015
 			var rot := float(p.get("rot", 0.0))
@@ -599,6 +677,9 @@ func _build_parts() -> void:
 				xf.basis = Basis(q) * Basis.from_scale(Vector3(sg, 1, 1))
 			var pp := p
 			var new_ear: bool = p["type"] == "oreja" and CreatureJoints.level > 0 and preload("res://creature/oreja.gd").is_new(str(genome.get("name", "")))
+			if _centered(p) and p["type"] in CHIRAL:    # a midline horn or quill is built symmetric (owner 2026-12-22)
+				pp = pp.duplicate()
+				pp["_mid"] = true
 			if new_ear:   # the ear is built with x = forward: tell it which way the part frame's x runs on this side (look only)
 				pp = p.duplicate()
 				pp["_up"] = xf.basis.inverse() * (A["u"] as Vector3)
@@ -613,6 +694,10 @@ func _build_parts() -> void:
 				if pp == p:
 					pp = p.duplicate()
 				pp["size"] = fitted
+			var stalked: bool = p["type"] == "lure_lantern" and radial == null and CreatureParts.LureStalk.wears(str(genome.get("name", "")))
+			if stalked:
+				pp = pp.duplicate()
+				pp["_stalk"] = [str(genome.get("name", "")), xf.basis]
 			maker.crowd = _crowd(plist, p["type"], 2)
 			if p.type in ["ojo", "tallo", "eye_stalk"] and CreatureJoints.level > 0:
 				ctx.merge(preload("res://creature/eye_looks.gd").frame(self, p, pi, sg, xf))
@@ -621,23 +706,89 @@ func _build_parts() -> void:
 						eye_surface = TriangleMesh.new()
 						eye_surface.create_from_faces(body_mesh.mesh.get_faces())
 					ctx.triangles = eye_surface
+			if p["type"] == "pico" and BeakProposals.form_of(str(genome.get("name", ""))) != "" and radial == null and _centered(p):    # a beaked head (beak.gd WEARS), or a proposal in the review tools
+				maker.crowd = 1
+				var hg := _proposal_head(plist)
+				hg.name = "%s_%d" % [p["type"], pi]
+				_project_skin(hg, Transform3D.IDENTITY)
+				var hbone := _attach(hg, HEAD_T)    # the head ring's bone: the cap-tip bone curls on its own
+				parts.append({"index": pi, "type": p["type"], "category": m.get("category", ""), "side": sg, "node": hg,
+					"t": float(p["t"]), "ang": float(p["ang"]), "size": float(p.get("size", 1.0)), "bone": hbone, "mount": "radial",
+					"mount_radius": mount_radius(p["t"]), "hooks": _hooks(hg)})
+				continue
+			maker.welded = pi == _weld_part
 			var g := maker.make(pp, o, mount_radius(pt), ctx)
+			maker.welded = true
 			maker.crowd = 1
+			if sides.size() == 2 and p["type"] in CHIRAL and sg == (1 if p["type"] == "cuerno" else -1):
+				_mirror_x(g)    # the two sides of a pair are mirror images. Horns take the -1 side's shape (it splays outward, the intended V, and clears the eyes)
 			g.name = "%s_%d%s" % [p["type"], pi, "" if sg > 0 else "_mirror"]
-			if CreatureJoints.level > 0 and radial == null and not new_ear:   # every other family stays inside its share of the girth it sits on (round 3, look only)
+			if CreatureJoints.level > 0 and radial == null and not new_ear and not stalked:   # every other family stays inside its share of the girth it sits on (round 3, look only)
 				var fit_s: Vector3 = preload("res://creature/part_proportions.gd").fit(str(p["type"]), g, {"D": mount_radius(p["t"]) * 2.0, "B": max_r * 2.0,
-					"L": rest[0].distance_to(rest[NS - 1]), "spacing": _spacing(plist, pi)})
+					"L": body_span(), "spacing": _spacing(plist, pi)})
 				if fit_s != Vector3.ONE:
 					xf.basis = xf.basis * Basis.from_scale(fit_s)
 			g.transform = xf
+			if beaked and p["type"] in ["tallo", "eye_stalk"]:
+				g.set_meta("on_skull", true)    # collide_check.gd: its base sits in the head as other parts' bases sit in the body
 			if pi == _weld_part:
 				_weld_mouth(g, xf, bone_for_t(p["t"]))
-			if (p.type in ["ojo", "tallo", "eye_stalk", "cuerno", "pua", "tail_spike", "placa", "cresta", "romo", "jaw_nipper", "tail_hammer"] or new_ear or (p.type == "fauces" and CreatureParts.Exemplars.NEW_MOUTH)) and CreatureJoints.level > 0:
+			if (p.type in ["ojo", "tallo", "eye_stalk", "cuerno", "pua", "tail_spike", "placa", "cresta", "romo", "jaw_nipper", "tail_hammer"] or new_ear or (p.type == "fauces" and Craneo.new_mouth(bio) and (pi == _weld_part or not Craneo.applies(bio)))) and CreatureJoints.level > 0:
 				_project_skin(g, Transform3D.IDENTITY)
-			var bone := _attach(g, pt)
+			# A v3 mouth's lips ride the head bone and its jaw bone: teeth, tongue and nose must ride the head bone too. On the snout-tip bone (t 1) they
+			# slid against the lips whenever the head aimed, and Garfio's canine came out through its upper lip (alpha-art A1; eval_pierce3.py poses it).
+			var bone := _attach(g, HEAD_T if g.has_meta("v3_lining") else pt)
 			parts.append({"index": pi, "type": p["type"], "category": m.get("category", ""), "side": sg, "node": g,
 				"t": float(p["t"]), "ang": float(p["ang"]), "size": float(p.get("size", 1.0)), "bone": bone,
 				"mount": mount if mount != "" else "radial", "mount_radius": mount_radius(p["t"]), "hooks": _hooks(g)})
+
+
+## The proposed head/beak (beak.gd) with the places it needs: the head's last ring, a brow over each eye and the two ear fins.
+func _proposal_head(plist: Array) -> Node3D:
+	var last := NC + NSP - 1
+	var R := rad[last]
+	var axis: Vector3 = frames[last]["t"]
+	var brows := []
+	var fins := []
+	for p in plist:
+		if p["type"] == "ojo":
+			for sg in [1.0, -1.0]:
+				var line := []
+				for k in 5:
+					var u := k / 4.0
+					var A := anchor(float(p["t"]) + lerpf(-.045, .05, u), sg * (float(p["ang"]) - .42 - .06 * sin(u * PI)))
+					line.append((A["p"] as Vector3) + (A["n"] as Vector3) * R * (.04 + .24 * sin(u * PI)))
+				brows.append(line)
+	for sg in [1.0, -1.0]:
+		var A := anchor(.872, sg * .62)
+		var out: Vector3 = A["n"]
+		fins.append([(A["p"] as Vector3) - out * R * .05, (A["p"] as Vector3) - (A["t"] as Vector3) * R * 2.7 + out * R * .55, out])
+	var which := BeakProposals.form_of(str(genome.get("name", "")))
+	if BeakProposals.FORMS[which].face:
+		_hide_head_cap()
+		set_meta("long_beak", true)     # loco_rig_adapter.gd: the neck curls down less in an action
+	return BeakProposals.build(maker, {"form": which, "centre": rest[last], "R": R, "pitch": atan2(axis.y, axis.z), "sides": RN, "brows": brows, "fins": fins})
+
+
+## Parts whose shape is not its own mirror image (a horn's splay and lean, a quill's side quills and yaw).
+const CHIRAL := ["cuerno", "pua"]
+
+## Mirrors a freshly built part across its own x = 0 (geometry and child transforms; `orient` then makes side -1 the exact mirror of side +1).
+func _mirror_x(n: Node3D) -> void:
+	var M := Transform3D(Basis.from_scale(Vector3(-1, 1, 1)), Vector3.ZERO)
+	for ch in n.get_children():
+		if ch is Node3D:
+			ch.transform = M * ch.transform * M
+			_mirror_x(ch)
+	if n is MeshInstance3D and n.has_meta("geo"):
+		var geo: CreatureGeo = n.get_meta("geo")
+		geo.apply_transform(M)    # flips the winding back
+
+
+func _skull_eye(sg: int) -> Dictionary:
+	var cr = Craneo.new(maker)
+	cr.setup(self)
+	return cr.eye_anchor(float(sg))
 
 
 ## The head's last real ring (every vertex, position and normal) in the frame of a head-end part, for a skin dome that starts exactly
@@ -713,12 +864,15 @@ func _hide_head_cap() -> void:
 
 ## The mouth part (index) that is welded into the head: new mouths only, one centred at the head tip.
 func _weldable_mouth() -> int:
-	if not (CreatureParts.Exemplars.NEW_MOUTH and CreatureParts.Exemplars.WELD and CreatureJoints.level > 0):
+	if not (Craneo.new_mouth(bio) and CreatureParts.Exemplars.WELD and CreatureJoints.level > 0):
 		return -1
 	var plist: Array = genome["parts"]
 	for pi in plist.size():
 		var p: Dictionary = plist[pi]
 		if p["type"] == "fauces" and float(p["t"]) >= .95 and _centered(p):
+			return pi
+		# mouth v3: Pastor's romo becomes the horse grazer (craneo.gd V3_BY_NAME); every other romo keeps its boss
+		if p["type"] == "romo" and float(p["t"]) >= .95 and _centered(p) and Craneo.takes_romo(bio):
 			return pi
 	return -1
 
@@ -759,6 +913,11 @@ func _muzzle_point(stations: Array, psi: PackedFloat32Array, full: Transform3D, 
 ## slope, so the surface leaves the last real ring exactly as the head does. Columns below the lip line stay the
 ## head's own dome (the chin and cheek), which the lip margin peels away from.
 func _weld_mouth(g: Node3D, xf: Transform3D, attach_bone: int) -> void:
+	if g.has_meta("v3") and jaw_bone >= 0:
+		var cr = g.get_meta("v3_craneo")
+		cr.weld(self, g, xf)
+		cr.furnish(g, xf)
+		return
 	var spec: Dictionary = g.get_meta("weld", {})
 	if spec.is_empty():
 		return
@@ -960,16 +1119,22 @@ func _fitted_pose(p: Dictionary, height: float, r: float) -> Dictionary:
 	return out
 
 
+## Tip to tip of the body itself: a tail of extra spine nodes (long_tail.gd) does not count, so feet and parts keep their size.
+func body_span() -> float:
+	var i := LongTail.first_ring(LongTail.nodes_of(genome), NS, NC)
+	return rest[i].distance_to(rest[NS - 1]) + (rad[i] if i > 0 else 0.0)
+
+
 ## Cube root of the body volume each leg carries (metres), for the foot size (part_proportions.gd `foot_scale`). Look only.
 func _load_per_leg() -> float:
 	var max_r := 0.0
 	for n in genome["nodes"]:
 		max_r = maxf(max_r, float(n["r"]))
-	var vol: float = .785 * pow(max_r * 2.0, 2) * rest[0].distance_to(rest[NS - 1])
+	var vol: float = .785 * pow(max_r * 2.0, 2) * body_span()
 	return pow(vol / maxf(float(bio.get("legs", 4)), 1.0), 1.0 / 3.0)
 
 
-func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
+func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary, front: bool) -> void:
 	var m := maker.meta(p["type"])
 	var fitted: bool = m.get("fitted_leg", false)
 	var pose: Dictionary
@@ -979,6 +1144,7 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 		pose = p.duplicate(true)
 	pose["f"] = pose["f"].duplicate()
 	pose["k"] = pose["k"].duplicate()
+	pose["front"] = front
 	var w_before := float(pose["w"])
 	pose["f"][1] = -(A["p"].y + ground_offset) + w_before * .6
 	pose["k"][1] = max(float(pose["k"][1]), float(pose["f"][1]) + .12)
@@ -1000,6 +1166,8 @@ func _make_leg(pi: int, p: Dictionary, sg: int, A: Dictionary) -> void:
 	if fitted and sg < 0:
 		inward_local.x = -inward_local.x
 	var mode := float(bio["limbs"][pi]["mode"]) if bio.get("limbs", {}).has(pi) else 1.0
+	if CreatureParts.KnuckleHand.wears(str(genome.get("name", "")), p):
+		pose["_hand"] = sg
 	var segs := maker.make_leg(p["type"], pose, A["p"], a, b, inward_local if CreatureJoints.level > 0 else Vector3.ZERO, mode, clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0), _torso_radius_at(A) if radial == null else 0.0, CreatureParts.root_colour_gap(genome["skin"], clampf(cos(float(p["ang"])) + CreatureParts.SHADE_SHIFT, -1.0, 1.0)), _load_per_leg())   # `today` = the old straight-up root
 	if CreatureJoints.level > 0 and radial == null and segs["ridge"]:
 		segs["grip"] = p.type in ["pata", "leg_sprinter"]
@@ -1221,6 +1389,12 @@ func pose_legs_rest() -> void:
 		l.pose_rest()
 
 
+## The legs know each other (`peers`): untied here, or the legs and their materials of every body that left stay in memory (creator_solid_test reloads).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for l in legs:
+			l.peers = []
+
 ## Solves every leg towards its foot_target (see CreatureLegChain).
 func solve_legs() -> void:
 	# COLL-1: the body's capsule chain for the knees (CreatureLegChain._lift_knee), once per frame
@@ -1383,7 +1557,7 @@ func set_sun_direction(dir: Vector3) -> void:
 ## Resets every spine bone to its rest pose.
 func reset_spine_pose() -> void:
 	for b in skeleton.get_bone_count():
-		skeleton.set_bone_pose(b, skeleton.get_bone_rest(b))
+		skeleton.set_bone_pose(b, skeleton.get_bone_rest(b))   # (the mouth v3 jaw bone is reset too: the closed jaw is its rest pose)
 
 
 ## Body-space AABB of all meshes (rest pose), for framing and tests.
@@ -1414,3 +1588,292 @@ func _meshes(n: Node) -> Array:
 
 func mesh_instances() -> Array:
 	return _meshes(self)
+
+
+# ================================================================ live edit: one held part (docs/briefs/creator-live-drag.md)
+## While the editor's hand holds a part only that part (and its mirror) moves; everything else stays as the last build() left it. The editor
+## calls build() again on release, so what is approximate here (the size between two places is a scale of the drawn meshes, the skin
+## coordinates of its collar, the neighbours' spacing) lasts as long as the hand holds.
+var _live := {}              ## the held part: {index, key (its shape), ear, unit (its size law when drawn), ext: {side: size before the fit}}; empty = none
+
+
+## Parts that can move alone. A mouth may weld into the head, a leg brings its haunch and the muscle masses of the skin, a radial body
+## repeats a part round its fold, a beaked head carries its stalks: those need build().
+func live_ok(p: Dictionary) -> bool:
+	if radial != null or maker == null or body_mesh == null or maker.is_leg(p["type"]) or maker.meta(p["type"]).get("category", "") == "mouths":
+		return false
+	var who := str(genome.get("name", ""))
+	return not (p["type"] in ["tallo", "eye_stalk"] and BeakProposals.form_of(who) != "") and not (p["type"] == "lure_lantern" and CreatureParts.LureStalk.wears(who))
+
+
+## The held part `pi` as genome `g` has it (validated; the rest of `g` is the genome of the last build). Moves the drawn pair, or draws it when
+## the part is new or turns from a pair into one middle part and back. `skin_tris`: the body's own triangles, if the caller has them.
+func live_place(pi: int, g: Dictionary, skin_tris: TriangleMesh = null) -> void:
+	var old: Dictionary = genome["parts"][pi] if pi < genome["parts"].size() else {}
+	genome = g.duplicate(true)
+	var p: Dictionary = genome["parts"][pi]
+	var key := _live_key(p)
+	if int(_live.get("index", -1)) != pi:
+		_live_take(pi, old)
+	if _live["key"] != key:
+		_live_make(pi, p, key, skin_tris)
+	var fit_part := preload("res://creature/part_proportions.gd")
+	var type: String = p["type"]
+	var grow := _live_unit(p) / (_live["unit"] as Vector3)
+	for e in parts:
+		if e["index"] != pi:
+			continue
+		var sg: int = e["side"]
+		var at := _live_frame(pi, p, sg)
+		var xf: Transform3D = at["xf"]
+		var s := grow
+		if CreatureJoints.level > 0 and not _live["ear"]:
+			var probe := Node3D.new()      # fit() measures a part by this mark when it has one
+			probe.set_meta("fit_extents", (_live["ext"][sg] as Vector3) * grow)
+			s *= fit_part.fit(type, probe, {"D": mount_radius(p["t"]) * 2.0, "B": _widest() * 2.0, "L": body_span(), "spacing": _spacing(genome["parts"], pi)})
+			probe.free()
+		xf.basis = xf.basis * Basis.from_scale(s)
+		var node: Node3D = e["node"]
+		var bone := bone_for_t(at["t"])
+		var att := _attachment(bone)
+		if node.get_parent() != att:
+			node.get_parent().remove_child(node)
+			att.add_child(node)
+		node.transform = skeleton.get_bone_global_rest(bone).affine_inverse() * xf
+		if type in ["ojo", "tallo", "eye_stalk"] and CreatureJoints.level > 0:      # the eye keeps looking ahead while its mount turns
+			(node.get_child(0) as Node3D).basis = preload("res://creature/eye_looks.gd").frame(self, p, pi, sg, at["xf"])["view"]
+		e["t"] = float(p["t"])
+		e["ang"] = float(p["ang"])
+		e["size"] = float(p.get("size", 1.0))
+		e["bone"] = bone
+		e["mount_radius"] = mount_radius(p["t"])
+
+
+## Takes the held part off (the hand left the body): `g` is the genome without it.
+func live_drop(pi: int, g: Dictionary) -> void:
+	_live_free(pi)
+	_live = {}
+	genome = g.duplicate(true)
+	_compute_stats()
+
+
+func _widest() -> float:
+	var r := 0.0
+	for n in genome["nodes"]:
+		r = maxf(r, float(n["r"]))
+	return r
+
+
+## What gives a part another shape, not only another place, turn or size.
+func _live_key(p: Dictionary) -> String:
+	var rest_of := p.duplicate()
+	for k in ["t", "ang", "rot", "tilt", "size", "len"]:
+		rest_of.erase(k)
+	return "%s|%s" % [_live_sides(p), rest_of]
+
+
+func _live_sides(p: Dictionary) -> Array:
+	if _centered(p):
+		return [1]
+	return [1, -1] if int(p.get("single", 0)) == 0 else [int(p["single"])]
+
+
+## The drawn size of a part before the fit, across and along, up to a constant: the same laws the builders use (exemplars.gd horn, pua.gd,
+## placa.gd, cresta.gd, oreja.gd, eye_looks.gd, CreatureParts._make_creator; the older parts are drawn at `size` metres).
+func _live_unit(p: Dictionary) -> Vector3:
+	var fit_part := preload("res://creature/part_proportions.gd")
+	var type: String = p["type"]
+	var r := mount_radius(p["t"])
+	var size: float = fit_part.clamp_size(type, float(p.get("size", 1.0)))
+	var length := float(p.get("len", 1.0))
+	var m: Dictionary = maker.meta(type)
+	if CreatureJoints.level > 0:
+		match type:
+			"cuerno", "pua":
+				var along := (minf(r * 4.45, 1.35) if type == "cuerno" else minf(5.4 * r, 1.18)) * length
+				var across := minf((.39 if type == "cuerno" else .31) * r * pow(size, .72), along * (.24 if type == "cuerno" else .22))
+				return Vector3(across, across, along)
+			"placa", "cresta":
+				return Vector3.ONE * r * pow(size, .72)
+			"ojo":
+				return Vector3.ONE * fit_part.eye_radius(r, size)
+			"tallo", "eye_stalk":
+				return Vector3.ONE * fit_part.stalk_eye_radius(r, size)
+			"oreja":
+				if _live_new_ear(p):
+					return Vector3.ONE * r * (.3 + clampf((size - .1) / .8, 0.0, 1.0))
+	if m.get("responsive", false) and not m.get("glb", false):
+		if preload("res://creature/creature_wing.gd").params(type, p).span > 0.0:
+			return Vector3.ONE * size
+		return Vector3.ONE * size * maxf(r, _widest() * float(m.get("body_minimum", 0.0)))
+	return Vector3(size, size, length if type in ["asta", "antena"] else size)
+
+
+func _live_new_ear(p: Dictionary) -> bool:
+	return p["type"] == "oreja" and CreatureJoints.level > 0 and preload("res://creature/oreja.gd").is_new(str(genome.get("name", "")))
+
+
+## Where one side of a part sits: {xf (body space, no scale), a (its anchor), t (the place whose bone carries it)}. The rules of _build_parts;
+## test_live_drag.gd holds the two together.
+func _live_frame(pi: int, p: Dictionary, sg: int) -> Dictionary:
+	var pt := float(p["t"])
+	var pang := float(p["ang"])
+	if _live_new_ear(p):
+		var ep := _ear_place(genome["parts"], pi)
+		pt = ep.x
+		pang = ep.y
+	var A := anchor(pt, sg * pang)
+	if p["type"] == "ojo" and jaw_bone >= 0 and _weld_part >= 0 and _weld_part < pi:
+		var ea := _skull_eye(sg)
+		if not ea.is_empty():
+			A = ea
+	var rot := float(p.get("rot", 0.0)) * sg
+	var tilt := float(p.get("tilt", 0.0))
+	var xf := orient(A, 0.0 if String(p["type"]).begins_with("tail_") else .015, rot, tilt)
+	var mount: String = maker.meta(p["type"]).get("mount", "")
+	if mount in ["body", "upright"]:
+		var fr: Dictionary = frames[int(round(float(p["t"]) * (NS - 1)))]
+		var q := (Basis(X0, Y, ZA) if mount == "upright" else Basis(fr["s"], A["u"], A["t"])).orthonormalized().get_rotation_quaternion()
+		xf.basis = Basis(q * Quaternion(ZA, rot) * Quaternion(X0, tilt)) * Basis.from_scale(Vector3(sg, 1, 1))
+	return {"xf": xf, "a": A, "t": pt}
+
+
+## The held part changes hands: `old` is the part as it is drawn now ({} = not drawn yet, or not known).
+func _live_take(pi: int, old: Dictionary) -> void:
+	_live = {"index": pi, "key": "", "ear": _live_new_ear(genome["parts"][pi])}
+	var ext := {}
+	for e in parts:
+		if e["index"] == pi:
+			ext[e["side"]] = preload("res://creature/part_proportions.gd").extents(e["node"])
+	if not old.is_empty() and not ext.is_empty():
+		_live.merge({"unit": _live_unit(old), "ext": ext, "key": _live_key(old)}, true)
+
+
+func _live_free(pi: int) -> int:
+	var at := -1
+	for i in range(parts.size() - 1, -1, -1):
+		if parts[i]["index"] == pi:
+			at = i
+			(parts[i]["node"] as Node).free()
+			parts.remove_at(i)
+	return at if at >= 0 else parts.size()
+
+
+## Draws the held pair alone, by the steps of _build_parts for a part that is not welded.
+func _live_make(pi: int, p: Dictionary, key: String, skin_tris: TriangleMesh) -> void:
+	var fresh: bool = not parts.any(func(e): return e["index"] == pi)
+	var at := _live_free(pi)
+	var type: String = p["type"]
+	var m: Dictionary = maker.meta(type)
+	var ext := {}
+	var sides := _live_sides(p)
+	var fitted: float = preload("res://creature/part_proportions.gd").clamp_size(type, float(p.get("size", 1.0)))
+	var coords := _live_rings()
+	for k in sides.size():
+		var sg: int = sides[k]
+		var f := _live_frame(pi, p, sg)
+		var A: Dictionary = f["a"]
+		var xf: Transform3D = f["xf"]
+		var pp := p.duplicate()
+		if p.has("size"):
+			pp["size"] = fitted
+		if _centered(p) and type in CHIRAL:
+			pp["_mid"] = true
+		if _live["ear"]:
+			pp["_up"] = xf.basis.inverse() * (A["u"] as Vector3)
+			pp["_fv"] = xf.basis.inverse() * (A["t"] as Vector3)
+		var ctx := {"head": float(genome["nodes"][-1]["r"]), "body": _widest(), "height": (A["p"] as Vector3).y + ground_offset,
+			"mouthHeight": float(genome["nodes"][-1]["y"]) + ground_offset}
+		if type in ["ojo", "tallo", "eye_stalk"] and CreatureJoints.level > 0:
+			ctx.merge(preload("res://creature/eye_looks.gd").frame(self, p, pi, sg, xf))
+			if type == "ojo":
+				if skin_tris == null:
+					skin_tris = TriangleMesh.new()
+					skin_tris.create_from_faces(body_mesh.mesh.get_faces())
+				ctx["triangles"] = skin_tris
+		maker.crowd = _crowd(genome["parts"], type, 2)
+		maker.welded = false
+		var node := maker.make(pp, A["p"], mount_radius(f["t"]), ctx)
+		maker.welded = true
+		maker.crowd = 1
+		if sides.size() == 2 and type in CHIRAL and sg == (1 if type == "cuerno" else -1):
+			_mirror_x(node)
+		node.name = "%s_%d%s" % [type, pi, "" if sg > 0 else "_mirror"]
+		ext[sg] = preload("res://creature/part_proportions.gd").extents(node)
+		if (type in ["ojo", "tallo", "eye_stalk", "cuerno", "pua", "tail_spike", "placa", "cresta", "tail_hammer"] or _live["ear"]) and CreatureJoints.level > 0:
+			node.transform = xf
+			_live_skin(node, Transform3D.IDENTITY, coords)
+		CreatureParts.finalize(node)
+		var bone := bone_for_t(f["t"])
+		_attachment(bone).add_child(node)
+		var mount: String = m.get("mount", "")
+		parts.insert(at + k, {"index": pi, "type": type, "category": m.get("category", ""), "side": sg, "node": node, "t": float(p["t"]),
+			"ang": float(p["ang"]), "size": float(p.get("size", 1.0)), "bone": bone, "mount": mount if mount != "" else "radial",
+			"mount_radius": mount_radius(p["t"]), "hooks": _hooks(node)})
+	_live.merge({"key": key, "unit": _live_unit(p), "ext": ext}, true)
+	if fresh:
+		_compute_stats()
+
+
+## The spine as packed rings with the length run so far, for _live_skin.
+func _live_rings() -> Dictionary:
+	var at := PackedVector3Array()
+	var arc := PackedFloat32Array()
+	at.resize(NS)
+	arc.resize(NS)
+	for i in NS:
+		at[i] = rest[i]
+		arc[i] = arc[i - 1] + at[i].distance_to(at[i - 1]) if i > 0 else 0.0
+	return {"at": at, "arc": arc}
+
+
+## _project_skin for a part in the hand: each vertex starts its search for the nearest ring where the last one ended, instead of trying all
+## of them (an arm: 20 ms a side with the full search, docs/briefs/creator-live-drag-result.md). The build on release uses the full one.
+func _live_skin(node: Node3D, parent_xf: Transform3D, rings: Dictionary) -> void:
+	var xf := parent_xf * node.transform
+	if node is MeshInstance3D and node.material_override == materials.skin and node.has_meta("geo"):
+		var geo: CreatureGeo = node.get_meta("geo")
+		var at: PackedVector3Array = rings["at"]
+		var arc: PackedFloat32Array = rings["arc"]
+		var n := geo.pos.size()
+		var skin := PackedFloat32Array()
+		skin.resize(n * 4)
+		var uv := PackedVector2Array()
+		var uv2 := PackedVector2Array()
+		uv.resize(n)
+		uv2.resize(n)
+		var b := 0
+		var first := true
+		for i in n:
+			var q := xf * geo.pos[i]
+			var best := q.distance_squared_to(at[b])
+			if first:
+				first = false
+				for j in NS:
+					var d := q.distance_squared_to(at[j])
+					if d < best:
+						best = d
+						b = j
+			while b + 1 < NS and q.distance_squared_to(at[b + 1]) < best:
+				b += 1
+				best = q.distance_squared_to(at[b])
+			while b > 0 and q.distance_squared_to(at[b - 1]) < best:
+				b -= 1
+				best = q.distance_squared_to(at[b])
+			var fr: Dictionary = frames[b]
+			var v := q - at[b]
+			v -= (fr["t"] as Vector3) * v.dot(fr["t"])
+			var dd := clampf(v.normalized().dot(fr["u"]), -1.0, 1.0) if v.length_squared() > 1e-8 else 0.0
+			skin[i * 4] = q.x
+			skin[i * 4 + 1] = q.y
+			skin[i * 4 + 2] = q.z
+			skin[i * 4 + 3] = dd
+			uv[i] = Vector2(arc[b], acos(dd) * rad[b])
+			uv2[i] = Vector2(rad[b], float(b) / (NS - 1))
+		geo.skin = skin
+		geo.uv = uv
+		geo.uv2 = uv2
+		node.remove_meta("orbit_samples")
+		node.material_override = materials.lid_skin if node.has_meta("lid_segments") else materials.skin_body
+	for child in node.get_children():
+		_live_skin(child, xf, rings)

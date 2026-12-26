@@ -287,6 +287,20 @@
       "illustrative_abilities": []
     },
     {
+      "id": "throat_sac",
+      "godot_only": true,
+      "category": "details",
+      "name": {
+        "es": "Saco de canto",
+        "en": "Singing sac"
+      },
+      "dna_cost": 12,
+      "source": "procedural",
+      "c_type": null,
+      "cosmetic": true,
+      "illustrative_abilities": []
+    },
+    {
       "id": "aleta",
       "category": "fins",
       "name": {

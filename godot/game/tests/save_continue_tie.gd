@@ -116,7 +116,7 @@ func _save() -> void:
 	# the bot plays the quest; a save as each task is done
 	var lab3 = Lab.new(SEED)
 	var bot = Bots.new(lab3, SEED)
-	for t in ["egg_back", "friend", "recruit", "nest", "evolve"]:
+	for t in ["egg_back", "friend", "recruit", "nest", "evolve"]:      # the save points before the walk to the giant; after it: test_giant_seen.gd
 		bot.play(16000, Callable(), t)
 		if lab3.task_tick(t) < 0:
 			printerr("the competent bot did not finish ", t)

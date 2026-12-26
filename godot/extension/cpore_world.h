@@ -64,6 +64,7 @@ public:
     static void set_foe_bite_damage(double k);
     static double get_foe_bite_damage();
     void set_edit_anywhere(bool on);
+    int giant_add(double x, double z, double r);
     godot::String lineage() const;
     int lineage_begin();
     int lineage_perk(int kind,int serial,int amount);

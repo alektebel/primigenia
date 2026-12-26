@@ -66,6 +66,7 @@ enum {
 /* Evaluator entries: one per non-polyline feature, one per straight polyline segment, CP_ISL_SPLINE_SEG per span of a
  * spline polyline. cp_island_prepare (hence parse) refuses a desc that needs more (CP_TERR_ERR_ISL_LIMIT). */
 #define CP_ISL_SPLINE_SEG 16
+#define CP_ISL_OVER_SEG 4      /* the same for an OVER range: a valley has dozens of them, and every map cell reads every entry */
 #define CP_ISL_MAX_EVAL 4096
 
 /* Feature kinds (the numbers are the old LF_* values of the layout tables). Fields by kind, units in brackets:
@@ -91,7 +92,10 @@ enum { CP_ISL_MASSIF = 1, CP_ISL_RANGE, CP_ISL_RING, CP_ISL_PLATEAU, CP_ISL_TERR
  * evaluator-entry position, which is exactly what the layout tables use (layout-1 parity). A spline span gives all its
  * 16 sub-segments the same index, so turning a spline on or off, or changing its sampling, never shifts the noise of any
  * other feature, and inserting a control point shifts only what follows it. */
-enum { CP_ISL_F_SEA = 1, CP_ISL_F_RIVER = 2, CP_ISL_F_SPLINE = 4 };
+enum { CP_ISL_F_SEA = 1, CP_ISL_F_RIVER = 2, CP_ISL_F_SPLINE = 4, CP_ISL_F_OVER = 8 };
+/* RIVER (CHANNEL only): with the river network off (rivers 0) the channel's first point is the source of a wadeable stream (terrain.c, desc_streams).
+ * OVER (RANGE only): the range is added on top of the plateaus instead of being erased by them, so a flat-floored valley can carry ridges and
+ * have mountains rise straight from its floor. Its profile runs from a rounded back (ruggedness 0) to a sharp crest with crags (1000). */
 
 /* Mask slots (the desc's `mask[]`, 128 x 128 u8 over the whole square, bilinear, 128 = neutral). A blob may carry the first
  * 1..4; missing masks are neutral.
