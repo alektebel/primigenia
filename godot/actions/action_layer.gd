@@ -102,6 +102,19 @@ func trigger(id: String, args := {}) -> bool:
 	_pending.append([id, args])
 	return true
 
+const BITE_AT_TAU := 1.8       # the bite clip from late in its wind-up: 1.2 ticks (0.12 s) to the contact at w = 3
+var _bite_point = null         # a world point the bite goes for instead of the target (a mound has no body)
+
+## The player's own bite on something that is not a creature (the raider mound): the ordinary bite clip aimed at `at`. Visual only.
+func bite_at(at: Vector3) -> void:
+	if not actions.has("bite"):
+		return
+	var i := _start(actions.bite, "cosmetic")
+	if i.is_empty():
+		return
+	i.tau = BITE_AT_TAU
+	_bite_point = at
+
 ## Impulse reactions (2.2): dir = unit vector from the attacker to this creature in its body frame (x left, z forward).
 func react(kind: String, dir: Vector3, amount: float, move := -1, knock := 1.0) -> void:
 	var m := clampf(amount / 20.0, 0.3, 1.5) * knock
@@ -598,6 +611,11 @@ func _handle_eat(ctx: Dictionary) -> void:
 func eat_bite(bites_left: int, kind := "carcass") -> void:
 	action_event.emit("eat_bite", {"entity": entity_id, "left": bites_left, "kind": kind, "mouth": _mouth_world})
 
+const WARN_FROM := 10          # ticks: a wind-up this long is a warning (combat.h CB_SCOUT_BITE_WINDUP)
+const WARN_COIL := 4.0         # ticks before the strike at which it goes down into the coil: STARTING VALUE, about what the other foes' whole wind-up shows (6)
+static func warning_tall(plen: int, tau: float) -> bool:
+	return plen >= WARN_FROM and tau < float(plen) - WARN_COIL
+
 func _handle_stances(sig: Dictionary, ctx: Dictionary) -> void:
 	var want := {}
 	if ctx.get("mode", "") == "observe":
@@ -614,14 +632,15 @@ func _handle_stances(sig: Dictionary, ctx: Dictionary) -> void:
 	# creature (no UI: stalk is a low head and a slow tail sway, flee a raised head and the tail out; an attack is the wind-up pose)
 	var in_move: bool = sig.get("in_fight", false) and sig.get("move", -1) >= 0 and not sig.get("dead", false) and not sig.get("stagger", false)
 	if in_move and int(sig.get("phase", 0)) == 1:
-		want["windup"] = true
+		# A265.1: a thief's long warning stands tall first and coils for the last WARN_COIL ticks; every other wind-up is the coil alone
+		want["warn" if warning_tall(int(sig.get("plen", 0)), float(sig.get("tau", 0.0))) else "windup"] = true
 	if entity_id > 0 and sig.get("in_fight", false) and not sig.get("dead", false) and not in_move and not sig.get("stagger", false):
 		var fm := int(sig.get("fo_mode", 0))
 		if fm == 2 or bool(sig.get("raid_hold", false)):
 			want["stalk_cue"] = true
 		elif fm == 3:
 			want["flee_cue"] = true
-	for id in ["observe", "attend", "combat_ready", "windup", "stalk_cue", "flee_cue", "sing_stance", "listen"]:
+	for id in ["observe", "attend", "combat_ready", "warn", "windup", "stalk_cue", "flee_cue", "sing_stance", "listen"]:
 		var cur := _find_id(id)
 		if want.get(id, false) and actions.has(id):
 			if cur.is_empty():
@@ -788,6 +807,10 @@ func _goal_point(kind: String, pose: Dictionary) -> Variant:
 	var theight: float = tgt.get("height", 1.0)
 	match kind:
 		"target_surface":
+			if _bite_point != null:
+				if inst.any(func(i): return i.id == "bite" and i.kind == "cosmetic"):
+					return _bite_point
+				_bite_point = null
 			if not has_t:
 				return pos + fwd * 4.0 + Vector3.UP * map.height
 			var from: Vector3 = _mouth_world if _mouth_world != Vector3.ZERO else pos + Vector3.UP * map.height
@@ -886,6 +909,10 @@ func apply(pose: Dictionary, dt: float) -> void:
 	var parts := {"jaw": clampf(out["jaw.open"] * jaw_scale, -0.3, 1.3 * maxf(1.0, jaw_scale)), "tremble": out["jaw.tremble"], "lids": out["lids"], "sacs": out["sacs"],
 		"display": out["display"], "arms": out["arms"], "inflate": clampf(out["body.inflate"], -0.1, 0.1), "time": time, "still": clampf(out["still"], 0.0, 1.0)}
 	parts["alert"] = maxf(weight_of("observe"), weight_of("listen")) * (1.0 - weight_of("hit"))
+	parts["strike"] = 0.0      # weight of a strike, not of a stance (loco_rig_adapter.gd: an upright neck strikes about its own joints)
+	for i in inst:
+		if i.act["class"] == "combat":
+			parts["strike"] = clampf(maxf(parts["strike"], _weight(i)), 0.0, 1.0)
 	last_act = {"bone_dy": solved.bone_dy, "bone_dp": solved.bone_dp, "bone_dr": solved.bone_dr, "parts": parts, "com": map.com}
 	pose["act"] = last_act
 	_fire_events()

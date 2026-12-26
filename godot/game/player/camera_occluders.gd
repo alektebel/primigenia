@@ -60,6 +60,30 @@ func _add(x: float, z: float, rx: float, rz: float, yaw: float, y0: float, y1: f
 	rows.append_array(PackedFloat32Array([x, z, 1.0 / rx, 1.0 / rz, cos(yaw), sin(yaw), y0, y1]))
 	count += 1
 
+## The raiders' mound (hostile review 2: the camera swung through it in its fight): one more proxy, and a dome no camera goes into. `standing` false when it is broken.
+var dome := Vector4.ZERO           # x, z, radius, top y
+func set_mound(foot: Vector3, radius: float, height: float, standing := true) -> void:
+	if not standing:
+		if dome != Vector4.ZERO:
+			rows[_mound * 8 + 7] = foot.y + 0.3
+			dome = Vector4.ZERO
+		return
+	_mound = count
+	_add(foot.x, foot.z, radius, radius, 0.0, foot.y, foot.y + height)
+	grid.clear()
+	_index()
+	dome = Vector4(foot.x, foot.z, radius + DOME_CLEAR, foot.y + height + DOME_CLEAR)
+
+const DOME_CLEAR := 0.5            # m: STARTING VALUE, more than the camera's near plane; review2_test
+var _mound := -1
+
+## The lowest a camera may be at (x, z): on the dome, or -INF off it.
+func floor_at(x: float, z: float) -> float:
+	if dome == Vector4.ZERO:
+		return -INF
+	var d := Vector2(x - dome.x, z - dome.y).length() / dome.z
+	return -INF if d >= 1.0 else dome.w - (1.0 - sqrt(1.0 - d * d)) * 3.0
+
 func _index() -> void:
 	for i in count:
 		var o := i * 8
@@ -73,7 +97,7 @@ func _index() -> void:
 
 ## Distance along a -> b (0..1 of the segment) of the first contact of a sphere of `radius` swept from a to b with an occluder,
 ## or 1.0 when the way is clear. `skip` lets a start point inside a cylinder (the creature standing in a bush) pass that cylinder.
-func cast(a: Vector3, b: Vector3, radius: float) -> float:
+func cast(a: Vector3, b: Vector3, radius: float, skip := -1) -> float:
 	var best := 1.0
 	var lo := Vector2(minf(a.x, b.x) - radius, minf(a.z, b.z) - radius)
 	var hi := Vector2(maxf(a.x, b.x) + radius, maxf(a.z, b.z) + radius)
@@ -84,6 +108,8 @@ func cast(a: Vector3, b: Vector3, radius: float) -> float:
 			if cell == null:
 				continue
 			for i in cell:
+				if i == skip:
+					continue
 				var t := _hit(i * 8, a, d, radius)
 				if t < best:
 					best = t
@@ -124,12 +150,36 @@ func _hit(o: int, a: Vector3, d: Vector3, radius: float) -> float:
 		return 1.0
 	return t
 
+## Is something between a camera and a body? The mound counts by its wall alone (nest_art.gd: 1.7 m high to 1.4 m from the middle): its proxy also holds the slope at its foot and the
+## spines, which one sees over and between, and a view that rises over all of that looks straight down on the fight.
+const WALL_R := 1.5
+const WALL_H := 1.75
+func between(cam: Vector3, p: Vector3) -> bool:
+	if cast(cam, p, 0.05, _mound) < 0.97:
+		return true
+	if dome == Vector4.ZERO:
+		return false
+	var foot := rows[_mound * 8 + 6]
+	var a := Vector2(cam.x - dome.x, cam.z - dome.y)
+	var d := Vector2(p.x - cam.x, p.z - cam.z)
+	var qa := d.length_squared()
+	var qb := a.dot(d)
+	var disc := qb * qb - qa * (a.length_squared() - WALL_R * WALL_R)
+	if qa < 1e-6 or disc <= 0.0:
+		return false
+	for t: float in [(-qb - sqrt(disc)) / qa, (-qb + sqrt(disc)) / qa]:       # it is hollow: only where the line goes through the wall, so a body inside is seen from above
+		if t > 0.0 and t < 1.0 and lerpf(cam.y, p.y, t) < foot + WALL_H:
+			return true
+	return false
+
 ## True when the point is inside an occluder's footprint and height (used by the test to ignore frames where the creature walked into one).
-func contains(p: Vector3, radius: float = 0.0) -> bool:
+func contains(p: Vector3, radius: float = 0.0, skip := -1) -> bool:
 	var cell = grid.get(Vector2i(floori(p.x / CELL), floori(p.z / CELL)))
 	if cell == null:
 		return false
 	for i in cell:
+		if i == skip:
+			continue
 		var o: int = i * 8
 		if p.y < rows[o + 6] - radius or p.y > rows[o + 7] + radius:
 			continue

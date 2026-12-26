@@ -145,7 +145,7 @@ func _leg_static(c: Creature, l: CreatureLegChain) -> Dictionary:
 					z0 = minf(z0, v.z)
 					z1 = maxf(z1, v.z)
 				zl = z1 - z0
-				if zl > 1e-5 and str(mi.name) in ["Toe", "HoofWall", "Pastern"]:
+				if zl > 1e-5 and str(mi.name) in ["Toe", "FlexorAndSheath", "HoofWall", "Pastern"]:
 					best_w = maxf(best_w, _project_area(tr, false, 0.0, 0.0) / zl)
 				for v in vs:
 					cen += v

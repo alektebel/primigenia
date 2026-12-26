@@ -141,7 +141,7 @@ func _process(dt: float) -> void:
 		queue_redraw()
 
 func _draw() -> void:
-	if not visible:
+	if not visible or not centre.is_finite() or centre.length() > 20000.0:      # a creature beside the camera projects this far off: the arcs' teeth collapse to nothing
 		return
 	var r := radius()
 	var k := Style.ease_out(_t)

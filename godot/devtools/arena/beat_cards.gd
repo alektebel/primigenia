@@ -135,6 +135,8 @@ static func lip_gap(jaw: Node3D) -> float:
 static func gap_at_open(jaw: Node3D, gape: float, x: float) -> float:
 	var rot := jaw.rotation.x
 	jaw.rotation.x = JAW_REST + 0.75 * x * gape
+	if float(jaw.get_meta("gape_max", 0.0)) > 0.0:   # a skull mouth opens to its own limit (the same line as action_rig.gd)
+		jaw.rotation.x = float(jaw.get_meta("gape_max")) * clampf(x, 0.0, 1.0)
 	var g := lip_gap(jaw)
 	jaw.rotation.x = rot
 	return g

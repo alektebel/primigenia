@@ -44,7 +44,7 @@ static int valid_form(const CpLineageForm *f){
  const CpCombatProfile *p=&f->profile;
  for(int k=0;k<8;k++)if(p->extra[k]>5)return 0;
  if(p->carnivore>1)return 0;
- return p->grip_traits<=63&&p->mouth<=5&&p->charge<=5&&p->spit<=5&&p->tail<=5&&p->guard<=5&&p->fire<=5&&isfinite(p->hp)&&p->hp>0&&p->hp<=100000&&isfinite(p->stamina)&&p->stamina>0&&p->stamina<=100000&&isfinite(p->speed)&&p->speed>0&&p->speed<=100&&(!p->radius_cm||(p->radius_cm>=40&&p->radius_cm<=400));
+ return p->grip_traits<=127&&p->mouth<=5&&p->charge<=5&&p->spit<=5&&p->tail<=5&&p->guard<=5&&p->fire<=5&&isfinite(p->hp)&&p->hp>0&&p->hp<=100000&&isfinite(p->stamina)&&p->stamina>0&&p->stamina<=100000&&isfinite(p->speed)&&p->speed>0&&p->speed<=100&&(!p->radius_cm||(p->radius_cm>=40&&p->radius_cm<=400));
 }
 static void copy_form(CpLineageForm *out,const CpLineageForm *in){
  memset(out,0,sizeof *out);

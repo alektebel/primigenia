@@ -2,683 +2,106 @@
   "format": "primigenia.island/1",
   "id": "greybox",
   "size_dm": 16000,
-  "island_radius_dm": 6000,
+  "island_radius_dm": 10000,
   "n": 512,
   "scale_pm": 100,
-  "erosion": {
-    "stream_iters": 0,
-    "droplets": 0
-  },
-  "nest": {
-    "r_dm": 10,
-    "floor_cm": 3200,
-    "lake": {
-      "x_dm": 0,
-      "y_dm": 400,
-      "r_dm": 60,
-      "depth_cm": 1000
-    }
-  },
+  "erosion": {"stream_iters": 0, "droplets": 0},
+  "nest": {"r_dm": 10, "floor_cm": 3200, "lake": {"x_dm": 0, "y_dm": 400, "r_dm": 60, "depth_cm": 1000}},
   "features": [
-    {
-      "kind": "ring",
-      "r_dm": 2100,
-      "half_dm": 300,
-      "h_cm": 4000,
-      "name": "Valley cliff ring"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 0,
-      "y_dm": 0,
-      "r_dm": 24500,
-      "cliff_dm": 2000,
-      "top_cm": 8500,
-      "name": "Cliff crest shelf"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 0,
-      "y_dm": 0,
-      "r_dm": 17500,
-      "cliff_dm": 1000,
-      "top_cm": 4500,
-      "name": "Gentle first ring"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 0,
-      "y_dm": 0,
-      "r_dm": 1200,
-      "cliff_dm": 1600,
-      "top_cm": 4000,
-      "name": "Home hollow"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -6500,
-      "y_dm": -3750,
-      "r_dm": 1200,
-      "cliff_dm": 1600,
-      "top_cm": 3700,
-      "name": "Grazer hollow"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 6500,
-      "y_dm": -3750,
-      "r_dm": 1200,
-      "cliff_dm": 1600,
-      "top_cm": 3700,
-      "name": "Raider hollow"
-    },
-    {
-      "kind": "cone",
-      "x_dm": 0,
-      "y_dm": -6500,
-      "reach_dm": 2200,
-      "h_cm": 180,
-      "name": "Half-see knoll"
-    },
-    {
-      "kind": "cone",
-      "x_dm": 0,
-      "y_dm": -50000,
-      "reach_dm": 3000,
-      "h_cm": 20000,
-      "name": "Far grey needle"
-    },
-    {
-      "kind": "channel",
-      "pts": [
-        [
-          0,
-          0,
-          1000,
-          3900
-        ],
-        [
-          -6500,
-          -3750,
-          1200,
-          3500
-        ],
-        [
-          -9000,
-          -6000,
-          1200,
-          3400
-        ],
-        [
-          -9000,
-          -11000,
-          1200,
-          3350
-        ],
-        [
-          0,
-          -13000,
-          600,
-          3300
-        ]
-      ],
-      "wall_dm": 800,
-      "name": "Grazer approach and drainage"
-    },
-    {
-      "kind": "channel",
-      "pts": [
-        [
-          0,
-          0,
-          1000,
-          3900
-        ],
-        [
-          6500,
-          -3750,
-          1200,
-          3500
-        ],
-        [
-          9000,
-          -6000,
-          1200,
-          3400
-        ],
-        [
-          9000,
-          -11000,
-          1200,
-          3350
-        ],
-        [
-          0,
-          -13000,
-          600,
-          3300
-        ]
-      ],
-      "wall_dm": 800,
-      "name": "Raider approach and drainage"
-    },
-    {
-      "kind": "channel",
-      "pts": [
-        [
-          0,
-          0,
-          600,
-          3900
-        ],
-        [
-          0,
-          -16500,
-          600,
-          3200
-        ],
-        [
-          0,
-          -19500,
-          600,
-          3190
-        ],
-        [
-          0,
-          -22500,
-          600,
-          3180
-        ],
-        [
-          0,
-          -26500,
-          600,
-          3170
-        ],
-        [
-          0,
-          -28500,
-          600,
-          3100
-        ],
-        [
-          -10000,
-          -35000,
-          1000,
-          2000
-        ],
-        [
-          -30000,
-          -55000,
-          1500,
-          -1000
-        ]
-      ],
-      "wall_dm": 350,
-      "name": "Only northern pass"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 1800,
-      "y_dm": -17500,
-      "r_dm": 600,
-      "cliff_dm": 3600,
-      "top_cm": 5100,
-      "name": "Pass ledge"
-    },
-    {
-      "kind": "range",
-      "pts": [
-        [
-          1800,
-          -16800,
-          900,
-          1900
-        ],
-        [
-          4200,
-          -15300,
-          900,
-          950
-        ],
-        [
-          6500,
-          -13700,
-          900,
-          0
-        ]
-      ],
-      "rugged_pm": 0,
-      "name": "Goat path"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 0,
-      "y_dm": 21000,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 00"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 3290,
-      "y_dm": 20740,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 01"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 6490,
-      "y_dm": 19970,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 02"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 9530,
-      "y_dm": 18710,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 03"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 12340,
-      "y_dm": 16990,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 04"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 14850,
-      "y_dm": 14850,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 05"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 16990,
-      "y_dm": 12340,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 06"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 18710,
-      "y_dm": 9530,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 07"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 19970,
-      "y_dm": 6490,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 08"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 20740,
-      "y_dm": 3290,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 09"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 21000,
-      "y_dm": 0,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 10"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 20740,
-      "y_dm": -3290,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 11"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 19970,
-      "y_dm": -6490,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 12"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 18710,
-      "y_dm": -9530,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 13"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 16990,
-      "y_dm": -12340,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 14"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 14850,
-      "y_dm": -14850,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 15"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 12340,
-      "y_dm": -16990,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 16"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 9530,
-      "y_dm": -18710,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 17"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 6490,
-      "y_dm": -19970,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 18"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 3290,
-      "y_dm": -20740,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 19"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": 0,
-      "y_dm": -21000,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 20"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -3290,
-      "y_dm": -20740,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 21"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -6490,
-      "y_dm": -19970,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 22"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -9530,
-      "y_dm": -18710,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 23"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -12340,
-      "y_dm": -16990,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 24"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -14850,
-      "y_dm": -14850,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 25"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -16990,
-      "y_dm": -12340,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 26"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -18710,
-      "y_dm": -9530,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 27"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -19970,
-      "y_dm": -6490,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 28"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -20740,
-      "y_dm": -3290,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 29"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -21000,
-      "y_dm": 0,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 30"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -20740,
-      "y_dm": 3290,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 31"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -19970,
-      "y_dm": 6490,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 32"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -18710,
-      "y_dm": 9530,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 33"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -16990,
-      "y_dm": 12340,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 34"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -14850,
-      "y_dm": 14850,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 35"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -12340,
-      "y_dm": 16990,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 36"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -9530,
-      "y_dm": 18710,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 37"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -6490,
-      "y_dm": 19970,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 38"
-    },
-    {
-      "kind": "plateau",
-      "x_dm": -3290,
-      "y_dm": 20740,
-      "r_dm": 2500,
-      "cliff_dm": 350,
-      "top_cm": 8500,
-      "name": "Cliff buttress 39"
-    },
-    {
-      "kind": "channel",
-      "pts": [
-        [
-          300,
-          -18000,
-          400,
-          3200
-        ],
-        [
-          850,
-          -16000,
-          600,
-          3300
-        ],
-        [
-          1300,
-          -14900,
-          600,
-          3400
-        ]
-      ],
-      "wall_dm": 150,
-      "name": "Sinkhole lure approach"
-    }
+    {"kind": "plateau", "x_dm": 0, "y_dm": 0, "r_dm": 16800, "cliff_dm": 7000, "top_cm": 4450, "name": "Valley floor"},
+    {"kind": "plateau", "x_dm": 1800, "y_dm": 10400, "r_dm": 2600, "cliff_dm": 5000, "top_cm": 4700, "name": "South meadow"},
+    {"kind": "plateau", "x_dm": -11200, "y_dm": 4800, "r_dm": 2200, "cliff_dm": 3400, "top_cm": 4900, "name": "West bench"},
+    {"kind": "plateau", "x_dm": 11200, "y_dm": 3400, "r_dm": 2200, "cliff_dm": 3600, "top_cm": 5000, "name": "East bench"},
+    {"kind": "plateau", "x_dm": -200, "y_dm": 200, "r_dm": 1200, "cliff_dm": 2400, "top_cm": 4000, "name": "Home hollow"},
+    {"kind": "plateau", "x_dm": -6700, "y_dm": -4000, "r_dm": 1800, "cliff_dm": 3400, "top_cm": 4180, "name": "Grazer hollow"},
+    {"kind": "plateau", "x_dm": 6500, "y_dm": -3800, "r_dm": 1200, "cliff_dm": 2600, "top_cm": 3860, "name": "Raider hollow"},
+    {"kind": "range", "pts": [[3567, -22519, 6200, 10800], [10850, -21295, 7200, 10000], [16821, -15686, 6400, 7800], [22809, -9215, 8000, 11400], [22996, 401, 6400, 7800], [22531, 9103, 7600, 10600], [16617, 16047, 6400, 7400], [9290, 22994, 8200, 12200], [-810, 23186, 6400, 8000], [-9534, 22460, 7600, 10600], [-16617, 16047, 6400, 7400], [-22382, 9965, 8000, 11600], [-22986, 803, 6200, 8000], [-22741, -8277, 7600, 10000], [-17167, -15457, 6400, 7600], [-10805, -21206, 7200, 9800], [-3567, -22519, 6200, 11200]], "rugged_pm": 850, "spline": true, "over": true, "name": "Valley mountains"},
+    {"kind": "range", "pts": [[3535, -22322, 8000, 2600], [10760, -21117, 9200, 3700], [16675, -15550, 8000, 2600], [22623, -9140, 9200, 3700], [22797, 398, 8000, 2600], [22345, 9028, 9200, 3700], [16473, 15908, 8000, 2600], [9215, 22809, 9200, 3700], [-803, 22986, 8000, 2600], [-9456, 22276, 9200, 3700], [-16473, 15908, 8000, 2600], [-22199, 9884, 9200, 3700], [-22786, 796, 8000, 2600], [-22553, -8208, 9200, 3700], [-17018, -15323, 8000, 2600], [-10714, -21028, 9200, 3700], [-3535, -22322, 8000, 2600]], "rugged_pm": 300, "spline": true, "over": true, "name": "Scree apron"},
+    {"kind": "range", "pts": [[9907, -20313, 3000, 7200], [9500, -16454, 2400, 4396], [9283, -13762, 1680, 1200], [8388, -12436, 1320, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 00"},
+    {"kind": "range", "pts": [[14223, -17563, 3000, 7000], [10762, -15658, 2400, 4280], [8300, -14376, 1680, 800], [7500, -12990, 1320, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 01"},
+    {"kind": "range", "pts": [[19572, -11300, 4000, 7600], [17077, -8329, 3200, 4628], [14279, -5769, 2240, 1400], [12795, -5170, 1760, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 02"},
+    {"kind": "range", "pts": [[22257, -3924, 3250, 7000], [18395, -4757, 2600, 4280], [15696, -5404, 1820, 900], [14183, -4884, 1430, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 03"},
+    {"kind": "range", "pts": [[22021, 5084, 3750, 7400], [18170, 5555, 3000, 4512], [14564, 5591, 2100, 1500], [13070, 5017, 1650, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 04"},
+    {"kind": "range", "pts": [[18736, 12638, 3000, 7000], [16537, 9356, 2400, 4280], [15226, 7100, 1680, 800], [13776, 6424, 1320, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 05"},
+    {"kind": "range", "pts": [[12309, 18954, 4250, 7600], [9211, 16618, 3400, 4628], [6424, 13776, 2380, 1600], [5748, 12326, 1870, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 06"},
+    {"kind": "range", "pts": [[3535, 22322, 3250, 7000], [4435, 18475, 2600, 4280], [5068, 15597, 1820, 800], [4573, 14076, 1430, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 07"},
+    {"kind": "range", "pts": [[-5849, 21830, 3750, 7400], [-6186, 17965, 3000, 4512], [-6095, 14360, 2100, 1400], [-5470, 12887, 1650, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 08"},
+    {"kind": "range", "pts": [[-12963, 18513, 3125, 7000], [-9643, 16371, 2500, 4280], [-7277, 14920, 1750, 900], [-6576, 13482, 1375, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 09"},
+    {"kind": "range", "pts": [[-18736, 12638, 4125, 7600], [-16454, 9500, 3300, 4628], [-13841, 6751, 2310, 1500], [-12403, 6050, 1815, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 10"},
+    {"kind": "range", "pts": [[-21929, 5467, 3000, 7200], [-18018, 6029, 2400, 4396], [-14912, 6330, 1680, 900], [-13439, 5705, 1320, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 11"},
+    {"kind": "range", "pts": [[-22106, -4699, 3250, 7200], [-18264, -5237, 2600, 4396], [-15223, -5541, 1820, 1100], [-13720, -4993, 1430, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 12"},
+    {"kind": "range", "pts": [[-19166, -11976, 3750, 7400], [-16853, -8773, 3000, 4512], [-14360, -6095, 2100, 1400], [-12887, -5470, 1650, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 13"},
+    {"kind": "range", "pts": [[-13914, -17809, 3125, 7000], [-10625, -15752, 2500, 4280], [-8200, -14203, 1750, 900], [-7400, -12817, 1375, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 14"},
+    {"kind": "range", "pts": [[-6984, -21494, 3500, 7200], [-7271, -17554, 2800, 4396], [-7264, -14256, 1960, 1500], [-6537, -12830, 1540, 150]], "rugged_pm": 800, "spline": true, "over": true, "name": "Spur 15"},
+    {"kind": "range", "pts": [[10959, -22470, 6600, 6000], [15000, -25981, 10800, 12240], [14480, -32522, 12600, 17000], [22147, -36858, 10800, 10540], [23672, -48535, 8000, 3400]], "rugged_pm": 750, "spline": true, "over": true, "name": "Far range 00"},
+    {"kind": "range", "pts": [[22470, -10959, 6600, 6000], [27816, -11238, 10800, 10080], [31433, -16713, 12600, 14000], [40144, -15410, 10800, 8680], [48535, -23672, 8000, 2800]], "rugged_pm": 750, "spline": true, "over": true, "name": "Far range 01"},
+    {"kind": "range", "pts": [[24620, 4341, 6600, 6000], [29109, 7258, 10800, 11880], [35254, 4955, 12600, 16500], [41535, 11129, 10800, 10230], [53180, 9377, 8000, 3300]], "rugged_pm": 750, "spline": true, "over": true, "name": "Far range 02"},
+    {"kind": "range", "pts": [[17366, 17983, 6600, 6000], [19284, 22981, 10800, 9936], [25608, 24730, 12600, 13800], [27061, 33417, 10800, 8556], [37512, 38844, 8000, 2760]], "rugged_pm": 750, "spline": true, "over": true, "name": "Far range 03"},
+    {"kind": "range", "pts": [[4341, 24620, 6600, 6000], [3136, 29836, 10800, 12672], [7402, 34822, 12600, 17600], [3748, 42836, 10800, 10912], [9377, 53180, 8000, 3520]], "rugged_pm": 750, "spline": true, "over": true, "name": "Far range 04"},
+    {"kind": "range", "pts": [[-10959, 22470, 6600, 6000], [-15000, 25981, 10800, 10080], [-14480, 32522, 12600, 14000], [-22147, 36858, 10800, 8680], [-23672, 48535, 8000, 2800]], "rugged_pm": 750, "spline": true, "over": true, "name": "Far range 05"},
+    {"kind": "range", "pts": [[-22074, 11737, 6600, 6000], [-27406, 12202, 10800, 12384], [-30831, 17800, 12600, 17200], [-39582, 16801, 10800, 10664], [-47679, 25351, 8000, 3440]], "rugged_pm": 750, "spline": true, "over": true, "name": "Far range 06"},
+    {"kind": "range", "pts": [[-24757, -3479, 6600, 6000], [-29344, -6237, 10800, 10080], [-35405, -3721, 12600, 14000], [-41898, -9673, 10800, 8680], [-53474, -7515, 8000, 2800]], "rugged_pm": 750, "spline": true, "over": true, "name": "Far range 07"},
+    {"kind": "range", "pts": [[-18579, -16728, 6600, 6000], [-20840, -21580, 10800, 11520], [-27271, -22883, 12600, 16000], [-29326, -31448, 10800, 9920], [-40130, -36133, 8000, 3200]], "rugged_pm": 750, "spline": true, "over": true, "name": "Far range 08"},
+    {"kind": "range", "pts": [[-8551, -23492, 6600, 6000], [-8269, -28838, 10800, 9000], [-13336, -33008, 12600, 12500], [-11129, -41535, 10800, 7750], [-18469, -50743, 8000, 2500]], "rugged_pm": 750, "spline": true, "over": true, "name": "Far range 09"},
+    {"kind": "cone", "x_dm": 0, "y_dm": -50000, "reach_dm": 3000, "h_cm": 20000, "name": "Far grey needle"},
+    {"kind": "range", "pts": [[-3200, -1000, 1700, 360], [-3600, -2400, 2800, 540], [-4000, -4600, 2400, 850], [-5000, -7200, 2600, 950], [-6800, -9800, 2700, 900], [-8600, -12800, 2600, 800]], "rugged_pm": 200, "spline": true, "over": true, "name": "Grazer ridge north"},
+    {"kind": "range", "pts": [[-3700, 2200, 1400, 400], [-4600, 3700, 2200, 750], [-6300, 5900, 2600, 900], [-8800, 8400, 2600, 800]], "rugged_pm": 200, "spline": true, "over": true, "name": "Grazer ridge south"},
+    {"kind": "range", "pts": [[2000, 400, 1100, 230], [2100, -1000, 2000, 330], [2200, -3200, 2200, 440], [2400, -5400, 1800, 450], [3000, -6800, 1300, 250]], "rugged_pm": 150, "spline": true, "over": true, "name": "Raider ridge"},
+    {"kind": "range", "pts": [[-6000, -9200, 2000, 450], [-2600, -9800, 2300, 500], [0, -10100, 2400, 400], [2400, -9400, 1800, 360], [3800, -9000, 1400, 250]], "rugged_pm": 120, "spline": true, "over": true, "name": "Overlook rise"},
+    {"kind": "range", "pts": [[2800, 5400, 2000, 500], [4600, 7200, 2400, 750], [7200, 8600, 2200, 500]], "rugged_pm": 250, "spline": true, "over": true, "name": "South knolls"},
+    {"kind": "plateau", "x_dm": 1800, "y_dm": -17500, "r_dm": 600, "cliff_dm": 3600, "top_cm": 5400, "name": "Pass ledge"},
+    {"kind": "range", "pts": [[1800, -16800, 1500, 1150], [4200, -15300, 1500, 800], [6200, -13900, 1300, 150]], "rugged_pm": 0, "spline": true, "over": true, "name": "Goat shoulder"},
+    {"kind": "range", "pts": [[-2700, -3000, 500, 500], [-2900, -4000, 400, 350]], "rugged_pm": 1000, "spline": false, "over": true, "name": "Crag 00"},
+    {"kind": "range", "pts": [[-5400, -8800, 600, 600], [-6000, -9400, 480, 420]], "rugged_pm": 1000, "spline": false, "over": true, "name": "Crag 01"},
+    {"kind": "range", "pts": [[-5200, 5000, 600, 600], [-5800, 5800, 480, 420]], "rugged_pm": 1000, "spline": false, "over": true, "name": "Crag 02"},
+    {"kind": "range", "pts": [[3800, -5200, 500, 500], [4200, -6000, 400, 350]], "rugged_pm": 1000, "spline": false, "over": true, "name": "Crag 03"},
+    {"kind": "range", "pts": [[8400, -5000, 700, 800], [8800, -4200, 560, 560]], "rugged_pm": 1000, "spline": false, "over": true, "name": "Crag 04"},
+    {"kind": "range", "pts": [[7600, -2000, 500, 500], [8000, -2400, 400, 350]], "rugged_pm": 1000, "spline": false, "over": true, "name": "Crag 05"},
+    {"kind": "range", "pts": [[7800, -6200, 500, 600], [8400, -6000, 400, 420]], "rugged_pm": 1000, "spline": false, "over": true, "name": "Crag 06"},
+    {"kind": "range", "pts": [[5000, 7400, 600, 600], [5700, 7700, 480, 420]], "rugged_pm": 1000, "spline": false, "over": true, "name": "Crag 07"},
+    {"kind": "range", "pts": [[-2600, -10000, 500, 500], [-3200, -9800, 400, 350]], "rugged_pm": 1000, "spline": false, "over": true, "name": "Crag 08"},
+    {"kind": "range", "pts": [[2800, -10100, 400, 400], [3300, -9900, 320, 280]], "rugged_pm": 1000, "spline": false, "over": true, "name": "Crag 09"},
+    {"kind": "range", "pts": [[-9400, -5200, 600, 600], [-9700, -4400, 480, 420]], "rugged_pm": 1000, "spline": false, "over": true, "name": "Crag 10"},
+    {"kind": "range", "pts": [[-8400, -7000, 500, 500], [-7800, -7400, 400, 350]], "rugged_pm": 1000, "spline": false, "over": true, "name": "Crag 11"},
+    {"kind": "range", "pts": [[1400, 9200, 400, 400], [2000, 9500, 320, 280]], "rugged_pm": 1000, "spline": false, "over": true, "name": "Crag 12"},
+    {"kind": "range", "pts": [[9800, 800, 600, 600], [10400, 1200, 480, 420]], "rugged_pm": 1000, "spline": false, "over": true, "name": "Crag 13"},
+    {"kind": "channel", "pts": [[20648, -20648, 800, 5200], [28284, -28284, 1200, 3400], [39598, -39598, 1600, 1000], [50912, -50912, 2000, -800]], "wall_dm": 7000, "name": "Outer vale 00"},
+    {"kind": "channel", "pts": [[28916, -4064, 800, 5200], [39611, -5567, 1200, 3400], [55455, -7794, 1600, 1000], [71299, -10020, 2000, -800]], "wall_dm": 7000, "name": "Outer vale 01"},
+    {"kind": "channel", "pts": [[25782, 13709, 800, 5200], [35318, 18779, 1200, 3400], [49445, 26290, 1600, 1000], [63572, 33802, 2000, -800]], "wall_dm": 7000, "name": "Outer vale 02"},
+    {"kind": "channel", "pts": [[13257, 26017, 800, 5200], [18160, 35640, 1200, 3400], [25423, 49896, 1600, 1000], [32687, 64152, 2000, -800]], "wall_dm": 7000, "name": "Outer vale 03"},
+    {"kind": "channel", "pts": [[-4064, 28916, 800, 5200], [-5567, 39611, 1200, 3400], [-7794, 55455, 1600, 1000], [-10020, 71299, 2000, -800]], "wall_dm": 7000, "name": "Outer vale 04"},
+    {"kind": "channel", "pts": [[-20284, 21005, 800, 5200], [-27786, 28774, 1200, 3400], [-38901, 40283, 1600, 1000], [-50015, 51792, 2000, -800]], "wall_dm": 7000, "name": "Outer vale 05"},
+    {"kind": "channel", "pts": [[-28756, 5071, 800, 5200], [-39392, 6946, 1200, 3400], [-55149, 9724, 1600, 1000], [-70906, 12503, 2000, -800]], "wall_dm": 7000, "name": "Outer vale 06"},
+    {"kind": "channel", "pts": [[-26464, -12340, 800, 5200], [-36252, -16905, 1200, 3400], [-50753, -23667, 1600, 1000], [-65254, -30429, 2000, -800]], "wall_dm": 7000, "name": "Outer vale 07"},
+    {"kind": "channel", "pts": [[-16328, -24208, 800, 5200], [-22368, -33162, 1200, 3400], [-31315, -46426, 1600, 1000], [-40262, -59691, 2000, -800]], "wall_dm": 7000, "name": "Outer vale 08"},
+    {"kind": "channel", "pts": [[-100, -12100, 800, 4400], [-600, -15000, 1100, 3580]], "wall_dm": 1600, "name": "Giant's ramp"},
+    {"kind": "channel", "pts": [[-600, -15400, 1100, 3560], [-700, -16500, 1000, 3520], [-900, -17700, 700, 3500]], "wall_dm": 600, "name": "Pass stage"},
+    {"kind": "channel", "pts": [[1800, -16800, 320, 5340], [4200, -15300, 320, 4920], [6500, -13700, 320, 4480]], "wall_dm": 900, "name": "Goat path"},
+    {"kind": "channel", "pts": [[1900, -17400, 400, 5340], [1400, -17500, 400, 5320]], "wall_dm": 300, "name": "Ledge shelf"},
+    {"kind": "channel", "pts": [[0, -16000, 700, 3520], [0, -19500, 700, 3500], [0, -22500, 700, 3460], [0, -26500, 700, 3420], [0, -28500, 700, 3350], [-10000, -35000, 1000, 2000], [-30000, -55000, 1500, -1000]], "wall_dm": 350, "name": "Only northern pass"},
+    {"kind": "channel", "pts": [[300, -18000, 400, 3500], [850, -16000, 600, 3590], [1300, -14900, 600, 3660]], "wall_dm": 300, "name": "Sinkhole lure approach"},
+    {"kind": "channel", "pts": [[-19600, -3600, 300, 9600], [-17800, -3300, 300, 8400], [-16400, -3100, 300, 7800], [-15700, -3000, 320, 4380], [-13600, -2400, 240, 4270], [-11000, -1400, 220, 4180], [-8400, -600, 220, 4120], [-6000, -1100, 220, 4080], [-4400, -600, 220, 4040], [-3400, 500, 220, 4010], [-2400, 2200, 220, 3980], [-900, 3400, 250, 3950]], "wall_dm": 1800, "name": "Stream", "river": true},
+    {"kind": "channel", "pts": [[800, 3600, 250, 3940], [2400, 2900, 220, 3920], [4000, 1600, 220, 3890], [5100, -1000, 220, 3850], [5300, -3800, 220, 3810], [5700, -6200, 220, 3780], [5600, -8800, 220, 3730], [4700, -11000, 240, 3670]], "wall_dm": 2700, "name": "Outlet"},
+    {"kind": "channel", "pts": [[4700, -11000, 240, 3670], [3500, -12900, 250, 3630], [2000, -13900, 240, 3590], [300, -14700, 240, 3540], [-600, -15400, 240, 3510], [-800, -16600, 240, 3495], [-600, -18000, 240, 3485], [0, -19400, 300, 3475]], "wall_dm": 700, "name": "Outlet by the pass"},
+    {"kind": "channel", "pts": [[-13400, -11600, 500, 4550], [-10400, -8400, 500, 4360], [-8400, -4400, 500, 4200], [-7800, -1000, 300, 4120]], "wall_dm": 2400, "name": "Grazer vale"},
+    {"kind": "channel", "pts": [[13400, -9600, 500, 4550], [10000, -9000, 500, 4250], [6000, -8600, 300, 3760]], "wall_dm": 2600, "name": "Raider vale"},
+    {"kind": "channel", "pts": [[-9600, 10400, 400, 4450], [-6200, 9200, 500, 4300], [-2800, 7400, 500, 4100], [-400, 4800, 400, 3960]], "wall_dm": 2600, "name": "South vale"},
+    {"kind": "channel", "pts": [[15200, 3400, 500, 4600], [10400, 5800, 500, 4300]], "wall_dm": 2400, "name": "East bank"},
+    {"kind": "channel", "pts": [[9600, 9600, 500, 4450], [10400, 6200, 500, 4280], [9200, 3000, 500, 4100], [7200, 600, 400, 3960], [5300, -800, 300, 3860]], "wall_dm": 2600, "name": "East vale"},
+    {"kind": "channel", "pts": [[-2600, 9200, 700, 4400], [-4400, 12200, 800, 4500], [-6000, 14800, 800, 4550]], "wall_dm": 1500, "name": "Den alcove"},
+    {"kind": "channel", "pts": [[-2600, -8000, 500, 4360], [400, -7600, 500, 4260], [3200, -8000, 400, 4000], [5600, -8200, 300, 3760]], "wall_dm": 2600, "name": "North dell"}
   ],
   "marks": [
-    {
-      "name": "Grazer hollow",
-      "kind": "nest",
-      "x_dm": -6500,
-      "y_dm": -3750
-    },
-    {
-      "name": "Raider hollow",
-      "kind": "nest",
-      "x_dm": 6500,
-      "y_dm": -3750
-    },
-    {
-      "name": "Far grey needle",
-      "kind": "spire",
-      "x_dm": 0,
-      "y_dm": -50000
-    },
-    {
-      "name": "Pass guard",
-      "kind": "pass",
-      "x_dm": 500,
-      "y_dm": -17400
-    },
-    {
-      "name": "Pass out",
-      "kind": "pass",
-      "x_dm": 0,
-      "y_dm": -25000
-    },
-    {
-      "name": "Ledge lip",
-      "kind": "ledge",
-      "x_dm": 1100,
-      "y_dm": -17400
-    },
-    {
-      "name": "Sinkhole",
-      "kind": "pit",
-      "x_dm": 1300,
-      "y_dm": -14900
-    }
+    {"name": "Grazer hollow", "kind": "nest", "x_dm": -6500, "y_dm": -3750},
+    {"name": "Raider hollow", "kind": "nest", "x_dm": 6500, "y_dm": -3750},
+    {"name": "Far grey needle", "kind": "spire", "x_dm": 0, "y_dm": -50000},
+    {"name": "Pass guard", "kind": "pass", "x_dm": 500, "y_dm": -17400},
+    {"name": "Pass out", "kind": "pass", "x_dm": 0, "y_dm": -25000},
+    {"name": "Ledge lip", "kind": "ledge", "x_dm": 1400, "y_dm": -17500},
+    {"name": "Sinkhole", "kind": "pit", "x_dm": 1300, "y_dm": -14900},
+    {"name": "Overlook", "kind": "view", "x_dm": 0, "y_dm": -10300},
+    {"name": "Waterfall", "kind": "falls", "x_dm": -15700, "y_dm": -3000},
+    {"name": "Zanco meadow", "kind": "home", "x_dm": 10200, "y_dm": 4000},
+    {"name": "Garfio den", "kind": "home", "x_dm": -5900, "y_dm": 14300}
   ]
 }

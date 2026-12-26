@@ -66,7 +66,7 @@ for bug, harm in (("egg-in-mound", False), ("leader", True), ("ritual", True), (
 
 buf = io.StringIO()
 with contextlib.redirect_stdout(buf):
-    okr = m.run_reeds(regrow=False, label="old rule reed")
+    okr = m.run_reeds(keeps=False, label="old rule reed")
 out = buf.getvalue()
 print(out, end="")
 if okr or "SHORTEST PATH TO A DEAD END" not in out:
@@ -94,7 +94,8 @@ import json
 table = os.path.join(os.path.dirname(tie_bin), "prologue_quest_table.json")
 json.dump(m.quest_table(), open(table, "w"))
 godot = os.environ.get("GODOT", "godot")
-env = dict(os.environ, XDG_DATA_HOME=os.path.join(os.path.dirname(tie_bin), "xdg"), XDG_CONFIG_HOME=os.path.join(os.path.dirname(tie_bin), "xdgc"))
+env = dict(os.environ, XDG_DATA_HOME=os.path.join(build, "xdg"), XDG_CONFIG_HOME=os.path.join(build, "xdgc")   # absolute: godot ignores a relative one and writes into the player's own folder
+          )
 g = subprocess.run(["nice", "-n", "10", "timeout", "120", godot, "--headless", "--audio-driver", "Dummy", "--path", "godot", "--script",
                     "res://game/tests/prologue_quest_tie.gd", "--", "table=" + os.path.abspath(table)], capture_output=True, text=True, env=env)
 print("\n".join(l for l in g.stdout.splitlines() if l.startswith(("quest-tie", "FAIL"))))

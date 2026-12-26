@@ -5,7 +5,7 @@
 #include "cpore/ledger.h"
 #include "cpore/creature_types.h"
 #define CP_STAGE_HASH_VERSION 6   /* the engine version the state hash and the field seal mix in: it moves only when old worlds replay differently (CR-1 keeps one-foe worlds byte-identical) */
-#define CP_STAGE_VERSION 9   /* 9: pointer-1 (A232 pointer mode: setup.pointer, free movement in a fight, kept target and auto-bite, heavy bite; every later pointer field reserved; snapshot 25); 8: merge of main (6) and first-loop-5 (7); 7: CR-1 multi-fighter fights (snapshot 22, setup.multi); 6: 6: faceoff-2 (face-off fight rules: lock-on facing, strafe/hold heading, committed attacks, 24 m lock range, re-centred frame; fo_on in every stage fighter); 5: faceoff-1 (one game speed multiplier jog_k 2.16, run is the default gait, Shift sprints, Alt walks); 4: island-realism M3 (static trunks are circle obstacles; the field may carry cover and trunks) */
+#define CP_STAGE_VERSION 11  /* 11: review-rules (the prologue's opening, song, herd and early deaths, and the stamina a tired fighter recovers to) and A257 valley-terrain (the greybox field has new heights, a stream and authored nest places); 10: A251 Espinodo gaits and smaller Starter E; 9: pointer-1 (A232 pointer mode: setup.pointer, free movement in a fight, kept target and auto-bite, heavy bite; every later pointer field reserved; snapshot 25); 8: merge of main (6) and first-loop-5 (7); 7: CR-1 multi-fighter fights (snapshot 22, setup.multi); 6: 6: faceoff-2 (face-off fight rules: lock-on facing, strafe/hold heading, committed attacks, 24 m lock range, re-centred frame; fo_on in every stage fighter); 5: faceoff-1 (one game speed multiplier jog_k 2.16, run is the default gait, Shift sprints, Alt walks); 4: island-realism M3 (static trunks are circle obstacles; the field may carry cover and trunks) */
 /* Roster v9 (T9, docs/plans/creature-loop.md): 32 wild slots. The island setup fills at most CP_STAGE_ROSTER_CAP of them; the rest are
  * reserved so evolving always finds a free slot for the cousin and the nest family uses C slots (FL7/AL-3).
  * It is a budget, not fixed indices (cp_stage_evolve and the debug spawn take the next free index, setup.n):
@@ -25,7 +25,7 @@
 #define CP_STAGE_GRACE_TICKS 600 /* 60 seconds at 10 Hz */
 #define CP_STAGE_WAKE_RADIUS 6.f
 #define CP_STAGE_WAKE_TICKS 150 /* 15 seconds since the last approach */
-#define CP_STAGE_SNAPSHOT_VERSION 26   /* 26: ALPHA-5 (A243.2): CpStageWorld.heal_t, the player's health-return clock (hashed only while not 0); 25: pointer-1 (A232): setup.pointer, CpStagePointer (kept target, dash, per-foe chase/give-up/wedge/open/reposition clocks, per-friend rest), CpCombatCreature pt_on/pt_lvl/pt_mlvl, verb 25 and events 42/43 reserved; 24: merge of 22 (CR-1 fight roster: CpStageFight, setup.multi and group, combat tokens; raid nests) and 23 (species-id: tested/liked are per-species bytes, 12 species, no 64-bit shift); neither 22 nor 23 was released alone; 21: FL2 nests, FL7 family, loop-lab song; 19: face-off (CpStageBot sidestep_first, stalk_t, stalk_sw, stalk_dir, fo_atk, side_st, side_t from faceoff-3; CpCombatCreature fo_on, lock, fo_mode, hurt_t, back_t, ret_t, lost_t, circle_gap, lunge); 18: FL2/FL7 unreleased; 20: reserved FL6; 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
+#define CP_STAGE_SNAPSHOT_VERSION 27   /* 27: review-rules: CpStageNest singer, misses, phrase, arrive_t and a call of up to six notes (hashed only while one is set); 26: ALPHA-5 (A243.2): CpStageWorld.heal_t, the player's health-return clock (hashed only while not 0); 25: pointer-1 (A232): setup.pointer, CpStagePointer (kept target, dash, per-foe chase/give-up/wedge/open/reposition clocks, per-friend rest), CpCombatCreature pt_on/pt_lvl/pt_mlvl, verb 25 and events 42/43 reserved; 24: merge of 22 (CR-1 fight roster: CpStageFight, setup.multi and group, combat tokens; raid nests) and 23 (species-id: tested/liked are per-species bytes, 12 species, no 64-bit shift); neither 22 nor 23 was released alone; 21: FL2 nests, FL7 family, loop-lab song; 19: face-off (CpStageBot sidestep_first, stalk_t, stalk_sw, stalk_dir, fo_atk, side_st, side_t from faceoff-3; CpCombatCreature fo_on, lock, fo_mode, hurt_t, back_t, ret_t, lost_t, circle_gap, lunge); 18: FL2/FL7 unreleased; 20: reserved FL6; 17: pack (A108, friends as companions and fighters); 3: player loadout (A21); 4: social layer (C2); 5: lineage ledger and ancestry; 6: discovery, nest shop and eggs; 7: secrets (shards, cave chamber, day/night) and 6 species; 8: run and fixed-point fall state; 9: + recipes, calcium, mineral, stones (C2 moves/recipes); 10: digging (holes, fossil beds) and the fire gland (first-quest); 11: 8 species (brujula, corona), Garfio grace and Acechalunas wake clocks (species-v8); 12: roster v9, 32 wild slots and 12 species capacity (8 defined, 4 reserved for the food web and flying species, A59); 13: A59 slope grip traits and wildlife fall state; 15: A72/A74 context attacks (variant, momentum, knockback, projectiles, hold); 16: jump (jumping flag, landing cooldown; feat/jump, was 14) */
 /* A31 fall damage: 10 HP per metre beyond the safe drop, capped at 60 % of max HP unless the fall is free (air above 2x the safe drop). */
 #define CP_FALL_CAP_PERMILLE 600
 #define CP_FALL_FREE_X 2
@@ -98,6 +98,18 @@ enum { CP_DNA_KILL, CP_DNA_BOND, CP_DNA_ALLY, CP_DNA_DOMINATE, CP_DNA_CARCASS, C
 #define CP_SOC_EXPLORE_MAX 40
 enum { CP_STAGE_NONE, CP_STAGE_VICTORY, CP_STAGE_DEATH, CP_STAGE_FLED };
 typedef struct { float x,z,r; int32_t type; } CpStageObstacle;
+/* A257 / A167 beat 4, the part the alpha needs: the giant in the only pass is an obstacle of this type (no entity: nothing can target, bite or hurt it, and it hurts
+ * nobody). It is solid (r), and it shoves whatever comes near back towards the nest: giant_step in stage_world.c. No state of its own, so no snapshot or layout change.
+ * STARTING VALUES, tests/test_giant.c. */
+#define CP_OBSTACLE_GIANT 38
+#define CP_GIANT_REACH_M 7.f      /* less than this far in front of it (towards the nest) and it throws you back */
+#define CP_GIANT_GUARD_M 14.f     /* ... inside this circle: the pass is 16 m wide and it stands 5 m off the middle */
+#define CP_GIANT_WALL_M 24.f      /* out to here nobody gets past beside it, though it throws nobody: the pass has a pocket on its west side, its foot at 22.8 m from the giant (soak 4: one walked round) */
+#define CP_GIANT_FRONT_M 1.f      /* between two throws nobody gets farther than this in front of its middle */
+#define CP_GIANT_PERIOD_T 20      /* a throw every 2 s */
+#define CP_GIANT_SHOVE_T 5        /* ticks one throw lasts */
+#define CP_GIANT_SHOVE_M 2.f      /* metres a tick */
+#define CP_GIANT_SWAT_M 1.f       /* metres a tick, of a body it meets in the air (starting value, above a sprinting jump's .9; tests/test_giant.c) */
 /* Daily rhythm (W8): nocturnal species are hidden (asleep, not perceivable, not targetable) while the day is bright and
  * wake at dusk; crepuscular ones keep out of the noon light (they hunker down: no roaming) and move at dawn, dusk and night. */
 enum { CP_ACT_DIURNAL, CP_ACT_NOCTURNAL, CP_ACT_CREPUSCULAR };
@@ -157,11 +169,56 @@ enum { CP_SECRETS_SHARDS=1, CP_SECRETS_CAVE=2 };   /* setup.secrets bits; the ro
 /* FL2 nests (core/src/stage_nest.c; docs/briefs/first-loop-2.md). A nest is a place with hp that its members defend. Target ids 3200+k
  * (the fossil nodes are 3000+, shards 3100+). HOME (the player's siblings, FL7) is never a target. */
 #define CP_NEST_MAX 4
+/* A263.2 (owner 2026-12-24): the prologue opens with the egg stolen and the scout in sight. STARTING VALUES, checked by tests/test_review_rules.c r1_opening and godot/game/tests/opening_chase_test.gd. */
+#define CP_RAID_EYE_M 1.f         /* in sight means: from this high at the nest (a hatchling's eyes; the chase camera is at 5.4 m, so it sees more) ... */
+#define CP_RAID_BACK_M .6f        /* ... to this high on the scout (radius .42 m). Checked on seeds 1, 7, 42 by test_first_loop.gd _opening */
+#define CP_RAID_OPEN_M 14.f       /* the scout is this far from the player's nest at the first step (still o8 of the storyboard; it was 18 m and coming) */
+#define CP_RAID_OPEN_SIDE_DEG 25.f /* this far from its mound's bearing towards the herd's, so it stands in the opening view and not behind the pack panel at its right edge */
+#define CP_RAID_CARRY_K .9f      /* STARTING VALUE. An egg in its mouth slows it: 2.6 m/s against 2.9 (the player runs 5.4, sprints 8.0). Caught by the bots of opening_chase_test.gd, 60 runs each on
+                                    seeds 1/7/42: first-timer 82/58/77 %, used to games 100 %, practised 100 %. For a first-timer 1 gave 28 to 48 % and .85 gave 68 to 90 % (over the test's 85 on one seed) */
+#ifndef CP_RAID_THIEF_HP
+#define CP_RAID_THIEF_HP 120.f    /* STARTING VALUE (A265.1): the thief of the opening lasts long enough to warn, bite and be dodged (45, a scout's, fell in 3 s); the other scouts keep 45. combat_pass_test.gd part=thief */
+#endif
+/* A265.4: the fight in which the spines are felt. STARTING VALUES, checked by combat_pass_test.gd part=spines: it reaches the player 20 to 40 s after they first have control with spines */
+#define CP_SPINES_DELAY_T 170    /* it shows up this long after, */
+#define CP_SPINES_FROM_M 40.f    /* this far away, in front of a player on the move, */
+#define CP_SPINES_RUN_K 2.f      /* at twice its raiding run: the player goes 5.4 m/s, it raids at 2.9, */
+#define CP_SPINES_LOST_M 70.f    /* once more in front of them when they have left it this far behind, */
+#define CP_SPINES_BITE_M 2.6f    /* starts the fight from here, jaws first: the first bite is its own, */
+#define CP_SPINES_WAIT_T 600     /* and is given up 60 s after, so the end of the alpha never waits longer */
+#define CP_RAID_GRAB_M 3.f        /* a scout that carries an egg is only engaged from this near: from the 20 m of a bite order it stopped and turned, and there was no chase */
+#define CP_RAID_SORTIE_T 900     /* STARTING VALUE: a scout still on its sortie after this long is stuck and it ends; there and back is under 500 ticks (test_review_rules r1_ends prints it) */
+#define CP_RAID_OPEN_T 2401      /* the next raid's deadline at the opening: what it was after the first one set out at tick 1 */
+/* R3: a missed note costs a repeat, not the herd. STARTING VALUES, checked by tests/test_review_rules.c r3_*. Ticks of 0.1 s. */
+#define CP_HERD_NOTE_T 40         /* the singer waits this long for each note (FL4, unchanged) */
+#define CP_HERD_TRIES 5           /* misses of one phrase before the singer takes a rest */
+#define CP_HERD_AGAIN_T 5         /* the breath before it repeats: keys pressed in it are not notes (a masher burns one try, not five) */
+#define CP_HERD_REST_T 50         /* the rest; then it calls again by itself */
+/* R2: the prologue's friendship is the song. One reed, on the way; two phrases for each friend, the second one note longer; the second friend comes to the
+ * player and calls for itself. STARTING VALUES, checked by tests/test_review_rules.c r2_song and the first-loop runs. */
+#define CP_HERD_REED_M 18.f       /* the reed lies this far from the herd's nest, on the side of the player's nest (it was 30 m out, on any side, three times) */
+#define CP_HERD_CAMERA_M 5.4f      /* the chase camera's height over the player (measured in valley-terrain, test_first_loop_valley.gd): arrivals start where it cannot see them, if the land allows */
+#define CP_CLIMB_K 2.f            /* STARTING VALUE: a metre climbed counts as this many extra metres walked when the reed's side is chosen (checked by test_first_loop.gd _opening: beside the stream) */
+#define CP_HERD_PHRASES 2         /* phrases a friend asks for */
+#define CP_HERD_COME_M 40.f       /* the second singer walks to a player within this of the herd's nest */
+#define CP_HERD_BESIDE_M 4.f      /* and stops here */
+#define CP_HERD_PACK_T 300        /* it lets the player settle the first friend in the pack first, but no longer than this */
+/* R4: while the ritual lacks a leader or a grazer to befriend, all the missing ones come together after this long (it was one a day, at dawn). STARTING VALUE,
+ * checked by tests/test_review_rules.c h_kill_herd: 20 s, then about 15 s on foot from CP_HERD_WALKIN_M (stage_nest.c). */
+#define CP_HERD_ARRIVE_T 200
+#define CP_HERD_NOTES 6            /* the longest call a herd can sing (stage_nest.c) */
 #define CP_NEST_ID 3200
 #define CP_NEST_REACH 1.5f        /* metres beyond the body radius at which the player bites the mound (starting value) */
 #define CP_NEST_ORDER_R 40.f      /* a bite order is refused from farther than this (the player walks the last stretch) */
 #define CP_NEST_DEFEND_R 25.f     /* a living member within this of the player starts a fight at a bite (A158) */
+#define CP_NEST_CHASE_M 40.f      /* STARTING VALUE (owner, A277, 2026-12-25): a raider that defends a living mound gives up once it is this far from it, and walks home; it fights
+                                   * again when the player is back inside. Measured by the stress test (AL-23, fight_stress.gd fights=lead_away) and tests/test_combat_pass.c chase_line */
+#define CP_GAVE_UP 2              /* CpStageCreature.returning */
 #define CP_NEST_FLEE_DIST 250.f   /* survivors run this far from the nest, then they are gone */
+#ifndef CP_NEST_MATE_TICKS
+#define CP_PACK_RETURN_M 20.f    /* STARTING VALUE (A266.4): how far from the nest the pack is when the player hatches again: a run of about 3 s. test_combat_pass.c, combat_pass_test.gd part=death */
+#define CP_NEST_MATE_TICKS 24     /* A265.2: ticks between two bites of one pack mate on a mound the player is breaking. STARTING VALUE: combat_pass_test.gd part=mound (a pack of three breaks it in 15 to 25 s) */
+#endif
 #define CP_NEST_BITE_TICKS 40     /* ticks between bites on a mound (starting value: 25-35 bites, about 2 min of biting; the e2e checks it) */
 #define CP_NEST_FLEE_HIDE 400     /* ... or, this many ticks after the break, as soon as it is CP_NEST_FLEE_FAR from the player (out of sight) */
 #define CP_NEST_FLEE_FAR 60.f
@@ -203,7 +260,7 @@ typedef struct {
 typedef struct {
     float x,z,fx,fz,hp,stamina,speed,acceleration,turn_rate;
     float home_x,home_z,goal_x,goal_z;
-    int32_t species,dead,pivot,returning,roam_ticks;
+    int32_t species,dead,pivot,returning,roam_ticks;   /* returning: 1 walks home; CP_GAVE_UP: so does a raider that left its chase at CP_NEST_CHASE_M (A277) */
     CpCombatProfile profile;
     /* Steering (CP_STAGE_VERSION 3): yaw rate, legs (0 = 4) and the slide flag are state; grade is derived (not hashed). */
     float omega,grade;
@@ -265,9 +322,9 @@ enum { CP_STAGE_EV_HIT=1, CP_STAGE_EV_KILL, CP_STAGE_EV_DEATH, CP_STAGE_EV_RESPA
        CP_STAGE_EV_FRIEND_LEFT,    /* numeric id 33: by = companion, target = enemy, move = CP_PACK_LEFT_* (3 = it died), value = its hp, x/z = where */
        CP_STAGE_EV_NEST,           /* numeric id 34 (FL2): target = nest id 3200+k; move 0 = a bite (value = hp left), 1 = broken, 2 = a member gone for good (by = its world id); x/z = where */
        CP_STAGE_EV_RAID,           /* numeric id 35: FL3 raid, moves 0 start / 1 taken / 2 dropped / 3 returned / 4 grazer raid */
-       CP_STAGE_EV_BEAT,          /* numeric id 36: FL4 beat (1..3 complete, 4 call, 5 scatter, 6 bond) */
+       CP_STAGE_EV_BEAT,          /* numeric id 36: FL4 beat (1..3 complete, 4 call, 5 scatter, 6 bond, 7 a note missed: value = its place in the call, and the call is said again) */
        CP_STAGE_EV_FACEOFF_RESERVED, /* numeric id 37: face-off, unused */
-       CP_STAGE_EV_GIANT_RESERVED,   /* numeric id 38: giant (FL6), unused */
+       CP_STAGE_EV_GIANT,            /* numeric id 38: the giant of the pass: move 0 = it shoves (by = target = the shoved creature, 0 the player), x/z = where; the other moves of docs/briefs/first-loop-6.md are unused */
        CP_STAGE_EV_SONG,
        CP_STAGE_EV_FOE_JOINED,    /* numeric id 40 (CR-1): by = the foe's world id, target = the active foe's, move = its group, value 0 joined with its group / 1 on its own aggression, x/z = where */
        CP_STAGE_EV_FOE_LEFT,      /* numeric id 41: by = the foe, target = the active foe, move = CP_FOE_LEFT_* (0 died, 1 hp, 2 rout, 3 far, 4 ward gone), value = its hp, x/z = where */
@@ -457,9 +514,12 @@ typedef struct {
     uint32_t members,fleeing,gone;       /* bit masks of wild indices */
     int32_t broke_t;                     /* ticks since it broke */
     float x,z,hp,hp_max;
-    int32_t beat,beat_t,call[4],call_n,call_i,scatter_t,raid_t,raid_kind,raider,eggs_held;
+    int32_t beat,beat_t,call[CP_HERD_NOTES],call_n,call_i,scatter_t,raid_t,raid_kind,raider,eggs_held;
     float food_x,food_z;
     int32_t food_left;
+    /* review-rules (snapshot 27), a grazer nest only. All zero = a herd that never used them, and then they are not hashed. */
+    int32_t singer;                      /* wild index + 1 of the grazer that sings to the player now (0: the leader) */
+    int32_t misses,phrase,arrive_t;      /* misses of this phrase; phrases answered for this friend; ticks the herd has lacked somebody the ritual needs */
 } CpStageNest;
 typedef struct {
     int32_t used,n,bite_cd;              /* bite_cd: ticks until the player can bite a mound again */
@@ -704,19 +764,25 @@ uint64_t cp_stage_replay(const CpStageSetup *setup,const CpStageLogEntry *log,
  * raid_kind: raiders use the states below; grazers use 1 as pending help.
  * raider is the party bitmask; food_left/food_x/z hold the dropped egg.
  * raid_t is the next absolute deadline (first departure, then +2400). */
-enum { CP_RAID_WAIT, CP_RAID_HOME, CP_RAID_RETURN, CP_RAID_DONE, CP_RAID_GRAZER };
+enum { CP_RAID_WAIT, CP_RAID_HOME, CP_RAID_RETURN, CP_RAID_DONE, CP_RAID_GRAZER,
+       CP_RAID_SPINES /* A265.4: the mound is broken and the player has spines: one raider comes for them. raid_t = the tick it is given up; -1 once it is over */ };
 /* FL3 spawn profiles only: scout/guard/leader, measured by test_nest (200 seeds).
  * Exported to Godot's species metadata so tests and the game share the values. */
 enum { CP_RAIDER_SCOUT, CP_RAIDER_GUARD, CP_RAIDER_LEADER, CP_RAIDER_ROLES };
 CpCombatProfile cp_stage_raider_profile(int role);
 int cp_stage_raider_nest(const CpStageWorld *w,int index);
+int cp_stage_raid_spines(const CpStageWorld *w,int index);    /* A265.4: the raider that comes for the spined player */
+int cp_stage_raid_carries(const CpStageWorld *w,int index);   /* walking home with an egg */
 void cp_stage_raid_hit(CpStageWorld *w,int index);
 void cp_stage_raid_win(CpStageWorld *w);
+void cp_stage_raid_quit(CpStageWorld *w,int index);   /* that raider gives the sortie up */
 int cp_stage_raid_motion(CpStageWorld *w,int index,float *x,float *z);
 #define CP_REED_CARRIED 4
 int cp_stage_grazer_nest(const CpStageWorld *w,int index);
 int cp_stage_grazer_order(CpStageWorld *w,const CpStageInput *a,int *handled);
 void cp_stage_grazer_reset(CpStageWorld *w);
+int cp_stage_opening(const CpStageWorld *w);   /* R5: a family at home and the raiders' mound still standing: the prologue's first fights */
+void cp_stage_raid_open(CpStageWorld *w);   /* R1: the prologue opens on the raid */
 void cp_stage_grazer_danger(CpStageWorld *w);
 void cp_stage_wild_respawn(CpStageWorld *w,int index,float x,float z);   /* A243.1: a new grazer replaces a dead member of a herd */
 void cp_stage_social_forget(CpStageWorld *w,int index);                  /* A243.1: slot index is a new creature: no trust, no bond */
@@ -747,6 +813,8 @@ void cp_stage_social_song_trust(CpStageWorld *w,int i,int judgement);   /* 1 Per
 int cp_stage_player_runs(const CpStageWorld *w);   /* the player is moving at a run or sprint (not a walk): what scares grazers and timid wild */
 float cp_stage_nest_reach(const CpStageWorld *w);              /* centre-to-centre distance at which the player bites */
 int cp_stage_nest_order(const CpStageWorld *w,const CpStageInput *a);   /* 0 or the error code of an ATTACK on a nest */
+int cp_stage_nest_in_hand(const CpStageWorld *w);              /* A265.2: the raider mound the player is breaking now (bitten once, the player near it and at it or fighting its guards), or -1 */
+void cp_stage_nest_mate_bite(CpStageWorld *w,int i,int k);     /* A265.2: wild creature i, a companion, bites nest k: event NEST with by = its id */
 int cp_stage_nest_bite(CpStageWorld *w,int k);                 /* -1 not ready yet, else the defender (wild index) that starts a fight, or -2 */
 void cp_stage_nest_step(CpStageWorld *w);
 uint64_t cp_stage_nest_hash(const CpStageWorld *w);
@@ -764,6 +832,7 @@ void cp_stage_pack_reset(CpStageWorld *w);
 int cp_stage_family(const CpStageWorld *w,int index);
 void cp_stage_family_hatch(CpStageWorld *w);
 int cp_stage_pack_add(CpStageWorld *w,int index);      /* wild index into the first free slot (0..2), or -1 (full, dead, already in) */
+void cp_stage_first_friend(CpStageWorld *w,int index);   /* A263.3: joins at once; a full pack sends its farthest sibling home */
 void cp_stage_pack_remove(CpStageWorld *w,int index);  /* broken bond, death, anything: frees the slot (no event) */
 void cp_stage_pack_clear(CpStageWorld *w);             /* evolve */
 int cp_stage_pack_slot(const CpStageWorld *w,int index);   /* slot of a wild index or -1 */
@@ -810,7 +879,8 @@ int cp_stage_social_parse(const char *text,CpStageInput *out,int *rc);   /* 1 = 
 int cp_stage_social_legal(const CpStageWorld *w,int verb);               /* the verb is worth listing in legal_verbs */
 /* --- debug ops (PLAN-devtools step 4): the only way the dev tools change the simulation --- */
 enum { CP_STAGE_DBG_TELEPORT=1, CP_STAGE_DBG_SPAWN, CP_STAGE_DBG_KILL, CP_STAGE_DBG_HEAL,
-       CP_STAGE_DBG_CLOCK, CP_STAGE_DBG_FLAGS, CP_STAGE_DBG_PARAM, CP_STAGE_DBG_GRANT };
+       CP_STAGE_DBG_CLOCK, CP_STAGE_DBG_FLAGS, CP_STAGE_DBG_PARAM, CP_STAGE_DBG_GRANT,
+       CP_STAGE_DBG_BARE /* the player's spines are looks again: the same fight with and without them (fight_stress.gd) */ };
 enum { CP_STAGE_FLAG_GOD=1, CP_STAGE_FLAG_AI_OFF=2, CP_STAGE_FLAG_INF_STAMINA=4, CP_STAGE_FLAG_JOIN_NOW=16 /* tests: companions join with no reaction delay */,
        CP_STAGE_FLAG_NO_FACEOFF=32 /* tests: a fight starts under the old rules (no lock-on, today's FLED edge rule); the face-off baseline of tests/test_faceoff.c */,
        CP_STAGE_FLAG_SONG_CALM=64 /* the loop lab: a Rondo in sight stays and faces the player (walker or not) until it is scared; stage_song.c */ };
@@ -858,4 +928,7 @@ int cp_stage_restore(CpStageWorld *w,const uint8_t *in,size_t len,const CpStageF
 const char *cp_stage_snapshot_error(int code);
 /* Attaches (or with NULL detaches) the island heights. Call before cp_stage_reset in FIELD mode. */
 int cp_stage_attach_field(CpStageWorld *w,const CpStageField *f);
+/* A save from before the giant (same format, one obstacle less) gets it: 1 added, 0 it was there already, <0 not possible (bad place, no room, or a fight is on in that very spot). A body that
+ * stands where it now stands is put beside its reach, on the nest's side. Call it between a restore and the first tick. */
+int cp_stage_giant_add(CpStageWorld *w,float x,float z,float r);
 #endif

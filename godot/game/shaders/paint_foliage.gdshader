@@ -5,6 +5,7 @@ render_mode cull_disabled, specular_disabled, ambient_light_disabled;
 // godot/labs/forest_real/shaders/ts_foliage.gdshader + ts_lighting.gdshaderinc, `natural` branch) with the numbers unchanged.
 // Game additions: the see-through focus_keep() and the night fill (byte for byte from flora.gdshader), wind with the grass's gust
 // front, and a light level so dusk and night dim the flat bands (the lab's light was normalised: always full day).
+#include "res://game/shaders/screen_colour.gdshaderinc"
 uniform sampler2D leaf_tex : source_color, filter_linear_mipmap;
 uniform sampler2D bark_tex : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool pine = false;
@@ -41,9 +42,40 @@ const float WOOD_FLOOR = 0.7;
 varying float dist;
 varying float kind;
 varying float jitter;
+varying vec3 op;       // object space: the leaf dabs sit still on the crown
+varying vec3 on;
 varying vec3 c_lit;
 varying vec3 c_mid;
 varying vec3 c_shade;
+
+// Leaves on a solid clump (valley-look: a bush read as a smooth dark lump). Rounded dabs in cells of LEAF_M on the three object planes: xy = a random tilt -1..1
+// (each leaf falls in its own band of the painted light), z = distance to its rim, for a ragged outline. STARTING VALUES, judged on the stills.
+const float LEAF_TILT = 0.75;
+const float CROWN_GAIN = 2.0;   // albedo 0.07 -> 0.14 beside the meadow's 0.22: darker than the grass, no longer black
+const float LEAF_M = 0.12;
+vec3 leaf_cell(vec2 p) {
+	vec2 i = floor(p);
+	vec3 best = vec3(0.0, 0.0, 9.0);
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 c = i + vec2(float(x), float(y));
+			vec2 h = fract(sin(vec2(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)))) * 43758.5453);
+			vec2 v = p - c - h;
+			float a = h.x * 6.2832;
+			v = vec2(v.x * cos(a) + v.y * sin(a), (v.y * cos(a) - v.x * sin(a)) * 1.8);   // a leaf is longer than wide
+			float d = dot(v, v);
+			if (d < best.z) {
+				best = vec3(fract(h * 7.31) * 2.0 - 1.0, d);
+			}
+		}
+	}
+	return best;
+}
+vec3 leaf_dabs(vec3 p, vec3 n) {
+	vec3 w = abs(n);
+	if (w.x > w.y && w.x > w.z) { return leaf_cell(p.zy / LEAF_M); }
+	return w.y > w.z ? leaf_cell(p.xz / LEAF_M) : leaf_cell(p.xy / LEAF_M);
+}
 
 vec3 srgb(vec3 c) { return pow(c, vec3(2.2)); }
 float fr_ign(vec2 p) {
@@ -64,6 +96,8 @@ void vertex() {
 	dist = length(MODEL_MATRIX[3].xyz - CAMERA_POSITION_WORLD);
 	kind = UV2.y;
 	jitter = INSTANCE_CUSTOM.a;
+	op = VERTEX * vec3(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[1].xyz), length(MODEL_MATRIX[2].xyz));   // metres: an instance is scaled 2 to 6 times
+	on = NORMAL;
 	float gust = paint_gust(MODEL_MATRIX[3].xz, TIME);
 	// 1. trunk sway: bend grows with height squared (the lab's), a little more in the gust front
 	VERTEX.xz += wind_dir * fr_wind(MODEL_MATRIX[3].xyz, TIME) * 0.003 * VERTEX.y * VERTEX.y * (1.0 + 0.8 * gust);
@@ -107,21 +141,32 @@ void fragment() {
 	bool bark = kind > 0.5 || (kind < -1.5 && texture(leaf_tex, UV).r < 0.5);
 	vec3 mid; vec3 lit; vec3 shade;
 	if (bark) {
-		mid = texture(bark_tex, UV).rgb * BARK_TONE;
+		mid = texture_stored(texture(bark_tex, UV).rgb) * BARK_TONE;   // BARK_TONE was measured on Compatibility stills
 		lit = mid * vec3(1.45, 1.15, 0.85);
 		shade = mid * vec3(0.55, 0.5, 0.62);
 	} else if (pine) {
-		mid = srgb(vec3(0.10, 0.22, 0.14)); lit = srgb(vec3(0.30, 0.40, 0.18)); shade = srgb(vec3(0.04, 0.11, 0.09));
+		mid = srgb(vec3(0.10, 0.22, 0.14)); lit = srgb(vec3(0.30, 0.40, 0.18)); shade = srgb(vec3(0.075, 0.165, 0.115));   // the lab's (0.04, 0.11, 0.09) was black in the game's darker tone map
 	} else {
-		mid = mix(srgb(vec3(0.16, 0.30, 0.12)), srgb(vec3(0.26, 0.38, 0.12)), jitter); lit = mid * 1.6; shade = srgb(vec3(0.05, 0.14, 0.08));
+		mid = mix(srgb(vec3(0.16, 0.30, 0.12)), srgb(vec3(0.26, 0.38, 0.12)), jitter); lit = mid * 1.6; shade = srgb(vec3(0.10, 0.205, 0.095));   // was (0.05, 0.14, 0.08)
 	}
 	if (!bark) {
 		// slightly darker band just inside the outline (soft crown normal turns away from the eye)
 		vec3 n = normalize(NORMAL);
 		float fres = 1.0 - abs(dot(n, normalize(VIEW)));
 		float rim = smoothstep(0.50, 0.92, fres) * rim_dark;
+		if (kind > -1.5 && kind < -0.5) {
+			float near = 1.0 - smoothstep(0.35, 0.8, max(fwidth(op.x), max(fwidth(op.y), fwidth(op.z))) / LEAF_M);   // smaller than ~3 px a dab only shimmers
+			if (near > 0.0) {
+				vec3 leaf = leaf_dabs(op, on);
+				if (near > 0.5 && fres > 0.66 && leaf.z > 0.14) { discard; }   // the outline is leaves, not a ball
+				NORMAL = normalize(n + near * LEAF_TILT * (VIEW_MATRIX * vec4(leaf.x, 0.35, leaf.y, 0.0)).xyz);
+				float k = 1.0 - 0.45 * near * smoothstep(0.12, 0.5, leaf.z);   // the dark between leaves
+				mid *= k; lit *= k; shade *= k;
+			}
+		}
 		mid *= 1.0 - rim; lit *= 1.0 - rim; shade *= 1.0 - rim * 0.7;
 	}
+	if (kind < 0.5 && !bark) { mid *= CROWN_GAIN; lit *= CROWN_GAIN; }
 	float haze = (1.0 - exp(-dist * 0.0008)) * 0.7;
 	vec3 hz = vec3(0.29, 0.54, 0.62);
 	float lum = dot(mid, vec3(0.3, 0.59, 0.11));
@@ -138,7 +183,9 @@ void fragment() {
 	}
 	ALBEDO = vec3(1.0);
 	ROUGHNESS = 1.0;
-	EMISSION = c_mid * mix(vec3(dot(ambient_color, vec3(0.2126, 0.7152, 0.0722))), ambient_color, 0.5) * 24.0;   // night fill for trees and shrubs (the creature stage keeps its own lights)
+	vec3 seen = sqrt(c_mid);
+	EMISSION = mix(vec3(dot(seen, vec3(0.3, 0.59, 0.11))), seen, 0.4) * (bark ? 0.7 : 1.0) * mix(vec3(dot(ambient_color, vec3(0.2126, 0.7152, 0.0722))), ambient_color, 0.5) * 24.0;   // night fill for trees and shrubs (the creature stage keeps its own lights). sqrt: the colour as a screen shows it, so a dark crown keeps its shape at night; most of its chroma goes, as the meadow's does
+	EMISSION = from_screen(EMISSION);
 }
 
 // Painted three-value light: flat shade / mid / lit colours chosen in fragment(), banded here.

@@ -124,6 +124,33 @@ func layer():
 func mouth_world() -> Vector3:
 	return driver.layer._mouth_world if driver.layer != null else Vector3.ZERO
 
+## The drawn body from the tip of the tail to the nose, for a click (stage_ui.gd _long_foe): the occluders below leave both ends out. As it is posed now, not at rest: a guard's
+## tail swings, and the club at its end and the spikes are parts of their own that no ring of the body covers (guard_click_test.gd).
+var _part_meshes: Array = []
+func whole_body() -> Array:
+	if not (uses_module and "rest" in body and "rad" in body):
+		return occluders()
+	var out := []
+	var sk: Skeleton3D = body.skeleton
+	var k := 0
+	for i in body.rest.size():
+		while k < body.spine_bones.size() - 1 and int(body.bone_ring[k + 1]) <= i:
+			k += 1
+		var w: Vector3 = sk.global_transform * (sk.get_bone_global_pose(k) * (sk.get_bone_global_rest(k).affine_inverse() * (body.rest[i] as Vector3)))
+		out.append(Vector4(w.x, w.y, w.z, body.rad[i]))
+	if _part_meshes.is_empty():
+		for p: Dictionary in body.parts:
+			_part_meshes.append_array((p.node as Node3D).find_children("*", "MeshInstance3D", true, false))
+	for m in _part_meshes:
+		if not is_instance_valid(m) or not m.is_visible_in_tree():
+			continue
+		var box: AABB = m.global_transform * m.get_aabb()
+		var c := box.get_center()
+		var size := [box.size.x, box.size.y, box.size.z]
+		size.sort()
+		out.append(Vector4(c.x, c.y, c.z, float(size[1]) * 0.5))
+	return out
+
 # Up to 12 occluder spheres (x, y, z, r) in world space for the contact shadow.
 func occluders() -> Array:
 	var out := []

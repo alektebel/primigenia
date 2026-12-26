@@ -232,6 +232,7 @@
       "source": "procedural",
       "c_type": "CP4_HORN",
       "cosmetic": true,
+      "thorns": true,
       "illustrative_abilities": []
     },
     {

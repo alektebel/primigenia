@@ -6,6 +6,7 @@ extends RefCounted
 ## Bone deltas are local rotations about each bone's own Y (yaw), X (pitch) and Z (roll), applied after the
 ## rest rotation, exactly as loco_rig_adapter._bend_spine does.
 
+const LongTail := preload("res://creature/long_tail.gd")
 var n := 0
 var parent := PackedInt32Array()
 var rest_local: Array = []      # Transform3D per bone (relative to its parent; roots relative to the body)
@@ -102,8 +103,12 @@ func _build(c, desc: Dictionary, morph) -> void:
 		front = root_bone
 		hind = root_bone
 	# chains: strictly beyond the anchors
+	var jaw_bone := -1
+	if c.get("jaw_bone") != null:
+		jaw_bone = int(c.get("jaw_bone"))        # mouth v3: the jaw bone hangs off the head bone but is not part of the head chain
 	for b in range(front + 1, n):
-		head_chain.append(b)
+		if b != jaw_bone:
+			head_chain.append(b)
 	for b in range(hind - 1, -1, -1):
 		tail_chain.append(b)
 	head_limit = _limits(head_chain)
@@ -228,6 +233,7 @@ func _caps(c, desc: Dictionary, morph, legged: bool) -> void:
 	if has.call("mouths"): caps.append("mouth")
 	if tail_chain.size() > 0 and _chain_len(tail_chain) > 0.15 * length: caps.append("tail")
 	if hooks.has("tail"): caps.append("tail_weapon")
+	if LongTail.nodes_of(c.genome) > 0: caps.append("long_tail")   # a species with a long club tail lifts it to threaten (look only)
 	if hooks.has("arm"): caps.append("arms")
 	if hooks.has("wing"): caps.append("wings")
 	if hooks.has("lid"): caps.append("lids")

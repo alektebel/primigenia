@@ -82,7 +82,7 @@ func show_lineage(data: Dictionary, legacy: Dictionary = {}) -> void:
 					drift.append("%s %s → %s" % [axes[axis], previous_code[axis * 2], code[axis * 2]])
 		_label(col, " · ".join(drift) if not drift.is_empty() else "A new beginning" if previous_code == "" else "A familiar way of life", 14, Palette.COPPER)
 		previous_code = code
-		_label(col, str(g.name), 15, Palette.BONE)
+		_label(col, Session.shown_name(str(g.name)), 15, Palette.BONE)
 		var gained: Array = []
 		var lost: Array = []
 		var ids := Session.part_ids()

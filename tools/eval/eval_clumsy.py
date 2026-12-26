@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 BOTS = ["competent", "scout-far", "scout-mound", "dies-in-raid", "ignore-3000", "friend-first", "never-dash", "wrong-targets"]
-TASKS = ["egg_back", "friend", "recruit", "nest", "evolve"]
+TASKS = ["egg_back", "friend", "recruit", "nest", "evolve", "giant"]
 
 
 def run_chunk(bot, seeds, budget, godot, tmp):
@@ -96,8 +96,8 @@ def main():
         for r in rows:
             if r["finished"] != "1":
                 why = "lineage lost (three deaths)" if r["lost"] == "1" else ("model dead end: " + r["dead_end"] if r.get("dead_end", "none") != "none" else "budget used up")
-                fails.append("%s seed %s: not finished after %s ticks, %s; tasks done at egg_back=%s friend=%s recruit=%s nest=%s evolve=%s, deaths %s, eggs %s" % (
-                    b, r["seed"], r["ticks"], why, r["egg_back"], r["friend"], r["recruit"], r["nest"], r["evolve"], r["deaths"], r["eggs"]))
+                fails.append("%s seed %s: not finished after %s ticks, %s; tasks done at egg_back=%s friend=%s recruit=%s nest=%s evolve=%s giant=%s, deaths %s, eggs %s" % (
+                    b, r["seed"], r["ticks"], why, r["egg_back"], r["friend"], r["recruit"], r["nest"], r["evolve"], r["giant"], r["deaths"], r["eggs"]))
     lines.append("")
     lines.append("(a cell is the median tick over the runs that reached that task, with how many did)")
     lines.append("")

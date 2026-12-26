@@ -27,7 +27,8 @@ typedef struct {
 } CpSteerBody;
 
 enum { CP_GRIP_CLAW=1, CP_GRIP_ARM=2, CP_GRIP_CLING=4, CP_GRIP_LOW=8,
-       CP_GRIP_TAIL=16, CP_GRIP_HOOF=32 };
+       CP_GRIP_TAIL=16, CP_GRIP_HOOF=32,
+       CP_GRIP_THORNS=64 /* = CB_TRAIT_THORNS: no grip, a mark for the fights (A265.4) */ };
 float cp_stage_grip_deg(const CpCombatProfile *p,int legs);
 float cp_stage_grip_grade(const CpCombatProfile *p,int legs);
 int cp_stage_grip_project(const char *json,CpCombatProfile *p);

@@ -350,7 +350,25 @@ int cp_combat_foe_bite_windup(void);
  * There is no per-fighter raider flag (a new CpCombatCreature field would change the snapshot layout), so the stage marks the raider profile with this charge level
  * (cp_stage_raider_profile) and cp_combat_is_raider_profile() reads it. No wild species has charge above 1. */
 #define CB_RAIDER_CHARGE 5
+/* A265.4: a body that carries a part marked "thorns" in parts.json hurts what bites it. The mark is a bit of the profile's contact traits (grip_traits), set by the genome projection in C
+ * (stage_genome.c thorns_part) and taken off a species' authored body (cpore_world.cpp grip_profile): no field, no snapshot change. */
+#define CB_TRAIT_THORNS 64
+#define CB_THORNS_K 0.3f          /* of the bite it gave: STARTING VALUE (A265.4) */
+#define CB_THORNS_MIN 3.f         /* and never less than this: STARTING VALUE (A265.4) */
+#define CB_MOVE_THORNS (-2)       /* the move of its hit event: a = the spined body, b = the biter (-1 is a dash) */
+#ifndef CB_PT_GUARD_HIT_K
+#define CB_PT_GUARD_HIT_K 0.32f           /* A265.2: a guard's or the leader's hit on the pointer-mode player: at x1.0 one lunge took 51 of 100 hp and half of the first visits to the mound ended in death. STARTING VALUE: combat_pass_test.gd part=mound (a first-timer dies in 11 of 180 runs; 3 to 15 % is asked; 0.55 gave 59 of 180) */
+#endif
 int cp_combat_is_raider_profile(const CpCombatProfile *p);
+/* A265.1 (combat pass): the raiders' scout, the thief of the first fight, teaches the dodge. As a foe it only bites, and each bite is a long, clear warning: 15 ticks the first time in a
+ * fight, 10 after that (starting values, godot/game/tests/combat_pass_test.gd part=thief). A heavy bite or a dash through it lands but does not break the warning (the bite still
+ * comes), so there is always one bite to dodge. Its profile is a raider's with this radius, as FL1 marks it; no field is added. */
+#define CB_SCOUT_RADIUS_CM    42
+#define CB_SCOUT_FIRST_WINDUP 15
+#define CB_SCOUT_BITE_WINDUP  10
+int cp_combat_is_scout_profile(const CpCombatProfile *p);
+/* 1 until the scout has begun its first bite of this fight, and while any bite of its is on the way: the pack stands back that long */
+int cp_combat_scout_warns(const CpCombatCreature *c);
 /* A223 dev knob (clamped 0.1..5, default CB_FOE_BITE_DAMAGE): the damage factor of the same bite. Process-wide, not in the snapshot. */
 void cp_combat_set_foe_bite_damage(float k);
 float cp_combat_foe_bite_damage(void);
@@ -585,7 +603,7 @@ int   cp_combat_fo_band(const CpCombatWorld *w, int id);
 /* A232: the speed a pointer-mode fighter moves at this tick when it is outside every engaged foe's reach (0 when it is inside reach or has no foe) */
 float cp_combat_escape_speed(const CpCombatWorld *w, int id);
 /* start a dash of `level` toward the heading (hx,hy) (not both 0; the same int16 world direction as a heading order); a bite in its recovery is cancelled; refused while stunned or staggered
- * (CB_PT_DASH_HELPLESS), in a wind-up or active bite or already dashing (CB_PT_DASH_BUSY), or without pt_on (CB_PT_DASH_OFF); nothing changes on a refusal */
+ * (CB_PT_DASH_HELPLESS), already dashing (CB_PT_DASH_BUSY), or without pt_on (CB_PT_DASH_OFF); nothing changes on a refusal */
 int   cp_combat_pt_dash(CpCombatWorld *w, int id, int hx, int hy, int level);
 void  cp_combat_pt_dash_stop(CpCombatWorld *w, int id);        /* ends the dash where it stands (the stage uses it when the ground ends) */
 /* shift every combat coordinate by (-dx,-dy) metres (the stage re-centres the frame; whole metres keep the floats exact) */

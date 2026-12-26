@@ -249,7 +249,7 @@ func run(t) -> void:
 
 	# --- the defeat line, both languages
 	var row: Array = Strings.TABLE.get("pointer_defeat", [])
-	t.check(row.size() == 2 and str(row[0]).contains("You need to get stronger: befriend allies or grow before this fight.") and str(row[1]) != "", "the defeat line has an English and a Spanish string")
+	t.check(row.size() == 2 and str(row[0]).contains("Find friends first") and str(row[1]) != "", "the defeat line has an English and a Spanish string")
 
 
 	_dash_in_the_core(t)
@@ -357,6 +357,9 @@ func _dash_in_the_core(t) -> void:
 			quiet = quiet and ui.dash_refusal(str(ev.reason), int(sw.cur.tick))
 	t.check(rej == 1 and quiet, "a third dash with no charge is refused (%d refusals) and none would show a Blocked toast" % rej)
 	t.check(StageUI.new().dash_refusal("on_cooldown", 10) == false, "an on_cooldown refusal far from a dash is not hidden")
+	var asked := StageUI.new()
+	asked._dash_tick = 10
+	t.check(asked.dash_refusal("busy (cooldown)", 11) and not asked.dash_refusal("busy (cooldown)", 40), "a dash refused during a bite is quiet; the same words far from a dash are not")
 	# the pips refill from the real charges / refill: one charge back 16 ticks after the first spend
 	var refill_seen := false
 	var t_first := -1
@@ -725,9 +728,13 @@ func _calm_fx(t, moves: Array) -> void:
 	for i in 60:
 		fx._update_foes(1.0 / 60.0, isl, st, true)
 	t.check(mi.material_overlay == held, "and it stays for as long as it is open")
+	t.check(fx._foes[1].ring.alpha_target > 0.9 and absf(fx._foes[1].ring.radius_m / fx.OPEN_RING_K - fx._radius(st, 1)) < 1e-4, "a ring lies under it for as long as it is open")
+	for c in [[15, 0, true], [10, 0, true], [6, 0, false], [15, 2, false]]:
+		t.check(PointerFeel.warns_player({"team": 1, "alive": true, "phase": 1, "move": 0, "phase_length": c[0], "target": c[1]}, moves) == c[2], "a wind-up of %d ticks at %d shows the dodge picture: %s" % c)
 	fighter.open_ticks = 0
 	fx._update_foes(1.0 / 60.0, isl, st, true)
 	t.check(mi.material_overlay == null, "closed again: the tint is gone")
+	t.check(fx._foes[1].ring != null and fx._foes[1].ring.alpha_target == 0.0, "and the ring under it goes")
 	# the hit flash (80 ms, the layer's) wins while it runs, and the tint is not fought over
 	var layer := FakeLayer.new()
 	host.layer_obj = layer
@@ -742,12 +749,12 @@ func _calm_fx(t, moves: Array) -> void:
 	fx._update_friends(1.0 / 60.0, isl, st, true)
 	var shown := 0
 	for c in fx.get_children():
-		if c is MeshInstance3D and (c as MeshInstance3D).visible:
+		if c is MeshInstance3D and (c as MeshInstance3D).visible and not c.has_method("scale_to"):      # A265.1: the ring of an open foe is a moment, not a range
 			shown += 1
 	t.eq(shown, 0, "no ground mesh is visible during a fight with nothing aimed or dashed")
 	var meshes := 0
 	for c in fx.get_children():
-		if c is MeshInstance3D:
+		if c is MeshInstance3D and not c.has_method("scale_to"):
 			meshes += 1
 	t.eq(meshes, 2, "the fx node owns two meshes: the dash aim line and the dash streak (nothing else, no friends here)")
 	fx.free()
@@ -822,6 +829,9 @@ func _calm_ui(t) -> void:
 		ids2.append(int(r.id))
 	t.check(ids2.has(6), "outside a fight the idle hostile creature keeps its bar")
 	t.check(not fake.marker.text_off, "and the marker has its text again")
+	fake.info_card.up = true
+	su._update_bars(state)
+	t.check(fake.marker.text_off, "with the info card up the marker is chevrons only: the card has the name")
 	su.free()
 	for n in [fake.marker, fake.veil, fake]:
 		n.free()
@@ -922,7 +932,13 @@ class FakeBars extends RefCounted:
 	func set_creatures(rows: Array) -> void:
 		last_rows = rows
 
+class FakeInfoCard extends RefCounted:
+	var up := false
+	func active() -> bool:
+		return up
+
 class FakeGameUI extends CanvasLayer:
+	var info_card := FakeInfoCard.new()
 	var bars := FakeBars.new()
 	var marker := TargetMarker.new()
 	var veil := Veil.new()
@@ -957,8 +973,8 @@ func _defeat_and_strength(t) -> void:
 	var lang_was = Game.settings.get("language", "")
 	Game.settings["language"] = "en"
 	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(alone)), "They were three against you: befriend allies first", "English alone line")
-	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(strong)), "It hits for much more than your bite: grow first", "English hit line")
-	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(nodash)), "You never dashed out: right click to escape", "English dash line")
+	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(strong)), "It hits much harder than you: find friends first", "English hit line")
+	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(nodash)), "You never dodged (right click)", "English dash line")
 	t.eq(PointerFeel.defeat_text(PointerFeel.defeat_reason(close)), "Close: it had 12 % health left", "English close line")
 	Game.settings["language"] = "es"
 	for c in [close, alone, strong, nodash, base]:
@@ -983,10 +999,10 @@ func _defeat_and_strength(t) -> void:
 	for k in ["even", "tough", "deadly"]:
 		var row: Array = Strings.TABLE.get("pointer_strength_" + k, [])
 		t.check(row.size() == 2 and str(row[0]) != "" and str(row[1]) != "", "strength word '%s' exists in both languages" % k)
-	for k in ["pointer_open", "pointer_gave_up", "pointer_defeat_close", "pointer_defeat_alone", "pointer_defeat_hit", "pointer_defeat_dash"]:
+	for k in ["pointer_gave_up", "pointer_defeat_close", "pointer_defeat_alone", "pointer_defeat_hit", "pointer_defeat_dash"]:
 		var row2: Array = Strings.TABLE.get(k, [])
 		t.check(row2.size() == 2 and str(row2[0]) != "" and str(row2[1]) != "", "string %s exists in both languages" % k)
-	t.eq(Strings.TABLE.pointer_open[1], "ABIERTO", "OPEN is ABIERTO in Spanish")
+	t.check(not Strings.TABLE.has("pointer_open"), "no word says a foe is open (A265.1): its stagger, a ring and a sound do")
 
 # the core moves the bodies on a hit; the visual samples of the bridge states never jump (no snap)
 func _knockback_follows(t) -> void:

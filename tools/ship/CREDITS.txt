@@ -222,4 +222,36 @@ http://n2t.net/ark:/65665/37588e26d-da72-47d9-adbb-260285b91010
 Fauces (round 2) — derived upper-jaw cross-sections of a dog cranium: NIH 3D
 model 3DPX-000282 (3D Systems / NIH 3D Print Exchange), public domain.
 Boar tusk curvature was measured on the Smithsonian NMNH babirusa mandible
-(Babyrousa babyrussa, USNM 218066, CC0 1.0); no mesh is shipped.
+(Babyrousa celebensis, USNM 218066, CC0 1.0); no mesh is shipped.
+
+Zanco (posture, head and beak) — proportions measured on "Grey Heron – Standing
+Rigged Bird" by Pigcraft (https://sketchfab.com/s8819296), CC BY 4.0
+(http://creativecommons.org/licenses/by/4.0/),
+https://sketchfab.com/3d-models/grey-heron-standing-rigged-bird-0b1f566f0caf4522ad3c87fa5bbb275e
+The head outline (side and top) in godot/creature/beak.gd was read from the same model.
+Only measurements were taken; no mesh or texture is shipped.
+
+Creature skulls and jaws - the heads are built by our own code from proportions (depths, widths, heights, angles) measured on the models below.
+Only numbers were taken; no mesh or texture of them is shipped. Changes: measured, scaled and adjusted to each creature.
+
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/):
+- "Lion Skull" by Auckland Museum (skull outline),
+  https://sketchfab.com/3d-models/lion-skull-c2016a3161954a00be97929750d55174
+- "Brown Hyena Skull" by University of Dundee Museum Collections (skull outline and lower jaw),
+  https://sketchfab.com/3d-models/brown-hyena-skull-db5a9af4646344c3b69fb6cad5a7a2b2
+- "Horse Skeleton" by Diego Luján García (skull outline and lower jaw),
+  https://sketchfab.com/3d-models/horse-skeleton-eaca504567604e879b8ab2cf2763025e
+- "Tyrannosaurus Rex.Skull and jaw." by ramon.gonzalez.cabrera (lower jaw),
+  https://sketchfab.com/3d-models/tyrannosaurus-rexskull-and-jaw-8ead7e1ec1c5401ba8cbc06727d6e7e8
+- "Lowpoly Animal Skulls - 1" by Loïc Norgeot, made from originals in the collection of UVic Libraries (skull outlines of the
+  bear, moose, young elk and beaver; lower jaw of the bear),
+  https://sketchfab.com/3d-models/lowpoly-animal-skulls-1-2938b8237531482d9750ce2717fbe099
+- "Purussaurus" by Wenac 2.0 (skull outline),
+  https://sketchfab.com/3d-models/purussaurus-6afa382e554a4118a16ee3201057aaac
+
+CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/):
+- Smithsonian Institution, National Museum of Natural History: Gorilla cranium USNM 574138; Papio hamadryas mandible USNM A49732;
+  Babyrousa celebensis mandible USNM 218066; Varanus komodoensis mandible USNM 101444
+- "Cave Bear Skull Animation" by Digital Atlas of Ancient Life (lower jaw depth),
+  https://sketchfab.com/3d-models/cave-bear-skull-animation-6aeccf197f124b259a6d12a12e632972
+- Archaeotherium mortoni skull, Wikimedia Commons

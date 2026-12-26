@@ -4,8 +4,10 @@ extends Node3D
 #   - the dash streak (a ribbon at body height) while the dash runs,
 #   - two dash pips in the HUD (bottom left, above the stamina line) that fill with `charges`, the next one growing with `refill`,
 #   - the foes read from their own bodies: one short warm flash when a wind-up starts, a pale tint held while a foe is open (pointer-calm; nothing on the ground),
+#   - A265.1: a ring under a foe that opens: it closes on the foe once and stays until the foe recovers (it took the place of the word "OPEN"),
+#   - A265.1: a mouse with its right button lit beside the player while a thief warns, until the player has dodged a bite once (setting dodge_known),
 #   - friends: a thin line to the foe a friend was ordered onto, shown for 0.6 s after it takes or changes a target, then faded; "z z" / "!" marks.
-# A238: no ground mark shows an attack's range any more (no foe wedge, no foe or target ring, no charge ring, no open ring, no pips on the ground).
+# A238: no ground mark shows an attack's range (no foe wedge, no charge ring, no pips on the ground). The ring of an open foe came back with A265.1: it is a moment, not a range.
 # Everything fades with ease-out and never starts from scale 0 (UI motion rules); nothing animates on a keyboard action.
 
 const PointerFight := preload("res://game/player/pointer_fight.gd")
@@ -20,12 +22,19 @@ const HOT := Color(1.0, 0.86, 0.45)
 const EMPTY := Color(0.30, 0.26, 0.24)
 const STREAK_FADE_S := 0.25         # the dash streak fades out ease-out in this long once the dash ends
 const SHAKE_S := 0.15               # the pips' sideways shake of a refused dash
+const GroundMark := preload("res://game/island/ground_mark.gd")
+const Strip := preload("res://ui/tutorial_strip.gd")
+const OPEN_RING_K := 1.5             # the ring of an open foe, times its hit circle: STARTING VALUE
+const OPEN_RING_FROM := 1.5          # it closes from this many times its size (ease-out, 0.2 s)
+const DODGE_PIC_K := 2.0             # the dodge picture, times the mouse of the tutorial strip (20 x 29 u): STARTING VALUE
+const DODGE_PIC_X := 90.0            # u to the right of the middle of the body
 const ImpactFx := preload("res://actions/impact_fx.gd")
 
 var _line: MeshInstance3D
 var _streak: MeshInstance3D
 var _hud: CanvasLayer
 var _pips: DashPips
+var _dodge: DodgePicture
 var _streak_from := Vector2.ZERO     # the dash's path so far (world x, z), from the core's dash_from / dash_to of every tick that moved it
 var _streak_to := Vector2.ZERO
 var _streak_a := 0.0
@@ -44,6 +53,34 @@ func _ready() -> void:
 	add_child(_hud)
 	_pips = DashPips.new()
 	_hud.add_child(_pips)
+	_dodge = DodgePicture.new()
+	_hud.add_child(_dodge)
+
+## The dodge control, drawn: a mouse with its right button lit, beside the player.
+class DodgePicture extends Control:
+	var alpha := 0.0
+	var at := Vector2.ZERO
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		visible = false
+	func _draw() -> void:
+		draw_set_transform(at, 0.0, Vector2.ONE * DODGE_PIC_K)
+		Strip.draw_mouse(self, Vector2.ZERO, "right", Style.ease_out(alpha))
+
+func _update_dodge(dt: float, island: Node3D, ui, st: Dictionary, fight: bool) -> void:
+	var want: bool = fight and not bool(Game.settings.get("dodge_known", false)) and int(st.get("respawn_ticks", 0)) == 0 \
+		and st.combat.fighters.any(func(f): return PointerFeel.warns_player(f, _moves))
+	_dodge.alpha = approach(_dodge.alpha, 1.0 if want else 0.0, dt)
+	_dodge.visible = _dodge.alpha > 0.01
+	var cam: Camera3D = Game.camera
+	if not _dodge.visible or cam == null:
+		return
+	var h = island.hosts.get(0)
+	var mid: Vector3 = island.player_pos + Vector3.UP * (h.height() * 0.6 if h != null else 0.8)
+	if not cam.is_position_behind(mid):
+		_dodge.at = cam.unproject_position(mid) + Vector2(Style.u(DODGE_PIC_X), 0.0)
+	_dodge.queue_redraw()
 
 ## The two dash pips: small discs in the HUD, bottom left above the stamina line. Full = a charge, the next one fills with the refill; a refused dash shakes them sideways.
 class DashPips extends Control:
@@ -155,6 +192,7 @@ func update(dt: float, island: Node3D, ui) -> void:
 			fighter = f
 			break
 	_update_foes(dt, island, st, fight)
+	_update_dodge(dt, island, ui, st, fight)
 	_update_friends(dt, island, st, fight)
 	# dash line
 	var down: bool = pf.right_down
@@ -230,10 +268,13 @@ func _update_foes(dt: float, island: Node3D, st: Dictionary, fight: bool) -> voi
 			slot.flash = maxf(float(slot.flash) - dt, 0.0)
 			var tint := PointerFeel.foe_tint(float(slot.flash), int(f.get("open_ticks", 0)) > 0)
 			_apply_tint(island.hosts.get(id), slot, tint)
+			_open_ring(island, st, id, slot, int(f.get("open_ticks", 0)) > 0)
 	for id in _foes.keys():
 		if not seen.has(id):
 			var gone: Dictionary = _foes[id]
 			_apply_tint(island.hosts.get(id), gone, Color(0, 0, 0, 0))
+			if gone.ring != null:
+				gone.ring.fade_out(FADE_S, true)
 			_foes.erase(id)
 
 func _foe_slot(id: int) -> Dictionary:
@@ -242,8 +283,30 @@ func _foe_slot(id: int) -> Dictionary:
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		mat.albedo_color = Color(1, 1, 1, 0)
-		_foes[id] = {"phase": 0, "flash": 0.0, "mat": mat, "meshes": [], "on": false}
+		_foes[id] = {"phase": 0, "flash": 0.0, "mat": mat, "meshes": [], "on": false, "ring": null, "open": false}
 	return _foes[id]
+
+func _open_ring(island: Node3D, st: Dictionary, id: int, slot: Dictionary, opened: bool) -> void:
+	if opened and slot.ring == null:
+		var m := GroundMark.new()
+		add_child(m)
+		m.set_style(0, PointerFeel.OPEN_GOLD)
+		m.set_param("frac", 1.0)
+		m.width_px = 4.0
+		slot.ring = m
+	if slot.ring == null:
+		return
+	var at = _foe_pos(island, st, id)
+	if at != null and (opened or slot.ring.alpha > 0.01):
+		slot.ring.radius_m = _radius(st, id) * OPEN_RING_K
+		slot.ring.place(at, slot.ring.radius_m * OPEN_RING_FROM * 1.15)
+	if opened and not bool(slot.open):
+		slot.ring.scale_mul = OPEN_RING_FROM
+		slot.ring.scale_to(1.0, 0.2)
+		slot.ring.fade_in(0.1)
+	elif not opened and bool(slot.open):
+		slot.ring.fade_out(FADE_S)
+	slot.open = opened
 
 func _apply_tint(host: Variant, slot: Dictionary, tint: Color) -> void:
 	var mat: StandardMaterial3D = slot.mat

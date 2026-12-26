@@ -179,7 +179,7 @@ static func collect(tree: SceneTree, with_git := true) -> Dictionary:
 		ents = st.cur.get("entities", [])
 		fighting = int(st.cur.get("active", -1)) >= 0
 		out["tick"] = int(st.cur.tick)
-		out["hour"] = snappedf(fposmod(float(st.cur.tick), 12000.0) / 500.0, 0.01)
+		out["hour"] = snappedf(float(st.cur.get("day", {}).get("hour", fposmod(float(st.cur.tick), 12000.0) / 500.0)), 0.01)      # the world's clock: a new game starts at 10:00, not at tick 0
 		out["paused"] = bool(st.paused)
 		out["timescale"] = st.timescale
 		if not ents.is_empty():

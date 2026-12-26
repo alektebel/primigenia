@@ -10,6 +10,11 @@ const WaterLook := preload("res://game/island/water_look.gd")
 const DX := [1, 1, 0, -1, -1, -1, 0, 1]
 const DY := [0, 1, 1, 1, 0, -1, -1, -1]
 const LIFT := 0.12
+## Where a channel meets a pond the ribbon goes on into it and fades: the pond's soft edge (pond_edge.gdshaderinc) draws back from the cell border,
+## and the stream would end in a straight cut on dry ground. Starting values, judged on the valley pond (docs/evidence/alpha-candidate-4/charca*.jpg).
+const TAIL := 3.5        # m past the last river cell
+const TAIL_STEP := 0.5   # m between its points, so the strip follows the bank down
+const TAIL_FADE := 3.0   # m: the last part fades out
 
 var mesh_instance: MeshInstance3D
 var tier := 2                    # terrain tier (WorldLight)
@@ -62,6 +67,18 @@ static func chains(data) -> Array:
 static func width_for(area_m2: float) -> float:
 	return maxf(2.6, 1.0 + 0.012 * sqrt(area_m2))
 
+## The direction from river cell k to the pond it touches (within 2 cells), or ZERO.
+static func pond_dir(data, k: int) -> Vector2:
+	var x: int = k % data.n
+	var y: int = k / data.n
+	var sum := Vector2.ZERO
+	for j in range(maxi(y - 2, 0), mini(y + 3, data.n)):
+		for i in range(maxi(x - 2, 0), mini(x + 3, data.n)):
+			var c: int = j * data.n + i
+			if data.is_pond(c) and data.river[c] & 3 == 0:
+				sum += Vector2(i - x, j - y)
+	return sum.normalized()
+
 ## `chains_in`: the channels when already computed (worker thread, see island.gd).
 func build(data, chains_in = null) -> void:
 	if data.river.size() != data.n * data.n:
@@ -94,10 +111,31 @@ func build(data, chains_in = null) -> void:
 			px = sx
 			pz = sz
 			py = sy
+		# The ends that touch a pond get a tail into it: the last cell again, moved on (its colour is the cell's, `tail` its alpha).
+		var ks: PackedInt32Array = chain.duplicate()
+		var fade := PackedFloat32Array()
+		fade.resize(m)
+		fade.fill(1.0)
+		for at_end in [true, false]:
+			var e: int = m - 1 if at_end else 0
+			var dir := pond_dir(data, chain[chain.size() - 1 if at_end else 0])
+			if dir == Vector2.ZERO:
+				continue
+			var from := Vector2(px[e], pz[e])
+			var level: float = py[e]
+			for s in range(1, int(TAIL / TAIL_STEP) + 1):
+				var p := from + dir * s * TAIL_STEP
+				var at: int = px.size() if at_end else 0
+				px.insert(at, p.x)
+				pz.insert(at, p.y)
+				py.insert(at, level)
+				ks.insert(at, ks[ks.size() - 1 if at_end else 0])
+				fade.insert(at, clampf((TAIL - s * TAIL_STEP) / TAIL_FADE, 0.0, 1.0))
+			m = px.size()
 		var base := verts.size()
 		var along := 0.0
 		for q in m:
-			var k: int = chain[q]
+			var k: int = ks[q]
 			var q0 := maxi(q - 1, 0)
 			var q1 := mini(q + 1, m - 1)
 			var tx: float = px[q1] - px[q0]
@@ -112,7 +150,7 @@ func build(data, chains_in = null) -> void:
 				along += Vector2(px[q] - px[q - 1], pz[q] - pz[q - 1]).length()
 			var cls: float = float(data.river[k] & 3) / 3.0
 			var lg := clampf((log(maxf(area, 1.0)) / log(10.0) - 4.4) / 2.4, 0.0, 1.0)
-			var c := Color(cls, clampf(drop, 0.0, 1.0), lg, 1.0)
+			var c := Color(cls, clampf(drop, 0.0, 1.0), lg, fade[q])
 			verts.append(Vector3(px[q] - tz * half, py[q] + LIFT, pz[q] + tx * half))
 			verts.append(Vector3(px[q] + tz * half, py[q] + LIFT, pz[q] - tx * half))
 			uvs.append(Vector2(along / 4.0, -1.0))

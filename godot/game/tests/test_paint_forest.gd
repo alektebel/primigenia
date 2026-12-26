@@ -53,21 +53,25 @@ func run(t) -> void:
 					total += 1
 					var p := Vector2(buf[i + 3], buf[i + 11])
 					# Floating check (owner note 155114, "so this can't happen without us knowing"): the lowest vertex of the mesh instance in the world.
-					var bottom: float = buf[i + 7] + (PaintForest.S1_BOTTOM[int(key.split(":")[1])] * buf[i + 5] if arch == "S1" else 0.0)
-					var gap: float = bottom - data.visual_ground(p.x, p.y)
-					worst_gap[arch] = maxf(float(worst_gap.get(arch, -1e9)), gap)
-					var half := Vector2(buf[i], buf[i + 2]).length() * (PaintForest.S1_HALF if arch == "S1" else 0.5)
-					var low := 1e9
+					var at := Transform3D(Basis(Vector3(buf[i], buf[i + 4], buf[i + 8]), Vector3(buf[i + 1], buf[i + 5], buf[i + 9]), Vector3(buf[i + 2], buf[i + 6], buf[i + 10])), Vector3(buf[i + 3], buf[i + 7], buf[i + 11]))
+					# the lowest point of the mesh's axis (a bush lies along its slope), and the ground under it
+					var foot := at * Vector3(0.0, PaintForest.S1_BOTTOM[int(key.split(":")[1])] if arch == "S1" else 0.0, 0.0)
+					worst_gap[arch] = maxf(float(worst_gap.get(arch, -1e9)), foot.y - data.visual_ground(foot.x, foot.z))
+					var half := at.basis.x.length() * (PaintForest.S1_HALF if arch == "S1" else 0.5)
+					var hang := -1e9
 					for q in 6:
 						var qa := q * TAU / 6.0
-						low = minf(low, data.visual_ground(p.x + cos(qa) * half * 0.35, p.y + sin(qa) * half * 0.35))
-					worst_foot[arch] = maxf(float(worst_foot.get(arch, -1e9)), bottom - low)
+						var rim := foot + at.basis.orthonormalized() * Vector3(cos(qa), 0.0, sin(qa)) * half * 0.35
+						hang = maxf(hang, rim.y - data.visual_ground(rim.x, rim.z))
+					worst_foot[arch] = maxf(float(worst_foot.get(arch, -1e9)), hang)
 					if p.length() < 15.0:
 						inside += 1
 					for name in marks:
 						if p.distance_to(marks[name]) < (20.0 if name == "Pass guard" else 12.0):
 							inside += 1
 					for name in meta.features:
+						if int(meta.features[name].kind) == Landmarks.RANGE:
+							continue
 						var pts: Array = meta.features[name].points
 						for q in range(1, pts.size()):
 							if _seg(p, Vector2(pts[q - 1].x, pts[q - 1].z), Vector2(pts[q].x, pts[q].z)) < 4.0:
@@ -75,7 +79,7 @@ func run(t) -> void:
 					if absf(p.x) < 10.0 and p.y < -150.0:
 						corridor += 1
 					var r := p.length()
-					if r < 93.0 or r > 265.0:
+					if r < 26.0 or r > 232.0:
 						out_of_ring += 1
 					var n: Vector3 = data.normal(p.x, p.y)
 					if rad_to_deg(acos(n.y)) > PaintForest.MAX_SLOPE_DEG + 0.01:

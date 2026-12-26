@@ -458,23 +458,26 @@ static void dash_charges(void){
 }
 /* 12. stage: a dash in a bite's recovery cancels it, in its wind-up is refused; the auto-bite is suspended during the dash and resumes on the kept target */
 static void dash_order_interplay(void){
-    mk(&w,1,ESPINODO,3.2f,1,0,5);
-    engage(&w,1,8);
-    int windup_refused=0,recovery_taken=0,bites_before=0;
-    for(int t=0;t<80&&!recovery_taken;t++){
-        const CpCombatCreature *pc=&w.combat.c[0];
-        if(pc->move==CB_BITE&&pc->phase==CB_PH_WINDUP&&!windup_refused){CpStageInput d=dashin(-32767,0,3);assert(cp_stage_order(&w,&d)==CP_STAGE_ERR_BUSY&&!cp_combat_pt_dashing(pc));windup_refused=1;}
-        if(pc->move==CB_BITE&&pc->phase==CB_PH_RECOVERY&&windup_refused){
-            assert(w.pt.target==1&&w.pt.repeat);
-            CpStageInput d=dashin(-32767,0,3);
-            assert(cp_stage_order(&w,&d)==0);
-            assert(w.combat.c[0].move==CB_MOVE_NONE&&cp_combat_pt_dashing(&w.combat.c[0])&&w.combat.c[0].verb==CB_V_IDLE);   /* the recovery is gone, its order spent */
-            recovery_taken=1;break;
+    const int phase[3]={CB_PH_WINDUP,CB_PH_ACTIVE,CB_PH_RECOVERY};
+    int taken=0,bites_before=0;
+    for(int k=0;k<3;k++){   /* AL-23: whatever phase its own bite is in, the dash comes at once */
+        mk(&w,1,ESPINODO,3.2f,1,0,5);
+        engage(&w,1,8);
+        bites_before=0;
+        for(int t=0;t<80;t++){
+            const CpCombatCreature *pc=&w.combat.c[0];
+            if(pc->move==CB_BITE&&pc->phase==phase[k]){
+                assert(w.pt.target==1&&w.pt.repeat);
+                CpStageInput d=dashin(-32767,0,3);
+                assert(cp_stage_order(&w,&d)==0);
+                assert(w.combat.c[0].move==CB_MOVE_NONE&&cp_combat_pt_dashing(&w.combat.c[0])&&w.combat.c[0].verb==CB_V_IDLE);   /* the bite is gone, its order spent */
+                taken|=1<<k;break;
+            }
+            stepw(&w,NULL);
+            if(w.pt.bite_cd==CP_PT_BITE_TICKS)bites_before++;   /* a bite began this tick */
         }
-        stepw(&w,NULL);
-        if(w.pt.bite_cd==CP_PT_BITE_TICKS)bites_before++;   /* a bite began this tick */
     }
-    assert(windup_refused&&recovery_taken);
+    assert(taken==7);
     /* during the dash no bite starts, the kept target stays; afterwards the bites go on at the same foe */
     int in_dash=0,bite_in_dash=0,resumed=0,after=0;
     for(int t=0;t<80;t++){
@@ -485,7 +488,7 @@ static void dash_order_interplay(void){
     }
     printf("  dash and the auto-bite: %d bites before, dash ticks %d (bites started inside: %d), %d bites started in the next %d ticks on the kept target %d\n",bites_before,in_dash,bite_in_dash,resumed,after,w.pt.target);
     assert(in_dash>=3&&bite_in_dash==0&&resumed>=2&&w.pt.target==1&&w.pt.repeat);
-    PASS("dash: refused in a bite's wind-up, cancels a bite's recovery; the auto-bite pauses for the dash and resumes on the kept target");
+    PASS("dash: cancels a bite in its wind-up, its strike and its recovery; the auto-bite pauses for the dash and resumes on the kept target");
 }
 /* 13. stage: a dash toward the sea stops on land (a FIELD island: land west of x=0, sea east) */
 static void dash_sea(void){

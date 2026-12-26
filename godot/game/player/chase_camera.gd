@@ -91,9 +91,8 @@ func shake_offset(clock: float) -> Vector3:
 func shake_roll(clock: float) -> float:
 	return deg_to_rad(SHAKE_DEG) * shake_amount() * (sin(clock * 41.0 + 0.9) * 0.6 + sin(clock * 23.0 + 1.7) * 0.4)
 # Lock-on (faceoff-4, A164): in a fight the view goes behind the player on the line to the foe, LOCK_SIDE to one side, and frames both.
-# Ease-out (first order, 95 % in about 0.25 s), back to the free camera when the fight ends. The mouse still orbits (`lock_off`).
+# Eased (LOCK_SPRING, 92 % in 0.25 s), back to the free camera when the fight ends. The mouse still orbits (`lock_off`).
 const LOCK_SIDE := 0.4363           # rad (25 deg) off the player-foe line
-const LOCK_TAU := 0.08              # s: the blend closes 1/e of its error in this time (95 % at 0.24 s: UI motion rule, at most 250 ms)
 const LOCK_LINE_TAU := 0.12         # s: the foe-line smoothing (a foe that snaps its position does not shake the view)
 const LOCK_PITCH := 0.2269          # rad (13 deg): the least elevation in a lock, so the foe is not hidden behind the player
 const LOCK_FIT := 0.8               # both fighters stay inside this share of the half frame width (the brief: the middle 80 %)
@@ -102,7 +101,31 @@ var lock_blend := 0.0               # 0 free camera .. 1 locked (eased)
 var lock_off := 0.0                 # the player's orbit around the locked view (rad)
 var lock_line := 0.0                # smoothed yaw of the camera-behind-player direction (atan2(player - foe))
 var _lock_side := 1.0
+var _lock_vel := 0.0                # 1/s: speed of lock_blend
+const LOCK_SPRING := 17.0           # 1/s: critically damped, 92 % in 250 ms like the old curve, but it starts from rest: the biggest camera step of a fight's start is halved (fight_frame_test)
+# review-feel F1: the framing of a fight. With `fight_ref` set (the island: the boom of its own automatic view) a locked fight comes in until the foe's body is FIGHT_SHARE of the
+# screen height, never nearer than both fighters fit. A zoom the player chose counts: twice as far as the automatic view stays twice as far in the fight.
+const FIGHT_SHARE := 0.22           # STARTING VALUE: of the screen height (it was 7.5 %); fight_frame_test checks the size on seeds 1, 7, 42
+const FIGHT_PITCH := 0.42           # rad (24 deg), STARTING VALUE: over the grass and the backs of your own (a lock alone: LOCK_PITCH)
+const FIGHT_FOV := 60.0             # degrees, STARTING VALUE: the valley's automatic 85 makes a body 4 m away small and the player in front of it huge
+const FIGHT_AIM := 1.0              # the look-at point, in heights of the mean of both bodies (outside this framing: 1.5 of the player's, over their heads)
+var panel_l := 0.0                 # share of the frame's width that the left and right panels cover (island.gd): a fight is centred on what is left between them
+var panel_r := 0.0
+var fight_ref := 0.0                # m; 0 = today's framing
+var fight_auto_fov := 0.0           # the automatic field of view: only that one narrows in a fight, a field of view the player set stays
+var family: Array = []              # Vector3(x, height, z) of the player's own near the fight: the view takes the side, then the elevation, from which they do not hide the foe
+const FAMILY_R := 0.7               # m: half the width of one of them across the line of sight (STARTING VALUE, fight_frame_test 'covered')
 var _lock_active := false
+# A266.3: in a fight the view never swings: its yaw goes at most FIGHT_TURN, the aim within the frame FIGHT_AIM_TURN, together under 40 degrees a second. What that leaves out of
+# the frame is brought back by a longer boom (lock_fit_boom), and what hides the player by a higher view (_covered). The player's own orbit is not held back.
+const FIGHT_TURN := 0.5585          # rad/s (32 deg/s): STARTING VALUE, fight_camera_test.gd (it reached 120 deg/s, hostile review 2)
+const FIGHT_AIM_TURN := 0.1222      # rad/s (7 deg/s): STARTING VALUE, the same test
+const FIGHT_LIFTS := [0.12, 0.25, 0.4, 0.58, 0.8, 0.95]     # rad: a fight against the mound's wall needs more than LIFT_STEPS
+const FIGHT_LIFT_TAU := 0.08        # s: STARTING VALUE: the player is hidden 0.3 s at the most
+var _fit := 0.0                     # m: the boom that holds both fighters in the frame, eased
+const FIGHT_AHEAD := 0.35           # s: the turn to come is looked at too, so the view is up before the wall is in it
+var _aim_off := 0.0                 # rad: how far the aim is turned from the line of the boom
+var _aim_held := false
 # Occlusion (CameraOccluders: tree trunks, bushes, rocks as cheap proxies; null = terrain only)
 var occluders = null
 var legacy := false            # test switch: the terrain-only, instantly shortened boom of before T4 (the before numbers of the camera test)
@@ -268,6 +291,7 @@ func reset_behind() -> void:
 # player: {x, z, yaw, speed}; enemy: {x, z} or null. Returns {position, target, yaw, pitch, distance, actual_distance}.
 func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float = 1.6) -> Dictionary:
 	_clock += dt
+	var yaw_was := view_yaw             # with the player's own orbit of this frame in it (orbit())
 	var moving: bool = float(player.speed) > 0.4
 	_stay = free_orbit or follow_mode == FOLLOW_STAYS or (follow_mode == FOLLOW_RUNNING and not (float(player.speed) > RUN_SHARE * top_speed or fighting or fight_blend > 0.3))
 	if moving and not orbit_active and not _stay:
@@ -281,11 +305,15 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 		if not _lock_active:
 			lock_line = line
 			_lock_side = 1.0 if wrapf(yaw - line, -PI, PI) >= 0.0 else -1.0       # the side the free view is already on: no swing through the line
+			if fight_ref > 0.0 and _family_in_view(enemy, line + _lock_side * LOCK_SIDE, FIGHT_PITCH) > _family_in_view(enemy, line - _lock_side * LOCK_SIDE, FIGHT_PITCH):
+				_lock_side = -_lock_side
 			lock_off = 0.0
 		else:
 			lock_line = lock_line + wrapf(line - lock_line, -PI, PI) * (1.0 - exp(-dt / LOCK_LINE_TAU) if dt > 0.0 else 1.0)
+	if _lock_active and not lock_now and fight_ref > 0.0:
+		yaw = view_yaw                    # the fight is over: the view stays where it is, and the free camera goes on from there
 	_lock_active = lock_now
-	lock_blend = lerpf(lock_blend, 1.0 if lock_now else 0.0, 1.0 - exp(-dt / LOCK_TAU) if dt > 0.0 else 1.0)
+	_ease_lock(1.0 if lock_now else 0.0, dt)
 	if not lock_now and lock_blend < 0.002:
 		lock_blend = 0.0
 		lock_off = 0.0
@@ -321,7 +349,7 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 	look_pitch = clampf(base_pitch + orbit_pitch, LOOK_MIN, MAX_PITCH)
 	pitch = maxf(look_pitch, FLOOR_PITCH)
 	if lock_blend > 0.0:
-		var lp := lerpf(pitch, maxf(pitch, LOCK_PITCH), lock_blend)
+		var lp := lerpf(pitch, maxf(pitch, _lock_pitch()), lock_blend)
 		if look_pitch >= pitch - 1e-4:
 			look_pitch = lp         # the aim stays on the creature (not when the player looks at the sky)
 		pitch = lp
@@ -343,6 +371,8 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 	if lock_blend > 0.0:
 		var goal := lock_line + _lock_side * LOCK_SIDE + lock_off
 		view_yaw = yaw + wrapf(goal - yaw, -PI, PI) * lock_blend
+		if dt > 0.0 and fight_ref > 0.0:
+			view_yaw = yaw_was + clampf(wrapf(view_yaw - yaw_was, -PI, PI), -FIGHT_TURN * dt, FIGHT_TURN * dt)
 	else:
 		view_yaw = yaw + (0.0 if _stay else fight_blend * 0.85)       # a fight turns the view only in a returning mode
 	var desired := distance * (1.25 if aspect < 0.7 else 1.0)
@@ -352,6 +382,8 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 	_prev_speed = float(player.speed)
 	_burst_k = lerpf(_burst_k, clampf((accel_p - 1.5) / 3.0, 0.0, 1.0) if kick else 0.0, 1.0 - exp(-dt / 0.15) if dt > 0.0 else 1.0)
 	fov_add = KICK_FOV * _kick_k + BURST_FOV * _burst_k - 8.0 * smoothstep(0.7, 1.0, z)       # a flatter, map-like view at the far end
+	if fight_ref > 0.0 and is_equal_approx(fov_base, fight_auto_fov):
+		fov_add -= maxf(fov_base - FIGHT_FOV, 0.0) * lock_blend
 	desired *= 1.0 + KICK_BOOM * _kick_k
 	if not _stay:
 		desired *= 1.0 + 0.6 * _air_k             # flight pulls the view back and widens it in a dive, only in a returning mode (the look-at still follows the flyer)
@@ -365,6 +397,9 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 		desired = maxf(desired + sep * 0.6, (sep / 2.0 + h * 1.5) / sin(half_fov * 0.85))
 		if lock_now:
 			desired = maxf(desired, lock_fit_boom(tgt, player, enemy, view_yaw, maxf(pitch, LOCK_PITCH), aspect))
+			if fight_ref > 0.0:
+				tgt.y += (h + float(enemy.get("h", h))) * 0.5 * FIGHT_AIM - h * 1.5
+				desired = minf(desired, fight_boom(tgt, player, enemy, aspect))
 	var ease_t := 1.0 - exp(-dt / (POS_TAU + KICK_LAG * _kick_k + BURST_LAG * _burst_k)) if dt > 0.0 else 1.0      # the lead above uses the base tau, so the extra tau is a real lag
 	if target == null:
 		target = tgt
@@ -393,7 +428,20 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 					break
 			if _free_length(tv, body, view_yaw, pitch + want_lift, float(boom)) < maxf(cap0 * 1.5, float(boom) * LIFT_GOOD * 0.6):
 				want_lift = 0.0                  # raising the view does not clear it (a cliff, a wall of trunks): keep the short boom
+	if lock_now and fight_ref > 0.0:
+		want_lift = maxf(want_lift, _family_lift(enemy))
 	var lift_tau := 0.22 if want_lift > lift else LIFT_DOWN_TAU
+	if lock_now and dt > 0.0 and fight_ref > 0.0:
+		var ahead := view_yaw + wrapf(view_yaw - yaw_was, -PI, PI) / dt * FIGHT_AHEAD
+		var len := minf(float(boom), float(_cap)) if _cap != null else float(boom)
+		if _covered(tv, body, view_yaw, pitch + want_lift, len) or _covered(tv, body, ahead, pitch + want_lift, len):
+			lift_tau = FIGHT_LIFT_TAU
+			for extra: float in FIGHT_LIFTS:
+				if extra <= want_lift or pitch + extra > MAX_PITCH:
+					continue
+				want_lift = extra
+				if not _covered(tv, body, view_yaw, pitch + extra, len) and not _covered(tv, body, ahead, pitch + extra, len):
+					break
 	if _lift_hold > 0.0 and want_lift < lift:
 		_lift_hold -= dt
 		want_lift = lift
@@ -419,12 +467,23 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 	else:
 		_cap = minf(raw, lerpf(float(_cap), raw, 1.0 - exp(-dt / CAP_OUT_TAU)))
 	var length := minf(float(boom), float(_cap))
+	# Beside the mound the boom was cut short under a view that had risen over it, and a dash of 5 m left the frame with it: back as far as both fighters need, where nothing is in the way.
+	var need := 0.0
+	if lock_now and fight_ref > 0.0:
+		need = lock_fit_boom(tv, player, enemy, view_yaw, free_pitch, aspect)
+		if need > length and _covered(tv, body, view_yaw, free_pitch, need):
+			need = 0.0
+	_fit = need if dt <= 0.0 else lerpf(_fit, need, 1.0 - exp(-dt / (FIGHT_LIFT_TAU if need > _fit else 0.3)))
+	if fight_ref > 0.0:
+		length = maxf(length, _fit)
 	var pos := tv + dir * length
 	# Looking up: the camera sinks towards the ground (never under it) and its aim goes up past the horizon.
 	var up_amount := clampf((FLOOR_PITCH - look_pitch) / (FLOOR_PITCH - LOOK_MIN), 0.0, 1.0)
 	if up_amount > 0.0 and mb < 0.5:
 		pos.y = lerpf(pos.y, minf(pos.y, ground.call(pos.x, pos.z) + 1.0 + h * 0.5), up_amount)
 	pos.y = maxf(pos.y, ground.call(pos.x, pos.z) + 0.65)
+	if occluders != null:
+		pos.y = maxf(pos.y, occluders.floor_at(pos.x, pos.z))
 	var aim := tv
 	if look_pitch < pitch:
 		var f := -look_pitch
@@ -452,6 +511,19 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 			if i == 6:
 				best = aim
 		aim = best
+	if lock_blend > 0.0 and fight_ref > 0.0 and look_pitch >= pitch - 1e-4:
+		var fh := deg_to_rad(fov_base + fov_add) * 0.5
+		aim = _fight_aim(pos, aim, player, h, fh, atan(tan(fh) * maxf(aspect, 0.2)))
+	if (lock_blend > 0.0 or _aim_held) and fight_ref > 0.0 and dt > 0.0 and look_pitch >= pitch - 1e-4 and mb <= 0.0:
+		var v := aim - pos
+		var off := wrapf(atan2(v.x, v.z) - view_yaw - PI, -PI, PI)
+		var held := _aim_off + clampf(wrapf(off - _aim_off, -PI, PI), -FIGHT_AIM_TURN * dt, FIGHT_AIM_TURN * dt)
+		_aim_held = absf(held - off) > 1e-4
+		aim = pos + v.rotated(Vector3.UP, held - off)
+		_aim_off = held
+	else:
+		_aim_off = wrapf(atan2(aim.x - pos.x, aim.z - pos.z) - view_yaw - PI, -PI, PI)
+		_aim_held = false
 	return {"fov_add": fov_add, "position": pos, "target": tv, "aim": aim, "look_pitch": look_pitch, "yaw": view_yaw, "pitch": pitch, "distance": boom, "actual_distance": length, "z": z, "roll": roll}
 
 # The shortest boom (from the look-at point `tgt`, along view_yaw / pitch) that keeps both fighters inside LOCK_FIT of the half frame.
@@ -467,11 +539,60 @@ func lock_fit_boom(tgt: Vector3, player: Dictionary, enemy: Dictionary, vyaw: fl
 	var best := 0.0
 	for who: Dictionary in [player, enemy]:
 		var gy: float = ground.call(who.x, who.z)
+		var tall := float(who.get("h", height))
 		for hh in [0.0, 0.5, 1.0]:
-			var r := Vector3(who.x, gy + height * hh, who.z) - tgt
-			var x := absf(r.dot(right)) + 0.4 * height              # the body is wider than its centre
+			var r := Vector3(who.x, gy + tall * hh, who.z) - tgt
+			var x := absf(r.dot(right)) + 0.4 * tall              # the body is wider than its centre
 			var y := absf(r.dot(up))
 			best = maxf(best, r.dot(d) + maxf(x / (LOCK_FIT * th), y / (LOCK_FIT * tv)))
+	return best
+
+## The boom of the close fight framing (FIGHT_SHARE), times how much farther or nearer than the automatic view the player has set the zoom.
+func fight_boom(tgt: Vector3, player: Dictionary, enemy: Dictionary, aspect: float) -> float:
+	var vpitch := maxf(pitch, FIGHT_PITCH)
+	var d := Vector3(sin(view_yaw) * cos(vpitch), sin(vpitch), cos(view_yaw) * cos(vpitch))
+	var tall := float(enemy.get("h", height))
+	var foe := Vector3(enemy.x, ground.call(enemy.x, enemy.z) + tall * 0.5, enemy.z) - tgt
+	var near := foe.dot(d) + tall / (2.0 * tan(deg_to_rad(fov_base + fov_add) * 0.5) * FIGHT_SHARE)      # its height across the view, as if seen from the side
+	return maxf(near * distance / fight_ref, lock_fit_boom(tgt, player, enemy, view_yaw, vpitch, aspect))
+
+func _lock_pitch() -> float:
+	return FIGHT_PITCH if fight_ref > 0.0 else LOCK_PITCH
+
+## A critically damped spring on lock_blend: it leaves from rest and arrives without passing.
+func _ease_lock(goal: float, dt: float) -> void:
+	if dt <= 0.0:
+		lock_blend = goal
+		_lock_vel = 0.0
+		return
+	var e := lock_blend - goal
+	var c := _lock_vel + LOCK_SPRING * e
+	var k := exp(-LOCK_SPRING * dt)
+	lock_blend = clampf(goal + (e + c * dt) * k, 0.0, 1.0)
+	_lock_vel = (_lock_vel - LOCK_SPRING * c * dt) * k
+
+## How many of `family` stand between the foe and a camera at that yaw and pitch.
+func _family_in_view(enemy: Dictionary, vyaw: float, vpitch: float) -> int:
+	var n := 0
+	var to_cam := Vector2(sin(vyaw), cos(vyaw))
+	for f: Vector3 in family:
+		var v := Vector2(f.x - enemy.x, f.z - enemy.z)
+		var along := v.dot(to_cam)
+		if along > 0.2 and along < 12.0 and absf(v.dot(Vector2(to_cam.y, -to_cam.x))) < FAMILY_R and float(enemy.get("h", height)) * 0.5 + along * tan(vpitch) < f.y:
+			n += 1
+	return n
+
+## The smallest extra elevation from which the family does not hide the foe; the one that hides it least when none is free.
+func _family_lift(enemy: Dictionary) -> float:
+	var best := 0.0
+	var least := _family_in_view(enemy, view_yaw, pitch)
+	for extra: float in LIFT_STEPS:
+		if least == 0:
+			break
+		var n := _family_in_view(enemy, view_yaw, pitch + extra)
+		if n < least:
+			least = n
+			best = extra
 	return best
 
 func _dist_k() -> float:
@@ -486,6 +607,31 @@ func _offset_aim(pos: Vector3, aim: Vector3, tilt: float, sd: float, half_h: flo
 	var y := atan2(f.x, f.z) + sd * atan(tan(half_h) * SIDE_SHARE)
 	p = clampf(p, -1.45, 1.45)
 	return pos + Vector3(sin(y) * cos(p), sin(p), cos(y) * cos(p)) * len
+
+## A fight's aim: turned so the middle of the fight is the middle of the free part of the frame (not under the pack panel), and then as little as it takes to hold the
+## player's own body inside that part. Both are zero when nothing is wrong and grow from there, so nothing jumps.
+func _fight_aim(pos: Vector3, aim: Vector3, player: Dictionary, h: float, half_v: float, half_h: float) -> Vector3:
+	var len := (aim - pos).length()
+	var th := tan(half_h)
+	var tv := tan(half_v)
+	var f := (aim - pos).normalized().rotated(Vector3.UP, -atan(th * (panel_r - panel_l) * lock_blend))
+	var right := f.cross(Vector3.UP).normalized()
+	var up := right.cross(f)
+	var gy: float = ground.call(player.x, player.z)
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	var near := Vector3(pos.x - player.x, 0.0, pos.z - player.z).normalized()
+	for k: Array in [[-0.7, 0.5, 0.0], [0.7, 0.5, 0.0], [0.0, 0.0, 0.7], [0.0, 1.0, 0.0]]:       # the body reaches 0.7 of its height to each side of its middle (0.6 m at 0.87 m), and towards the camera
+		var d := Vector3(player.x, gy + h * float(k[1]), player.z) + right * h * float(k[0]) + near * h * float(k[2]) - pos
+		if d.dot(f) <= 0.05:
+			return aim
+		var q := Vector2(d.dot(right) / th, d.dot(up) / tv) / d.dot(f)
+		lo = lo.min(q)
+		hi = hi.max(q)
+	var x := minf(lo.x + FRAME_MARGIN - 2.0 * panel_l, 0.0) + maxf(hi.x - FRAME_MARGIN + 2.0 * panel_r, 0.0)
+	var y := minf(lo.y + FRAME_MARGIN, 0.0) + maxf(hi.y - FRAME_MARGIN, 0.0)
+	f = f.rotated(Vector3.UP, -atan(x * th)).rotated(right, atan(y * tv))
+	return pos + f * len
 
 # True when every point is inside the frame (a margin of FRAME_MARGIN of the half angle) seen from `pos` looking at `aim`.
 func _in_frame(pos: Vector3, aim: Vector3, pts: Array, half_v: float, half_h: float) -> bool:
@@ -516,6 +662,23 @@ func _free_length(tv: Vector3, body: Array, yaw_: float, pitch_: float, want: fl
 			best = minf(best, t * want)
 	return best
 
+## Is the player hidden from a camera there? Seen from the camera: _free_length starts at the body, and a body that touches the mound is inside its swept proxy, which then was no wall.
+func _covered(tv: Vector3, body: Array, yaw_: float, pitch_: float, len: float) -> bool:
+	var cam := tv + Vector3(sin(yaw_) * cos(pitch_), sin(pitch_), cos(yaw_) * cos(pitch_)) * len
+	cam.y = maxf(cam.y, ground.call(cam.x, cam.z) + 0.65)
+	if occluders != null:
+		cam.y = maxf(cam.y, occluders.floor_at(cam.x, cam.z))
+	return hidden(cam, body[0]) or hidden(cam, body[1])
+
+func hidden(cam: Vector3, p: Vector3) -> bool:
+	if occluders != null and occluders.between(cam, p):
+		return true
+	for i in range(1, 16):
+		var q := cam.lerp(p, i / 16.0)
+		if q.y < ground.call(q.x, q.z):
+			return true
+	return false
+
 # Terrain: the old rule (the boom ray stays 0.65 m over the ground) plus the lines from the creature's body and head to the camera.
 func _ground_length(tv: Vector3, dir: Vector3, want: float, body: Array = []) -> float:
 	var length := want
@@ -545,6 +708,7 @@ func cut() -> void:
 	target = null
 	boom = null
 	_cap = null
+	_aim_held = false
 	lift = 0.0
 	_cap_hold = 0.0
 	_lift_hold = 0.0

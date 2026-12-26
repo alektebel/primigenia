@@ -97,9 +97,10 @@ int cp_stage_genome_form(const char *json,CpLineageForm *out){
  Json *j=calloc(1,sizeof *j);if(!j)return -1;j->s=json;int ok=0;CpLineageForm f={0};
  if(value(j)!=0)goto done;
  space(j);if(j->s[j->pos])goto done;
- if(!keys(j,0,"|schema||name||nodes||parts||skin||regions||migration||plan|"))goto done;
+ if(!keys(j,0,"|schema||name||species||nodes||parts||skin||regions||migration||plan|"))goto done;
  int version=eq(j,field(j,0,"schema"),"cpore.creature/5")?5:eq(j,field(j,0,"schema"),"cpore.creature/4")?4:0;if(!version)goto done;
  if(!text(j,field(j,0,"name"),f.name,sizeof f.name)||strchr(f.name,'<')||strchr(f.name,'>'))goto done;
+ int species=field(j,0,"species");char kind[sizeof f.name];if(species>=0&&(!text(j,species,kind,sizeof kind)||strchr(kind,'<')||strchr(kind,'>')))goto done; /* look only: unused by the sim */
  int nodes=field(j,0,"nodes");if(nodes<0||j->t[nodes].kind!='['||j->t[nodes].count<4||j->t[nodes].count>32)goto done;
  double minz=1e9,maxz=-1e9,maxr=0,py=0,pz=0;int first=1;
  for(int i=nodes+1;i<j->t[nodes].next;i=j->t[i].next){double y,z,r;
@@ -113,9 +114,9 @@ int cp_stage_genome_form(const char *json,CpLineageForm *out){
   if(!keys(j,i,"|type||t||ang||size||len||curve||w||k||f||rot||tilt||act||single||pupil||level||tier|")||!text(j,field(j,i,"type"),name,sizeof name))goto done;
   int id=cp_stage_part_id(name);if(id<0)goto done;
   if(!num(j,field(j,i,"t"),0,1,NULL)||!num(j,field(j,i,"ang"),-3.141592654,3.141592654,NULL))goto done;
-  const char *ks[]={"size","len","curve","w","rot","tilt"};double lo[]={.1,.1,-1.5,.05,-3.141592654,-1.5},hi[]={4,5,1.5,.8,3.141592654,1.5};for(int k=0;k<6;k++)if(!optional(j,i,ks[k],lo[k],hi[k]))goto done;
+  const char *ks[]={"size","len","curve","w","rot","tilt"};double lo[]={.1,.1,-1.5,.04,-3.141592654,-1.5},hi[]={4,5,1.5,.8,3.141592654,1.5};for(int k=0;k<6;k++)if(!optional(j,i,ks[k],lo[k],hi[k]))goto done;
   int leg=!strcmp(name,"pata")||!strcmp(name,"zanca")||!strcmp(name,"pezuna");
-  if(leg){if(!num(j,field(j,i,"w"),.05,.8,NULL))goto done;const char *v[]={"k","f"};for(int k=0;k<2;k++){int a=field(j,i,v[k]);if(a<0||j->t[a].kind!='['||j->t[a].count!=3)goto done;for(int b=a+1;b<j->t[a].next;b=j->t[b].next)if(!num(j,b,-20,20,NULL))goto done;}}
+  if(leg){if(!num(j,field(j,i,"w"),.04,.8,NULL))goto done;const char *v[]={"k","f"};for(int k=0;k<2;k++){int a=field(j,i,v[k]);if(a<0||j->t[a].kind!='['||j->t[a].count!=3)goto done;for(int b=a+1;b<j->t[a].next;b=j->t[b].next)if(!num(j,b,-20,20,NULL))goto done;}}
   else if(!num(j,field(j,i,"size"),.1,4,NULL))goto done;
   if((!strcmp(name,"cuerno")||!strcmp(name,"asta")||!strcmp(name,"pua")||!strcmp(name,"tallo")||!strcmp(name,"antena"))&&!num(j,field(j,i,"len"),.1,5,NULL))goto done;
   if(!strcmp(name,"cuerno")&&!num(j,field(j,i,"curve"),-1.5,1.5,NULL))goto done;
@@ -287,6 +288,8 @@ float cp_stage_safe_drop(const CpStageWorld *w){
  free(j);return n?1.5f*sum/n:fallback;
 }
 
+/* A265.4: the parts whose row in godot/game/data/parts.json says "thorns": true (test_combat_pass.c keeps the two alike) */
+static int thorns_part(const char *n){return !strcmp(n,"pua");}
 /* Shared projection for studio previews and accepted genomes. Geometry is read in C. */
 int cp_stage_grip_project(const char *json,CpCombatProfile *p){
  if(!json||!p||strlen(json)>=CP_LINEAGE_BODY_CAP)return -1;
@@ -300,6 +303,7 @@ int cp_stage_grip_project(const char *json,CpCombatProfile *p){
   double single=0;num(j,field(j,i,"single"),-1,1,&single);
   int leg=!strcmp(n,"pata")||!strcmp(n,"zanca")||!strcmp(n,"pezuna")||!strncmp(n,"leg_",4)||!strncmp(n,"foot_",5);
   if(leg){legs+=single?1:2;int a=field(j,i,"f");if(a>=0&&j->t[a].kind=='['&&j->t[a].count==3){int y=j->t[a+1].next;double fy=0;if(num(j,y,-20,20,&fy)){if(-fy>stand)stand=-fy;double fx=0;num(j,a+1,-20,20,&fx);if(fabs(fx)>=fabs(fy)*.4)sprawl=1;}}}
+  if(thorns_part(n))traits|=CP_GRIP_THORNS;
   if(!strcmp(n,"excavadora"))traits|=CP_GRIP_CLAW;
   if(!strcmp(n,"leg_sucker")||!strcmp(n,"foot_gecko"))traits|=CP_GRIP_CLING;
   if(!strcmp(n,"pezuna")||!strcmp(n,"foot_hoof"))traits|=CP_GRIP_HOOF;
