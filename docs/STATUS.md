@@ -100,7 +100,7 @@ Not required for it, the owner's call: the singing organ's rules and the downloa
 
 **Package 7**, Linux only: `cpore-wt/alpha-candidate-4/build/ship/package-7/primigenia-linux.zip` (sha256 `226f8681…c6e5`), `integration/alpha-candidate-4` at 1a940657. The owner played it on 2026-12-24: "now the game is actually funny", then got stuck at the mound (fixed since).
 
-Goldens: candidate 4 `4015 013f320e700c9997`; candidate 5 `4152 d8ed229c5fdfc50f`; candidate 6 interim `3136 1a1596cce38fdeb5` (the final one is recorded once, after the cinematics). Stage version 12 (since a8e57a82 on candidate 6; main still 11), snapshot 27; the bump to 12 happens once at the end of package 8. **Next free event id 44. Next decision id A278.** Decisions of this session: A262 to A277. Next tracker ids: test AL-28, decision D-68.
+Goldens: candidate 4 `4015 013f320e700c9997`; candidate 5 `4152 d8ed229c5fdfc50f`; candidate 6 interim `3136 1a1596cce38fdeb5` (the final one is recorded once, after the cinematics). Stage version 12 (since a8e57a82 on candidate 6; main still 11), snapshot 27; the bump to 12 happens once at the end of package 8. **Next free event id 44. Next decision id A278.** Decisions of this session: A262 to A277. Next tracker ids: test AL-28, decision D-69.
 
 ## Known faults to fix next (Claude's list)
 
