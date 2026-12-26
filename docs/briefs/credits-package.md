@@ -2,7 +2,7 @@
 
 Decisions: A249.3 (accepted licences), A264 (the alpha is published privately). Open with the owner, do not decide them: D-65 (origin of the six menu pictures), D-66 (font and software licences), D-52 (the owner's name, the testers' address), D-43 (measurements from scans). Tracker test: **AL-27** (the package's credits are complete and nothing of unknown origin ships). Pillar: none; this is step 5 of "Road to publishing" in `docs/STATUS.md`. It adds nothing to the game.
 
-Worktree `/home/diego/Desarrollo/cpore-wt/credits`, branch `ship/credits`, from `integration/alpha-candidate-6`. Work only there. Do not merge into any other branch and do not push. The package 8 agent is working in `/home/diego/Desarrollo/cpore-wt/alpha-candidate-5` on `integration/alpha-candidate-6` and is changing `tools/ship/build.sh` today: read only there, and merge `integration/alpha-candidate-6` into your branch again before you report.
+Worktree `/home/diego/Desarrollo/cpore-wt/credits`, branch `ship/notices` (the name `ship/credits` is an older, merged branch), from `integration/alpha-candidate-6`. Work only there. Do not merge into any other branch and do not push. The package 8 agent is working in `/home/diego/Desarrollo/cpore-wt/alpha-candidate-5` on `integration/alpha-candidate-6` and is changing `tools/ship/build.sh` today: read only there, and merge `integration/alpha-candidate-6` into your branch again before you report.
 
 ## Read first
 1. `AGENTS.md`.
