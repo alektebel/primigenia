@@ -91,6 +91,7 @@ Not required for it, the owner's call: the singing organ's rules and the downloa
 4. Sound fix task, after the owner's picks [AL-15].
 5. In-play faults (below): launched 2026-12-26, see the table.
 5a. Creator: lay the eyelids again while an eye is dragged (they jump by up to 3 cm when the eye is dropped at the middle line; package 8's creator check allows 22 % until then).
+5c. The download page's text: `docs/release/itch-page.md`, rewritten 2026-12-26 from the code of candidate 6 (the run, the controls, saving, what the machine needs, a proposed AI-use answer, an open list before upload); a draft for the owner to approve.
 5b. Merge the credits branch `ship/notices` into the package branch (owner's yes needed) and run one real build with its two new lines.
 6. The night of automatic play, the Windows check, credits, the itch page (see the road above).
 7. Trailer filming tool (`docs/plans/trailer.md`), never ahead of the alpha queue. Build scripts are outside the repo in `~/Desarrollo/cpore-refs/trailer/`; music licences in `~/Desarrollo/cpore-refs/trailer/music/LICENCES.md`; no audio is committed.
