@@ -8,11 +8,12 @@
 
 #define LSCALE 1.56f   /* design coordinates (3.2 km island) to world metres (about 5 km): A86 */
 
-enum { LF_MASSIF = 1, LF_RANGE, LF_RING, LF_PLATEAU, LF_TERRACE, LF_BADLANDS, LF_CHANNEL, LF_ISLET, LF_CONE };
+enum { LF_MASSIF = 1, LF_RANGE, LF_RING, LF_PLATEAU, LF_TERRACE, LF_BADLANDS, LF_CHANNEL, LF_ISLET, LF_CONE, LF_OVER /* a RANGE with w2 1, only as an index of k0/k1 */, LF_KINDS };
 
 /* Field use per kind:
  *  MASSIF   (x0,y0) centre, w across, w2 along, k axis angle deg, h height
- *  RANGE    (x0,y0)->(x1,y1) crest line, w half width, h height at start, h2 at end, k ruggedness 0..1
+ *  RANGE    (x0,y0)->(x1,y1) crest line, w half width, h height at start, h2 at end, k ruggedness 0..1;
+ *           w2 1 = added after the plateaus (island descs only, CP_ISL_F_OVER)
  *  RING     origin; w radius, w2 half width, h height  (the nest rim; channels cut it)
  *  PLATEAU  (x0,y0) centre, w flat radius, w2 cliff width, h top altitude
  *  TERRACE  (x0,y0) centre, w full-effect radius, w2 feather, h tread step (m), k strength
@@ -297,6 +298,14 @@ static float stair(float h, float step)
 
 /* The island shape before erosion, metres above the sea. One evaluator for the layout tables and for island descs:
  * nest_r and scale are world metres and the design-to-world factor (LSCALE for the layouts), feats the feature list. */
+/* Is the point farther than `reach` from the box round the segment? (a cheap test before the distance itself) */
+static int seg_far(const LFeat *f, float px, float py, float reach)
+{
+    float x0 = f->x0 < f->x1 ? f->x0 : f->x1, x1 = f->x0 < f->x1 ? f->x1 : f->x0;
+    float y0 = f->y0 < f->y1 ? f->y0 : f->y1, y1 = f->y0 < f->y1 ? f->y1 : f->y0;
+    return px < x0 - reach || px > x1 + reach || py < y0 - reach || py > y1 + reach;
+}
+
 static float shape_height(const CpTerrainParams *p, float nest_r, float scale, float reefx, float reefy, float cliffx, float cliffy,
                           int nf, const LFeat *feats, int use_ni, float x, float y)
 {
@@ -320,12 +329,15 @@ static float shape_height(const CpTerrainParams *p, float nest_r, float scale, f
     float a_coast = noise2(ux * 1.40f + 7.7f, uy * 1.40f + 13.3f, S ^ 0x5BE0CD19u);
     float a_coast2 = noise2(ux * 3.30f + 1.2f, uy * 3.30f + 19.9f, S ^ 0x6A09E667u);
     float coast_r, shore, edge, cx, cy;
-    int i;
+    int i, dressed, k0[LF_KINDS] = {0}, k1[LF_KINDS] = {0};   /* first and one past the last entry of each kind: each later pass reads only its own */
 
     /* crests: massifs, ranges and the nest rim take the max */
     for (i = 0; i < nf; i++) {
         const LFeat *f = &feats[i];
+        int kd = f->kind == LF_RANGE && f->w2 > 0.5f ? LF_OVER : f->kind;
         float q = 2.f, pk = 0.f;
+        if (k1[kd] == 0) k0[kd] = i;
+        k1[kd] = i + 1;
         if (f->kind == LF_MASSIF) {
             float s, c, ex = Xd - f->x0, ey = Yd - f->y0, a, b;
             sincos_deg(f->k, &s, &c);
@@ -334,6 +346,7 @@ static float shape_height(const CpTerrainParams *p, float nest_r, float scale, f
             if (q < 1.6f && q > 1.0e-4f) q *= 1.20f - 0.34f * spur(a * 2.1f / q + 13.f * (float)(use_ni ? f->ni : i), b * 2.1f / q + 7.f, S ^ 0x62A9D9EDu);
             pk = f->h;
         } else if (f->kind == LF_RANGE) {
+            if (kd == LF_OVER) continue;   /* added after the plateaus */
             /* the noise offset: the entry position for the layout tables, the desc's control-span count (island.h) otherwise */
             float fi = (float)(use_ni ? f->ni : i), t, d = seg_dist(Xd, Yd, f->x0, f->y0, f->x1, f->y1, &t);
             q = d / f->w;
@@ -362,7 +375,7 @@ static float shape_height(const CpTerrainParams *p, float nest_r, float scale, f
         ground -= smoothstep(900.f * scale, p->island_radius_m, r) * (ground - 4.f);
     }
     peaks *= 1.30f;
-    for (i = 0; i < nf; i++) {   /* a plateau stands on its own: the ranges do not reach into it */
+    for (i = k0[LF_PLATEAU]; i < k1[LF_PLATEAU]; i++) {   /* a plateau stands on its own: the ranges do not reach into it */
         const LFeat *f = &feats[i];
         if (f->kind == LF_PLATEAU) {
             float d = sqrtf((xd - f->x0) * (xd - f->x0) + (yd - f->y0) * (yd - f->y0));
@@ -375,7 +388,7 @@ static float shape_height(const CpTerrainParams *p, float nest_r, float scale, f
     h += hills * (3.f + 26.f * smoothstep(vr * 0.3f, vr * 1.1f, r0));
 
     /* plateaus */
-    for (i = 0; i < nf; i++) {
+    for (i = k0[LF_PLATEAU]; i < k1[LF_PLATEAU]; i++) {
         const LFeat *f = &feats[i];
         if (f->kind == LF_PLATEAU) {
             float d = sqrtf((xd - f->x0) * (xd - f->x0) + (yd - f->y0) * (yd - f->y0));
@@ -385,8 +398,38 @@ static float shape_height(const CpTerrainParams *p, float nest_r, float scale, f
             h = h * (1.f - m) + top * m;
         }
     }
+    /* ranges that stand on the plateaus (CP_ISL_F_OVER): the highest one at each point is added to the ground */
+    dressed = k1[LF_OVER] > 0;
+    if (dressed) {
+        float over = 0.f, crag = 0.f, sp = 0.f, sp_ni = -1.f;   /* crag: ruggedness of the range that wins (rounded ridges stay smooth underfoot) */
+        for (i = k0[LF_OVER]; i < k1[LF_OVER]; i++) {
+            const LFeat *f = &feats[i];
+            float fi, t, d, q, along, mod, soft, sharp, prof, rough;
+            if (f->kind != LF_RANGE || f->w2 <= 0.5f) continue;
+            if (seg_far(f, Xd, Yd, f->w * 1.2f)) continue;   /* the warp below never pulls q under 0.86 of itself */
+            fi = (float)f->ni;
+            d = seg_dist(Xd, Yd, f->x0, f->y0, f->x1, f->y1, &t);
+            q = d / f->w;
+            if (q >= 1.2f) continue;
+            if (q > 1.0e-4f && f->k > 0.f) {
+                if (fi != sp_ni) { sp = spur(Xd * (1.f / 260.f) + 11.f * fi, Yd * (1.f / 260.f) + 5.f, S ^ 0x62A9D9EDu); sp_ni = fi; }
+                q *= 1.f + f->k * (0.18f - 0.32f * sp);
+            }
+            if (q >= 1.f) continue;
+            soft = (1.f - q * q) * (1.f - q * q);
+            sharp = (1.f - q) * (1.f - q) * (1.f + 0.5f * q);
+            prof = (soft + (sharp - soft) * f->k) * (f->h + (f->h2 - f->h) * t);
+            rough = 1.f + f->k * (0.60f * detail - 0.45f);
+            if (prof * rough * (1.f + f->k * 0.5f) <= over) continue;   /* the crest noise adds at most 0.35 k: this piece cannot win */
+            along = f->a0 + t * sqrtf((f->x1 - f->x0) * (f->x1 - f->x0) + (f->y1 - f->y0) * (f->y1 - f->y0));
+            mod = 1.f + f->k * 0.35f * noise2(along / 380.f + 3.1f * fi, 0.5f + fi, S ^ 0x2D1FB7C3u);
+            rough *= mod * prof;
+            if (rough > over) { over = rough; crag = f->k; }
+        }
+        h += over + clampf(over * (1.f / 90.f), 0.f, 1.f) * minf(1.f, crag * 1.2f) * 14.f * rd2;
+    }
     /* terraces: treads and risers, contours wobbled so they do not follow a ruler */
-    for (i = 0; i < nf; i++) {
+    for (i = k0[LF_TERRACE]; i < k1[LF_TERRACE]; i++) {
         const LFeat *f = &feats[i];
         if (f->kind == LF_TERRACE) {
             float d = sqrtf((xd - f->x0) * (xd - f->x0) + (yd - f->y0) * (yd - f->y0));
@@ -398,7 +441,7 @@ static float shape_height(const CpTerrainParams *p, float nest_r, float scale, f
         }
     }
     /* badlands: mesas, buttes and gullies */
-    for (i = 0; i < nf; i++) {
+    for (i = k0[LF_BADLANDS]; i < k1[LF_BADLANDS]; i++) {
         const LFeat *f = &feats[i];
         if (f->kind == LF_BADLANDS) {
             float d = sqrtf((xd - f->x0) * (xd - f->x0) + (yd - f->y0) * (yd - f->y0));
@@ -414,10 +457,12 @@ static float shape_height(const CpTerrainParams *p, float nest_r, float scale, f
      * for every channel segment, so it is sampled once (the values are those the per-entry loop computed). */
     cx = Xd + 55.f * noise2(X * 0.0065f, Y * 0.0065f, S ^ 0x1B873593u);
     cy = Yd + 55.f * noise2(X * 0.0065f + 6.f, Y * 0.0065f + 2.f, S ^ 0xCC9E2D51u);
-    for (i = 0; i < nf; i++) {
+    for (i = k0[LF_CHANNEL]; i < k1[LF_CHANNEL]; i++) {
         const LFeat *f = &feats[i];
         if (f->kind == LF_CHANNEL) {
-            float t, d = seg_dist(cx, cy, f->x0, f->y0, f->x1, f->y1, &t);
+            float t, d;
+            if (dressed && f->k <= 0.5f && seg_far(f, cx, cy, f->w + f->w2)) continue;
+            d = seg_dist(cx, cy, f->x0, f->y0, f->x1, f->y1, &t);
             float floor_h = f->h + (f->h2 - f->h) * t + 1.5f * hills;
             if (h > floor_h) {
                 float s = smoothstep(f->w, f->w + f->w2, d);
@@ -439,7 +484,7 @@ static float shape_height(const CpTerrainParams *p, float nest_r, float scale, f
     }
 
     /* islets and the bays cut for them */
-    for (i = 0; i < nf; i++) {
+    for (i = k0[LF_ISLET]; i < k1[LF_ISLET]; i++) {
         const LFeat *f = &feats[i];
         if (f->kind == LF_ISLET) {
             float d = sqrtf((xd - f->x0) * (xd - f->x0) + (yd - f->y0) * (yd - f->y0));

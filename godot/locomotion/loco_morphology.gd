@@ -199,6 +199,36 @@ func _run(desc: Dictionary) -> void:
 	_classify()
 	_propose()
 
+## How far the body may sink (share of the rest height, at most `want`) before a hind knee that bends forward and a fore knee that bends back meet under the
+## belly. The low sprawl walk (A42) was drawn for short legs far apart: the starter's own legs crossed by 2 cm while it stood still (play note c80a60).
+func knee_room(want: float) -> float:
+	var out := want
+	for a in legs:
+		for b in legs:
+			if a.side != b.side or not (a.hip.z < b.hip.z) or a.knee <= 0.0 or b.knee >= 0.0:
+				continue
+			var gap: float = b.hip.z - a.hip.z - KNEE_GAP * (a.radius + b.radius)
+			var lo := 0.0
+			var hi := out
+			if _knee_out(a, out) + _knee_out(b, out) <= gap:
+				continue
+			for _k in 12:
+				var mid := 0.5 * (lo + hi)
+				if _knee_out(a, mid) + _knee_out(b, mid) <= gap:
+					lo = mid
+				else:
+					hi = mid
+			out = lo
+	return out
+
+const KNEE_GAP := 2.4      # girths between the two knees, in sums of the leg radii: the thigh mesh is wider than its bone. STARTING VALUE, checked by eval_collide (starter, idle)
+
+## How far the knee stands out from the hip-ankle line when the hip is `drop` of its rest height lower (two-bone law of cosines).
+static func _knee_out(l: Dictionary, drop: float) -> float:
+	var d: float = clampf(Vector2(l.rest_h * (1.0 - drop), l.home.z - l.hip.z).length(), 0.05, l.bones.x + l.bones.y - 1e-3)
+	var x: float = (l.bones.x * l.bones.x - l.bones.y * l.bones.y + d * d) / (2.0 * d)
+	return sqrt(maxf(l.bones.x * l.bones.x - x * x, 0.0))
+
 func _analyse_legs(raw: Array) -> void:
 	legs = []
 	stations = []
@@ -228,7 +258,7 @@ func _analyse_legs(raw: Array) -> void:
 			"length": total, "rest_len": (rest - hip).length(), "rest_h": hip.y - ankle,
 			"side": side, "station": 0, "foot": kind, "foot_radius": fs * 0.5, "toe": float(l.get("toe", 0.0)) if float(l.get("toe", 0.0)) > 0.0 else 0.8 * fs * 0.5,
 			"ankle": ankle, "home": rest, "share": 0.0, "lift": float(fi.lift),
-			"grip": float(fi.grip), "radius": float(l.get("radius", 0.05)),
+			"grip": float(fi.grip), "radius": float(l.get("radius", 0.05)), "knee": float(l.get("knee", 0.0)), "bones": l.get("bones", Vector2(l.upper, l.lower)),
 		})
 		hsum += hip.y - ankle
 		xmax = max(xmax, abs(rest.x))

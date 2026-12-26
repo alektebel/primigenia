@@ -94,10 +94,10 @@ pivot guards); the zoom is a new parameter `z` on top.
 - Distance is interpolated in log space, pitch linearly; both strictly increase. z eases (tau 0.2 s, cap 1.4 z/s, a full
   zoom takes about 0.7 s); a wheel notch is 0.04 z, a flick (several notches within 0.25 s) up to 3.5x that. From z 0.75 the
   look-at point drifts to the island centre; near plane grows with distance (0.25 to 40 m) to keep the depth buffer precise.
-- Orbit: right or middle drag only (a left drag past 6 px is ignored, creature-fixes 1). The orbit holds while the creature stands still;
+- Orbit: right or middle drag only (a quick left swipe past 24 px is ignored, creature-fixes 1; a slip under that is still a click and a press kept down 150 ms steers, review-feel F1). The orbit holds while the creature stands still;
   after 1 s of moving the yaw and pitch ease back behind with the F1 caps (also from the front, unlike plain follow).
   Setting `camera/free_orbit` disables the return. Home or middle click resets (default zoom, behind). A left press is
-  a click at release (picks or walks), a hold of 0.2 s keeps steering, a drag orbits. Q/E rotation was skipped: they dodge.
+  a click at release (picks or walks), a hold of 0.15 s keeps steering. Q/E rotation was skipped: they dodge.
 - Strategic icons (`strategic_icons.gd`, CanvasLayer): alpha 0 up to z 0.7, solid by 0.88. Nest, creatures, you (arrow),
   `?` den until you come within 60 m. Hook for the sites registry (D2): set `island.pois_fn` before `build()` to a Callable
   returning `{id, kind: nest|den|site|shard, pos: Vector2(x, z), discovered, label}`; `discovered: false` draws a `?`.

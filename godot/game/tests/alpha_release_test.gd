@@ -105,7 +105,7 @@ func _run() -> void:
 	var was: bool = dev.enabled
 	dev.enabled = false
 	check(m.notes_slot() and m.item_enabled("questions"), "without dev tools the questions slot is the notes-folder button")
-	check(Strings.t("note_how").contains("N") and Strings.t("notes_folder") != "notes_folder", "the menu says how to leave a note and has the folder label")
+	check(Strings.t("end_notes").contains("N") and Strings.t("notes_folder") != "notes_folder", "the menu says how to leave a note and has the folder label")
 	check(m.notes_folder().ends_with("notes") and m.notes_folder() != "", "notes folder path: %s" % m.notes_folder())
 	check(game.FEEDBACK_URL == "", "no feedback URL given: the menu shows no link")
 	dev.enabled = was
@@ -122,7 +122,7 @@ func _run() -> void:
 		game.settings.language = lang
 		c.show_card()
 		check(c.open and c.visible and game.modal_open, "end card opens (%s)" % lang)
-		check(c.title.text != "" and c.body.text.contains("alpha") or lang == "es", "end card text (%s): %s" % [lang, c.title.text])
+		check(c.title.text.contains("alpha" if lang == "en" else "alfa") and c.body.text != "", "end card text (%s): %s" % [lang, c.title.text])
 		check(c.notes.text.contains("N"), "end card says how to send notes (%s)" % lang)
 		c.keep_button.pressed.emit()
 		check(not c.open and not game.modal_open, "keep playing closes it (%s)" % lang)

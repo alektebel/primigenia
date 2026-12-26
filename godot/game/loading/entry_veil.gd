@@ -22,9 +22,6 @@ const TERRAIN_SHARE := 0.3
 ## Milliseconds of each island phase (measured, docs/godot/EAT-LOADING.md): the weights of the bar.
 const PHASE_MS := {"environment": 5, "kit_reused": 400, "terrain_meshes": 107, "water": 2118, "rivers": 375, "grass": 105, "camera": 1,
 	"stage_setup": 57, "props_flora": 1574, "stage_reset": 124, "nav_warm": 4432, "creatures": 1282, "ui_and_rest": 731, "shader_warmup": 50}
-const PHASE_TEXT := {"environment": "load_island", "kit_reused": "load_island", "terrain_meshes": "load_island", "water": "load_water",
-	"rivers": "load_water", "grass": "load_flora", "camera": "load_flora", "stage_setup": "load_flora", "props_flora": "load_world",
-	"stage_reset": "load_world", "nav_warm": "load_creatures", "creatures": "load_creatures", "ui_and_rest": "load_ready", "shader_warmup": "load_creatures"}
 
 var shown := 0.0                      # the displayed fraction (monotonic, < 1 until the island is ready)
 var target := 0.0                     # the real fraction of the finished phases
@@ -39,7 +36,6 @@ var log: Array = []                   # [{t_ms, shown, target}] a sample per fra
 var _root: Control
 var _bar_fill: ColorRect
 var _bar_back: ColorRect
-var _label: Label
 var _tip: Label
 var _tip_i := 0
 var _tip_t := 0.0
@@ -70,7 +66,6 @@ func begin(from_name: String, params: Dictionary = {}, need_terrain := false) ->
 		get_tree().auto_accept_quit = false
 		_gen_thread = Thread.new()
 		_gen_thread.start(func() -> void: _gen_box["entry"] = TerrainCache.build(_gen_params, _gen_gen))
-		_set_label("load_terrain")
 
 func _build_ui() -> void:
 	_root = Control.new()
@@ -114,8 +109,6 @@ func _build_ui() -> void:
 	_bar_fill.color = GOLD
 	_bar_fill.size = Vector2(0, 3)
 	_bar_back.add_child(_bar_fill)
-	_label = _lbl("", 15, Color(0.85, 0.88, 0.82, 0.55))
-	box.add_child(_label)
 	_show_tip()
 	_apply()
 
@@ -127,10 +120,6 @@ func _lbl(text: String, size: int, color: Color) -> Label:
 	l.add_theme_font_size_override("font_size", size)
 	l.add_theme_color_override("font_color", color)
 	return l
-
-func _set_label(key: String) -> void:
-	if _label != null:
-		_label.text = Strings.t(key)
 
 func _show_tip() -> void:
 	_tip.text = Strings.t("tip_%d" % (_tip_i % 6 + 1))
@@ -160,7 +149,6 @@ func phase_done(name: String) -> void:
 	var frac := clampf(acc / _weight_sum(), 0.0, 1.0)
 	target = maxf(target, terrain_share + (1.0 - terrain_share) * frac * 0.98)
 	_creep_t = 0.0
-	_set_label(PHASE_TEXT.get(_next_phase(), "load_world"))
 
 func _next_phase() -> String:
 	for p in plan:
@@ -206,9 +194,6 @@ func _process_terrain() -> void:
 	if _gen_thread.is_alive():
 		var p: Dictionary = _gen_gen.progress()
 		target = maxf(target, Loading.overall_fraction(p.stage, p.done, p.total) * terrain_share * 0.98)
-		var idx := clampi(int(p.stage), 0, Loading.STAGE_TEXT.size() - 1)
-		if _label != null:
-			_label.text = Strings.t("load_terrain")
 		return
 	_gen_thread.wait_to_finish()
 	_gen_thread = null
@@ -233,7 +218,6 @@ func island_ready() -> void:
 	shown = 1.0
 	target = 1.0
 	_apply()
-	_set_label("load_ready")
 	fade_started = true
 	set_process(true)
 	# _process returns early when finished: drive the fade from here

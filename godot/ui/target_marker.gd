@@ -24,6 +24,7 @@ var hover_mode: StringName = Modes.NONE
 var hover_label := ""
 var label_dx := 22.0                 # how far (u) the name sits to the side of the head: the stage clears the hotbar petals
 var text_off := false                # A238: pointer fight: the chevrons stay, the name / relation / hint text over the head does not
+var calm := false                    # review-feel F6: the locked creature is singing: one arrow over its head and nothing else
 var last_marks := 0                  # marks (chevrons, texts) the last _draw put on the canvas: tests read it to prove nothing stays behind
 var _a := 0.0                        # fade of the lock, 0..1
 var _clock := 0.0
@@ -85,6 +86,12 @@ func _chevron(tip: Vector2, dir: Vector2, col: Color, w: float, h: float) -> voi
 	var back := tip - dir * h
 	Style.polyline(self, PackedVector2Array([back + perp * w, tip, back - perp * w]), col, Style.u(3.2))
 
+func _draw_calm(col: Color, bob: float) -> void:
+	var hp := head_point(locked_id)
+	if hp != Vector2.INF:
+		_chevron(hp + Vector2(0, -Style.u(10.0) + bob), Vector2.DOWN, col, Style.u(18.0), Style.u(14.0))
+		last_marks += 1
+
 func _draw() -> void:
 	last_marks = 0
 	if camera == null:
@@ -109,6 +116,9 @@ func _draw() -> void:
 	var feet: Vector3 = a.pos
 	var h := float(a.height)
 	var bob := 0.0 if Style.reduced_motion() else sin(_clock * 5.0) * Style.u(3.5)
+	if calm:
+		_draw_calm(Color(col, k), bob)
+		return
 	if not camera.is_position_behind(feet):
 		var centre := camera.unproject_position(feet)
 		var rad := float(a.get("radius", clampf(h * 0.45, 0.7, 3.0)))

@@ -57,7 +57,7 @@ const SEEDS := {
 		"skin": {"pat": 3, "cA": "#5f6650", "cB": "#2c3024", "cC": "#b9b08a", "wet": 0.2, "scale": 9}},
 	"Starter D": {"name": "Starter D", "nodes": [{"y": 0.52, "z": -0.425, "r": 0.03}, {"y": 0.54, "z": -0.306, "r": 0.058}, {"y": 0.58, "z": -0.17, "r": 0.108}, {"y": 0.64, "z": -0.017, "r": 0.137}, {"y": 0.72, "z": 0.145, "r": 0.151}, {"y": 0.8, "z": 0.289, "r": 0.13}, {"y": 0.84, "z": 0.408, "r": 0.086}, {"y": 0.84, "z": 0.51, "r": 0.101}],
 		"parts": [{"type": "romo", "t": 1, "ang": 0, "size": 0.3}, {"type": "ojo", "t": 0.9, "ang": 0.95, "size": 0.3}, {"type": "pata", "t": 0.3, "ang": 2.1, "w": 0.065, "k": [0.07, -0.18, 0.119], "f": [0.09, -0.4, -0.017]}, {"type": "pata", "t": 0.66, "ang": 2.1, "w": 0.065, "k": [0.07, -0.3, -0.043], "f": [0.09, -0.63, 0.043]}, {"type": "arm_grasper", "t": 0.62, "ang": 1.15, "size": 0.4}, {"type": "cresta", "t": 0.86, "ang": 0, "size": 0.14}],
-		"skin": {"pat": 0, "cA": "#4a4036", "cB": "#231d19", "cC": "#8c7a62", "wet": 0.1, "scale": 5}},
+		"skin": {"pat": 0, "cA": "#453a31", "cB": "#2b241f", "cC": "#7d6a57", "wet": 0.1, "scale": 5}},
 }
 const PALETTES := [["#9a3b28", "#2a1414", "#e6cfa0"], ["#2f8a5a", "#12382c", "#e9e2a8"], ["#3d5fa8", "#8a4fb0", "#f0e6c8"], ["#c9892b", "#4a2a12", "#f3e3b8"], ["#6c7440", "#2f3320", "#d8cfa6"], ["#22313f", "#d9a441", "#c8d2d8"], ["#b84a6a", "#3a1830", "#f2d9c9"]]
 const REGION_DEFAULTS := {"schema": "cpore.growth/1", "family": "horns", "seed": 17, "count": 7, "length": 1.0, "curve": .45, "branches": 1,
@@ -191,9 +191,15 @@ func validate() -> Dictionary:
 func to_json() -> String:
 	return JSON.stringify(doc, " ", true)
 
+## The display name. The species a creature belongs to stays in `species` (look only: which skull it wears), and goes away if the old name comes back.
 func set_name_(n: String) -> void:
 	begin()
+	var kind := str(doc.get("species", doc.get("name", "")))
 	doc["name"] = n.substr(0, 80)
+	if kind == "" or kind == doc["name"]:
+		doc.erase("species")
+	else:
+		doc["species"] = kind
 	end()
 
 func select(i: int) -> void:

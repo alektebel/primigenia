@@ -401,8 +401,16 @@ func _friend() -> void:
 # Finishes a fight that was not wanted: bite until it ends or the body is weak; flee then.
 ## Pointer fight: a click on the foe (LOCK when it is another foe in a fight, then ATTACK with the repeat bit). A kept target keeps biting by itself, so it is sent only
 ## when the core is not already on this foe.
+## The target the core keeps biting (0: none). Not StageUI.kept_target(): that falls back to the locked foe, so in a fight the foe started the bot believed it had already
+## clicked, never bit, and stood there (RULE-1: the 15,000-tick stalemate of seed 2 nest_first, on main too).
+func _core_kept() -> int:
+	for f in state().get("combat", {}).get("fighters", []):
+		if int(f.get("world_id", -1)) == 0:
+			return int(f.get("kept_target", 0))
+	return 0
+
 func _pbite(id: int) -> void:
-	if int(state().active) >= 0 and sui.pf.kept_target.call() == id:
+	if int(state().active) >= 0 and _core_kept() == id:
 		return
 	sui.pf.foe_id = id
 	sui.pf.left_release()

@@ -525,8 +525,21 @@ func test_body_dynamics() -> void:
 			check(p_up - p_flat < -0.01 and p_up - p_flat > 0.6 * want, "biped stays mostly upright on a 20%% climb (pitch %.1f of %.1f degrees)" % [rad_to_deg(p_up - p_flat), rad_to_deg(want)])
 		else:
 			check(abs((p_up - p_flat) - want) < 0.3 * abs(want), "%s pitches with a 20%% climb: %.1f degrees (terrain %.1f)" % [name, rad_to_deg(p_up - p_flat), rad_to_deg(want)])
-		check(up.ctl.stride < 0.85 * flat.ctl.stride and up.ctl.cadence > flat.ctl.cadence, "%s shortens its stride uphill: %.2f -> %.2f m" % [name, flat.ctl.stride, up.ctl.stride])
+		check(up.ctl.stride <= flat.ctl.stride and up.ctl.stride > 0.9 * flat.ctl.stride, "%s lays nearly the same stride on the climb: %.2f -> %.2f m (a horse's stride frequency does not rise on a 10 %% incline, Wickler et al. 2005)" % [name, flat.ctl.stride, up.ctl.stride])
 		table[name + " 20% climb"] = {"pitch_deg": r(rad_to_deg(p_up - p_flat), 2), "stride_flat_m": r(flat.ctl.stride, 3), "stride_uphill_m": r(up.ctl.stride, 3)}
+	# the game's own speeds (M = 2.16, A164): a walk is not a scurry, on the flat or on a hill (play notes 2026-12-24: 6.5 strides a second on the note's slope)
+	var m_was: float = Gait.game_k
+	Gait.game_k = 2.16
+	for grade: float in [0.0, 0.35, 0.94]:
+		var wk = Sim.new(Bodies.get_body("light_quadruped"), func(_x, z): return grade * z)
+		var hh: float = wk.ctl.morph.hip_height
+		var v_w := 1.2 * sqrt(hh / 0.47)               # the walk of the starter (hip 0.47 m), scaled by the Froude number
+		wk.run(6.0, func(_t): return v_w)
+		# Heglund, Taylor & McMahon 1974 (Science 186:1112): a quadruped of mass M trots into its gallop at 4.48 M^-0.14 strides a second; a walk stays under that
+		# (times the longer way over the ground: v is the speed on the map)
+		var top: float = 4.48 * pow(maxf(wk.ctl.morph.mass, 0.1), -0.14) * sqrt(1.0 + grade * grade)
+		check(wk.ctl.cadence < top, "walking at the game's speed on a %.0f %% slope: %.2f strides a second, under the animal's trot-gallop %.2f" % [grade * 100.0, wk.ctl.cadence, top])
+	Gait.game_k = m_was
 	# neck and tail: counter-motion with lag
 	var th = Sim.new(Bodies.get_body("horizontal_biped"))
 	var vth: float = th.speed_for_froude(0.3)

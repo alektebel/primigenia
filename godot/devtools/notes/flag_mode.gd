@@ -15,8 +15,6 @@ const Scenario := preload("res://devtools/scenario.gd")
 
 const PIN_HIT := 16.0
 const CROP := Vector2i(384, 256)
-const DAY_TICKS := 12000.0
-const TICKS_PER_HOUR := 500.0
 
 var active := false
 var pins_overlay := false        # the F10 Overlays "notes" option
@@ -253,7 +251,7 @@ func save_note(text: String, tags: Array, sev: int, tg: Dictionary, with_images 
 	var tick := int(st.cur.tick) if st != null else 0
 	var dev := get_node_or_null("/root/Dev")
 	var opts: Dictionary = dev.tuning.current_choices() if dev != null and dev.tuning != null else {}
-	var note := Store.make(text, tags, sev, tg, pos, {"tick": tick, "hour": fposmod(tick, DAY_TICKS) / TICKS_PER_HOUR,
+	var note := Store.make(text, tags, sev, tg, pos, {"tick": tick, "hour": float(st.cur.get("day", {}).get("hour", 0.0)) if st != null else 0.0,
 		"camera": cam_pose, "options": opts, "build": Scenario.build_text(),
 		"meta": Meta.collect(get_tree()) if is_inside_tree() else {}, "origin": "flag"})
 	var dir := Store.write(store_dir(), note)

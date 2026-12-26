@@ -391,6 +391,7 @@ void CporeWorld::_bind_methods() {
     ClassDB::bind_static_method("CporeWorld", D_METHOD("set_foe_bite_damage", "k"), &CporeWorld::set_foe_bite_damage);   // A223 dev knob (process-wide, not in the snapshot)
     ClassDB::bind_static_method("CporeWorld", D_METHOD("get_foe_bite_damage"), &CporeWorld::get_foe_bite_damage);
     ClassDB::bind_method(D_METHOD("set_edit_anywhere", "on"), &CporeWorld::set_edit_anywhere);
+    ClassDB::bind_method(D_METHOD("giant_add", "x", "z", "r"), &CporeWorld::giant_add);
     ClassDB::bind_method(D_METHOD("lineage"), &CporeWorld::lineage);
     ClassDB::bind_method(D_METHOD("lineage_form", "body", "profile", "parts", "name", "evolve"), &CporeWorld::lineage_form);
     ClassDB::bind_method(D_METHOD("lineage_perk", "kind", "serial", "amount"), &CporeWorld::lineage_perk);
@@ -739,7 +740,8 @@ Dictionary CporeWorld::state() const {
             for (int i = 0; i < 32; ++i) if (n.members & (1u << i)) members.append(i + 1);
             nd["members"] = members; nd["leader"] = n.leader + 1;
             nd["beat"] = n.beat; nd["call_n"] = n.call_n; nd["call_i"] = n.call_i;
-            Array notes; for (int j = 0; j < 4; ++j) notes.append(n.call[j]); nd["call"] = notes;
+            Array notes; for (int j = 0; j < CP_HERD_NOTES; ++j) notes.append(n.call[j]); nd["call"] = notes;
+            nd["singer"] = n.singer ? n.singer : n.leader + 1; nd["phrase"] = n.phrase;   // who calls the player now (world id), and how many phrases it has answered
             nd["scatter_t"] = n.scatter_t;
             nd["raid_t"] = n.raid_t; nd["raid_kind"] = n.raid_kind; nd["eggs_held"] = n.eggs_held; nd["raiders"] = int64_t(uint32_t(n.raider));
             nd["food_id"] = n.kind == CP_NEST_RAIDER ? CP_EGG_ID : CP_REED_ID + k; nd["food_x"] = double(n.food_x); nd["food_z"] = double(n.food_z);
@@ -1061,6 +1063,7 @@ void CporeWorld::set_foe_bite_windup(int ticks){cp_combat_set_foe_bite_windup(ti
 int CporeWorld::get_foe_bite_windup(){return cp_combat_foe_bite_windup();}
 void CporeWorld::set_foe_bite_damage(double k){cp_combat_set_foe_bite_damage((float)k);}
 double CporeWorld::get_foe_bite_damage(){return (double)cp_combat_foe_bite_damage();}
+int CporeWorld::giant_add(double x,double z,double r){return cp_stage_giant_add(world.get(),float(x),float(z),float(r));}
 void CporeWorld::set_edit_anywhere(bool on){cp_stage_set_edit_anywhere(world.get(),on?1:0);}
 
 Dictionary CporeWorld::grip_profile(const String &genome){

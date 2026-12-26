@@ -46,6 +46,7 @@ static func configure_sun(sun: DirectionalLight3D, tier: int) -> void:
 		sun.directional_shadow_blend_splits = true
 		sun.directional_shadow_fade_start = 0.85
 		sun.shadow_bias = 0.04
+		sun.light_volumetric_fog_energy = 0.23   # the haze keeps the brightness it had with a sun of 1.0
 		sun.shadow_normal_bias = 1.2
 		return
 	sun.directional_shadow_max_distance = maxf(SHADOW_MAX_DISTANCE[clampi(tier, 1, 3)], 1.0)

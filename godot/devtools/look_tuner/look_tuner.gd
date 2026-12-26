@@ -849,6 +849,9 @@ func _add_mouth_row(parent: Control, look: String, f: Array) -> void:
 		"skull":
 			o["items"] = [tr_("mandril"), tr_("perro")]
 			o["value"] = val
+		"nose":
+			o["items"] = Looks.NOSE_KINDS
+			o["value"] = val
 		"col":
 			o["value"] = val
 			o["clearable"] = key == "tooth_col"
@@ -861,7 +864,7 @@ func _add_mouth_row(parent: Control, look: String, f: Array) -> void:
 	refresh.call()
 	row.edited.connect(func(v):
 		state.set_mouth(look, key, v)
-		if kind == "col" or kind == "enum" or kind == "skull":
+		if kind == "col" or kind == "enum" or kind == "skull" or kind == "nose":
 			row.set_value(v)
 		refresh.call()
 		_after_edit())

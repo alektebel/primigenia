@@ -17,6 +17,7 @@ extends RefCounted
 
 const PTS := 40                  ## surface sample points per component (strided + extremes + root slab)
 const SLAB_PTS := 10             ## root slab points kept for the rim / gap test
+const SKULL_SEAT := 1.6          ## starting value: a stalk's declared seat on a beaked head, in its own base radii (checked on Zanco: the eye pushed into the head is still a fault)
 const ZONE_FRAC := 0.55          ## starting value: the root cap = the first 55 % of the part's length (looked at: crests, sacs and beaks sit with a fat base half-sunk) ...
 const ZONE_BASE_K := 2.0         ## ... or 2 base radii, whichever is longer (the part may be buried as deep as it is wide)
 const LEG_HIP_K := 1.6           ## starting value: a leg is allowed inside the body within 1.6 leg widths of the hip
@@ -113,6 +114,8 @@ func build(creature: Creature) -> void:
 	for mi in c.find_children("*", "MeshInstance3D", true, false):
 		if mi == c.body_mesh or mi.mesh == null or not mi.is_visible_in_tree():
 			continue
+		if mi.has_meta("v3_geo"):
+			continue      # mouth v3's lining is the inner side of the body's own skin and is SKINNED: this rigid checker would hold it still in the rest pose (eval_pierce3.py tests it posed)
 		var cp := _comp(mi)
 		if cp != null:
 			comps.append(cp)
@@ -670,6 +673,13 @@ func _part_vs_part(out: Array) -> void:
 				continue      # consecutive segments of one limb (thigh/shin/foot with its tendon sheaths) are one declared contact: the joint overlaps by design
 			var jr := 0.0
 			var jp := Vector3.ZERO
+			# A stalk that stands on a beaked head (creature.gd `on_skull`): its base may sit in the skull, as every part's base may sit in the body.
+			# Only a ball of SKULL_SEAT base radii around the mount is declared; the rest of the stalk and the eye still count.
+			for su: Unit in [ua, ub]:
+				if su.type in ["tallo", "eye_stalk"] and su.node.has_meta("on_skull") and "pico" in [ua.type, ub.type]:
+					jp = _unit_world(su).origin
+					for sc: Comp in su.comps:
+						jr = maxf(jr, SKULL_SEAT * minf(sc.base_r, 0.06))
 			var worst := 0.0
 			var wat := Vector3.ZERO
 			for ca: Comp in ua.comps:
@@ -687,7 +697,7 @@ func _part_vs_part(out: Array) -> void:
 							var p: Vector3 = s.w * s.pts[k]
 							if not tb.has_point(p):
 								continue
-							if nb != "" and p.distance_to(jp) <= jr:
+							if jr > 0.0 and p.distance_to(jp) <= jr:
 								continue
 							var q: Vector3 = t.wi * p
 							stats.narrow += 1

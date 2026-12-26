@@ -55,8 +55,6 @@ func _build() -> void:
 				p.pupil = str(job.pupil) if str(job.pupil) in ["round", "slit", "bar"] else "round"
 	else:
 		g = JSON.parse_string(FileAccess.get_file_as_string("res://game/data/%s.json" % gid))
-		if gid == "starters/e_first":   # ships without eyes: the review copy gets the same pair in both builds
-			g.parts.append({"type": "ojo", "t": .90, "ang": 1.0, "size": .30})
 	Exemplars.NEW_MOUTH = true
 	c = Creature.new()
 	stage.world_root.add_child(c)

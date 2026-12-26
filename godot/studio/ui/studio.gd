@@ -309,7 +309,7 @@ func has_changes() -> bool:
 	return model.dirty
 
 func _exit_label() -> String:
-	return T("Hecho · volver al nido") if nest_world != null else T("Hecho")
+	return T("Hecho")
 
 func _build_exit_bar() -> void:
 	var bar := HBoxContainer.new()
@@ -367,6 +367,9 @@ func request_done(from_mouse := false) -> void:
 	if not has_changes():
 		_on_exit()
 		return
+	if _done_evolves():
+		_nest_confirm()
+		return
 	var rc := _nest_apply()
 	if rc == 0:
 		_on_exit()                       # applied_genome is set: the world reloads it and plays the hatch
@@ -381,7 +384,33 @@ func request_done(from_mouse := false) -> void:
 	elif cost > have:
 		_show_confirm(T("Evolucionar cuesta %d ADN y tienes %d.") % [cost, have], [[T("Seguir editando"), Callable(), true], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse)
 	else:
-		_show_confirm((T("Evolucionar por %d ADN y volver al nido") % cost), [[T("Evolucionar") + " · %d ADN" % cost, _nest_confirm, true], [T("Seguir editando"), Callable(), false], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse)
+		_show_confirm("", [[T("Evolucionar") + " · %d ADN" % cost, _nest_confirm, true], [T("Seguir editando"), Callable(), false], [T("Descartar y salir"), _discard_and_leave, false]], from_mouse)
+
+## review-feel F3: a priced change you can pay is evolved by Done itself. The button already says "Evolucionar · N ADN" by then, so a panel with the same words asked twice.
+func _done_evolves() -> bool:
+	return nest_world != null and nest_pending_cost() > 0 and not nest_evolve_button.disabled
+
+func _done_label() -> void:
+	if done_button != null:
+		done_button.text = nest_evolve_button.text if _done_evolves() else _exit_label()
+
+## Opens on one part: its tab, the palette out, and an amber edge on it until the player reaches for a part.
+var shown_part := ""
+func show_part(id: String) -> void:
+	if not palette_buttons.has(id) or not palette_buttons[id].visible:
+		return
+	shown_part = id
+	select_category(String(parts_db.by_id[id].category))
+	set_palette_open(true)
+	var b: Button = palette_buttons[id]
+	b.add_theme_stylebox_override("normal", ThemeFactory.box(Color(ThemeFactory.AMBER, .22), ThemeFactory.AMBER, 16, 3))
+	b.button_down.connect(_unmark_part, CONNECT_ONE_SHOT)
+	b.mouse_exited.connect(_unmark_part, CONNECT_ONE_SHOT)
+
+func _unmark_part() -> void:
+	if palette_buttons.has(shown_part):
+		palette_buttons[shown_part].add_theme_stylebox_override("normal", ThemeFactory.box(Color(.44, .83, 1.0, .08), Color(0, 0, 0, 0), 16, 2))
+	shown_part = ""
 
 ## Cancel / Esc: leave without changes; with unsaved changes an in-game panel asks first.
 func request_cancel(from_mouse := false) -> void:
@@ -428,6 +457,7 @@ func _show_confirm(text: String, rows: Array, animate: bool, on_esc := Callable(
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.add_theme_font_size_override("font_size", 18)
+	l.visible = text != ""               # the buttons say it
 	col.add_child(l)
 	var first_default: Button = null
 	for r in rows:
@@ -735,7 +765,7 @@ func _wire_presses(node: Node) -> void:
 		node.gui_input.connect(func(e: InputEvent):
 			if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 				node.pivot_offset = node.size / 2
-				var prev = node.get_meta("flow_tween", null)
+				var prev = node.get_meta("flow_tween") if node.has_meta("flow_tween") else null      # a null default still logs an error
 				if prev is Tween and prev.is_valid(): prev.kill()
 				var tw := node.create_tween().set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
 				node.set_meta("flow_tween", tw)
@@ -917,7 +947,6 @@ func _build_palette() -> void:
 		tb.toggle_mode = true
 		tb.button_group = group
 		tb.button_pressed = c == current_category
-		tb.tooltip_text = i18n.category(c)
 		tb.text = i18n.category(c)
 		tb.custom_minimum_size = Vector2(PALETTE_TABS_W - 4, PALETTE_TAB_H)
 		tb.icon = category_glyph(c)
@@ -1087,7 +1116,7 @@ func _update_dna() -> void:
 	if dna_label == null:
 		return
 	if nest_world != null:
-		dna_label.text = "ADN  %d" % int(nest_world.state().social.dna_balance)
+		dna_label.text = "%d" % int(nest_world.state().social.dna_balance)
 		_dna_tip()
 		return
 	var v := dna_value()
@@ -1215,18 +1244,21 @@ func category_info_text(c: String) -> String:
 	var es: bool = i18n.lang == "es"
 	var t: String
 	if have == 0:
-		t = "Aún no tienes ninguna pieza de esta categoría." if es else "You have no part in this category yet."
+		t = "Aún no tienes ninguna." if es else "You have no part yet."
 	elif have == 1:
-		t = "1 pieza." if es else "1 part."
+		t = "1 / %d" % total
 	else:
-		t = ("%d piezas." if es else "%d parts.") % have
-	if have < total:
-		t += (" Quedan %d por descubrir: gánalas en peleas, hazte amigo de criaturas o busca huesos y fósiles." if es else " %d more to discover: win them in fights, befriend creatures, or find bones and fossils.") % (total - have)
+		t = "%d / %d" % [have, total]
+	if have < total and have == 0:
+		t += (" %d por descubrir: peleas, amigos, huesos y fósiles." if es else " %d to discover: fights, friends, bones and fossils.") % (total - have)
 	return t
 
 func update_category_info() -> void:
 	if cat_info != null:
 		cat_info.text = category_info_text(current_category)
+		var n := category_parts(current_category)
+		cat_info.mouse_filter = Control.MOUSE_FILTER_PASS
+		cat_info.tooltip_text = "" if int(n.have) >= int(n.total) else ("Gánalas en peleas, con amigos o en huesos y fósiles." if i18n.lang == "es" else "Win them in fights, from friends, or in bones and fossils.")
 	for c in category_tabs:
 		category_tabs[c].modulate = Color(1, 1, 1, 1.0 if int(category_parts(c).have) > 0 else .55)
 
@@ -2665,6 +2697,7 @@ func _nest_labels() -> void:
 	nest_evolve_button.disabled = cost > int(nest_world.state().social.dna_balance) or (growth and lifetime < _growth_need())
 	if growth and lifetime < _growth_need():
 		nest_evolve_button.text = ("Crecer · %d/%d ADN total" if lang == "es" else "Grow · %d/%d lifetime DNA") % [lifetime, _growth_need()]
+	_done_label()
 	if nest_rows.is_empty():
 		return
 	var row: Dictionary = nest_rows[nest_choice.selected]

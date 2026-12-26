@@ -1,0 +1,408 @@
+{
+ "format": "primigenia.jaw-measured/1",
+ "frame": "u = distance from the chin / length; depths to the tooth-row line (teeth spikes opened away)",
+ "specimens": [
+  {
+   "id": "trex_mandible",
+   "file": "1-usable-cc-by/skulls/tyrannosaurus_rex.skull_and_jaw..glb",
+   "animal": "Tyrannosaurus rex",
+   "type": "reptile",
+   "licence": "CC-BY-4.0",
+   "author": "ramon.gonzalez.cabrera",
+   "title": "Tyrannosaurus Rex.Skull and jaw.",
+   "use": "derive",
+   "numbers": {
+    "length_over_skull": null,
+    "depth_mid_over_length": 0.227,
+    "depth_max_over_length": 0.318,
+    "u_depth_max": 0.65,
+    "depth_chin_over_mid": 0.87,
+    "ramus_height_over_length": 0.295,
+    "ramus_width_over_length": 0.394,
+    "ramus_angle_deg": 87.0,
+    "coronoid_above_row_over_length": 0.169,
+    "condyle_above_row_over_length": 0.169,
+    "condyle_u": 0.96,
+    "body_fraction": 0.54,
+    "rami_span_over_length": 0.46,
+    "v_angle_deg": 10.0,
+    "inner_gap_mid_over_length": 0.062,
+    "rami_together_over_length": 0.38,
+    "gape_angle_deg": null
+   },
+   "frame_warnings": [],
+   "auto_flipped": [],
+   "extraction": "components",
+   "mesh": {
+    "raw_vertices": 200008,
+    "raw_triangles": 399818
+   },
+   "mandible_vertices": 73164,
+   "note": "",
+   "cranium": {
+    "muzzle_over_skull": null,
+    "condyle_above_row_over_length": 0.169,
+    "zygomatic_width_over_skull": 0.605,
+    "u_widest_from_nose": 0.14,
+    "note": "cranium = component rank 0 of the same file; muzzle_over_skull NOT measured (see build/jawmeas/crania.csv: the plan-view proxy was rejected)"
+   }
+  },
+  {
+   "id": "horse_mandible",
+   "file": "1-usable-cc-by/skeletons/horse_skeleton.glb",
+   "animal": "horse (Equus caballus)",
+   "type": "herbivore",
+   "licence": "CC-BY-4.0",
+   "author": "Diego Luj\u00e1n Garc\u00eda",
+   "title": "Horse Skeleton",
+   "use": "derive",
+   "numbers": {
+    "length_over_skull": 0.813,
+    "depth_mid_over_length": 0.178,
+    "depth_max_over_length": 0.232,
+    "u_depth_max": 0.65,
+    "depth_chin_over_mid": 0.55,
+    "ramus_height_over_length": 0.606,
+    "ramus_width_over_length": 0.197,
+    "ramus_angle_deg": 88.0,
+    "coronoid_above_row_over_length": 0.408,
+    "condyle_above_row_over_length": 0.466,
+    "condyle_u": 0.88,
+    "body_fraction": 0.66,
+    "rami_span_over_length": 0.35,
+    "v_angle_deg": 22.0,
+    "inner_gap_mid_over_length": 0.108,
+    "rami_together_over_length": 0.17,
+    "gape_angle_deg": null
+   },
+   "frame_warnings": [],
+   "auto_flipped": [],
+   "extraction": "components",
+   "mesh": {
+    "raw_vertices": 68028,
+    "raw_triangles": 135451
+   },
+   "mandible_vertices": 2191,
+   "note": "",
+   "cranium": {
+    "muzzle_over_skull": null,
+    "condyle_above_row_over_length": 0.466,
+    "zygomatic_width_over_skull": 0.372,
+    "u_widest_from_nose": 0.36,
+    "note": "cranium = component rank 0 of the horse skeleton; muzzle_over_skull NOT measured (see build/jawmeas/crania.csv: the plan-view proxy was rejected)"
+   }
+  },
+  {
+   "id": "hyena_mandible",
+   "file": "1-usable-cc-by/skulls/brown_hyena_skull.glb",
+   "animal": "brown hyena (Parahyaena brunnea)",
+   "type": "carnivore",
+   "licence": "CC-BY-4.0",
+   "author": "University of Dundee Museum Collections",
+   "title": "Brown Hyena Skull",
+   "use": "derive",
+   "numbers": {
+    "length_over_skull": 0.704,
+    "depth_mid_over_length": 0.29,
+    "depth_max_over_length": 0.348,
+    "u_depth_max": 0.65,
+    "depth_chin_over_mid": 0.62,
+    "ramus_height_over_length": 0.535,
+    "ramus_width_over_length": 0.283,
+    "ramus_angle_deg": 72.0,
+    "coronoid_above_row_over_length": 0.414,
+    "condyle_above_row_over_length": 0.234,
+    "condyle_u": 0.92,
+    "body_fraction": 0.65,
+    "rami_span_over_length": 0.47,
+    "v_angle_deg": 27.0,
+    "inner_gap_mid_over_length": 0.035,
+    "rami_together_over_length": 0.49,
+    "gape_angle_deg": null
+   },
+   "frame_warnings": [],
+   "auto_flipped": [],
+   "extraction": "components",
+   "mesh": {
+    "raw_vertices": 594316,
+    "raw_triangles": 1188708
+   },
+   "mandible_vertices": 295943,
+   "note": "",
+   "cranium": {
+    "muzzle_over_skull": null,
+    "condyle_above_row_over_length": 0.234,
+    "zygomatic_width_over_skull": 0.643,
+    "u_widest_from_nose": 0.59,
+    "note": "cranium = component rank 0 of the same file; muzzle_over_skull NOT measured (see build/jawmeas/crania.csv: the plan-view proxy was rejected)"
+   }
+  },
+  {
+   "id": "babirusa_mandible",
+   "file": "skulls/si-babirusa-mandible/USNM218066_mandible_-400-150k-1024-low-nondraco.glb",
+   "animal": "babirusa (Babyrousa celebensis), a wild pig",
+   "type": "omnivore",
+   "licence": "CC0",
+   "author": "Smithsonian National Museum of Natural History",
+   "title": "Babirusa mandible with lower tusks, USNM 218066",
+   "use": "derive",
+   "numbers": {
+    "length_over_skull": null,
+    "depth_mid_over_length": 0.269,
+    "depth_max_over_length": 0.42,
+    "u_depth_max": 0.16,
+    "depth_chin_over_mid": 1.54,
+    "ramus_height_over_length": 0.501,
+    "ramus_width_over_length": 0.277,
+    "ramus_angle_deg": 78.0,
+    "coronoid_above_row_over_length": 0.382,
+    "condyle_above_row_over_length": 0.362,
+    "condyle_u": 0.86,
+    "body_fraction": 0.68,
+    "rami_span_over_length": 0.43,
+    "v_angle_deg": 2.0,
+    "inner_gap_mid_over_length": 0.001,
+    "rami_together_over_length": 0.65,
+    "gape_angle_deg": null
+   },
+   "frame_warnings": [
+    "front is wider than back: chin may be the other end"
+   ],
+   "auto_flipped": [],
+   "extraction": "components",
+   "mesh": {
+    "raw_vertices": 74050,
+    "raw_triangles": 150000
+   },
+   "mandible_vertices": 65976,
+   "note": "Only pig in the library. The huge lower canine tusks curve up from the chin; they are thin and mostly removed by the opening, but the thick tusk sockets inflate depth_chin_over_mid (1.54) and depth_max (u 0.16): read J2 of this specimen as a tusk-boar value, not a domestic pig. Frame fixed by hand (keep_frame; scan has chin on +y, up on -z).",
+   "cranium": {
+    "muzzle_over_skull": null,
+    "condyle_above_row_over_length": 0.362,
+    "zygomatic_width_over_skull": null,
+    "note": "no cranium of this animal in the library"
+   }
+  },
+  {
+   "id": "komodo_mandible",
+   "file": "skulls/si-komodo-mandible/USNM101444_mandible_-400-150k-1024-low-nondraco.glb",
+   "animal": "Komodo dragon (Varanus komodoensis)",
+   "type": "reptile",
+   "licence": "CC0",
+   "author": "Smithsonian National Museum of Natural History",
+   "title": "Komodo dragon mandible, USNM 101444",
+   "use": "derive",
+   "numbers": {
+    "length_over_skull": null,
+    "depth_mid_over_length": 0.138,
+    "depth_max_over_length": 0.162,
+    "u_depth_max": 0.54,
+    "depth_chin_over_mid": 0.75,
+    "ramus_height_over_length": 0.16,
+    "ramus_width_over_length": 0.029,
+    "ramus_angle_deg": 33.0,
+    "coronoid_above_row_over_length": 0.064,
+    "condyle_above_row_over_length": 0.005,
+    "condyle_u": 0.86,
+    "body_fraction": 0.52,
+    "rami_span_over_length": 0.35,
+    "v_angle_deg": 11.0,
+    "inner_gap_mid_over_length": 0.113,
+    "rami_together_over_length": 0.13,
+    "gape_angle_deg": null
+   },
+   "frame_warnings": [
+    "back is lower than the body: up may be flipped"
+   ],
+   "auto_flipped": [],
+   "extraction": "components",
+   "mesh": {
+    "raw_vertices": 76196,
+    "raw_triangles": 150000
+   },
+   "mandible_vertices": 52385,
+   "note": "Varanid: very low ramus, the hinge sits at the tooth-row level (condyle_above_row 0.005). The frame check warns 'up may be flipped' only because of that low ramus; the tile shows teeth up, chin right. Frame fixed by hand (keep_frame).",
+   "cranium": {
+    "muzzle_over_skull": null,
+    "condyle_above_row_over_length": 0.005,
+    "zygomatic_width_over_skull": null,
+    "note": "no cranium in the library"
+   }
+  },
+  {
+   "id": "baboon_mandible",
+   "file": "smithsonian/papio-mandible/USNMA49732_mandible_-400-150k-1024-low-nondraco.glb",
+   "animal": "hamadryas baboon (Papio hamadryas), an omnivore primate",
+   "type": "omnivore",
+   "licence": "CC0",
+   "author": "Smithsonian National Museum of Natural History",
+   "title": "Hamadryas baboon mandible, USNM A49732",
+   "use": "derive",
+   "numbers": {
+    "length_over_skull": null,
+    "depth_mid_over_length": 0.276,
+    "depth_max_over_length": 0.344,
+    "u_depth_max": 0.65,
+    "depth_chin_over_mid": 0.92,
+    "ramus_height_over_length": 0.471,
+    "ramus_width_over_length": 0.346,
+    "ramus_angle_deg": 105.0,
+    "coronoid_above_row_over_length": 0.21,
+    "condyle_above_row_over_length": 0.143,
+    "condyle_u": 0.96,
+    "body_fraction": 0.65,
+    "rami_span_over_length": 0.62,
+    "v_angle_deg": 18.0,
+    "inner_gap_mid_over_length": 0.061,
+    "rami_together_over_length": 0.39,
+    "gape_angle_deg": null
+   },
+   "frame_warnings": [],
+   "auto_flipped": [],
+   "extraction": "components",
+   "mesh": {
+    "raw_vertices": 73916,
+    "raw_triangles": 150000
+   },
+   "mandible_vertices": 73916,
+   "note": "Omnivore primate (long canines, flat molars). Frame fixed by hand (keep_frame). ramus_angle 105 deg: the ramus leans back (primate), unlike the carnivore/bear 68-72.",
+   "cranium": {
+    "muzzle_over_skull": null,
+    "condyle_above_row_over_length": 0.143,
+    "zygomatic_width_over_skull": 0.536,
+    "u_widest_from_nose": 0.41,
+    "note": "cranium from the baboon cranium scan USNM 258502 (another specimen of the same species); muzzle_over_skull NOT measured (see build/jawmeas/crania.csv: the plan-view proxy was rejected)"
+   }
+  },
+  {
+   "id": "cave_bear_mandible",
+   "file": "sketchfab/1-usable-cc-by/skulls/cave_bear_skull_animation.glb",
+   "animal": "cave bear (Ursus spelaeus)",
+   "type": "omnivore",
+   "licence": "CC0-1.0",
+   "author": "Digital Atlas of Ancient Life",
+   "title": "Cave Bear Skull Animation",
+   "use": "derive: body depth only (its two halves are out of position, so the other values move with the axis assumed)",
+   "numbers": {
+    "depth_mid_over_length": 0.244
+   },
+   "extraction": "components; axis 12 to 24 degrees off the file's, depth .24 to .26"
+  },
+  {
+   "id": "brown_bear_body",
+   "file": "kit/skulls/lowpoly_animal_skulls_1__24_bear/high.glb",
+   "animal": "brown bear, low-poly skull with the jaw fused shut",
+   "type": "omnivore",
+   "licence": "CC-BY-4.0",
+   "author": "Lo\u00efc Norgeot",
+   "title": "Lowpoly Animal Skulls - 1",
+   "use": "derive",
+   "numbers": {
+    "depth_mid_over_length": 0.235,
+    "depth_chin_over_mid": 0.82,
+    "v_angle_deg": 31.0
+   },
+   "extraction": "fused: body only",
+   "profile": {
+    "u": [
+     0.05,
+     0.1,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4,
+     0.45,
+     0.5,
+     0.55,
+     0.6,
+     0.65,
+     0.7,
+     0.75,
+     0.8,
+     0.85,
+     0.9,
+     0.95
+    ],
+    "depth_over_length": [
+     0.14,
+     0.183,
+     0.204,
+     0.209,
+     0.214,
+     0.218,
+     0.223,
+     0.227,
+     0.232,
+     0.236,
+     0.238,
+     0.242,
+     0.244,
+     0.235,
+     0.228,
+     0.213,
+     0.197,
+     0.2,
+     0.198
+    ],
+    "half_width_over_length": [
+     0.088,
+     0.103,
+     0.108,
+     0.118,
+     0.132,
+     0.147,
+     0.162,
+     0.177,
+     0.191,
+     0.206,
+     0.219,
+     0.228,
+     0.235,
+     0.245,
+     0.256,
+     0.274,
+     0.293,
+     0.321,
+     0.304
+    ]
+   }
+  }
+ ],
+ "rejected": [
+  {
+   "file": "1-usable-cc-by/skulls/lowpoly_animal_skulls_-_1.glb",
+   "why": "35 low-poly skulls, almost all crania with no lower jaw (docs/evidence/parts-valley/C/jaw/rejected-lowpoly-skulls-below.jpg). The bear has one, fused shut: its body is read by measure_fused_jaw.py."
+  },
+  {
+   "file": "1-usable-cc-by/skulls/lion_skull.glb",
+   "why": "One welded mesh with the jaw fused to the skull; a random-walker split (measure_jaw.py walker_split) did not separate them cleanly (the cut took part of the cranium), so no number from it is trusted."
+  },
+  {
+   "file": "1-usable-cc-by/skulls/smilodon_saber-toothed_tiger.glb",
+   "why": "Two broken scan fragments (not a skull and a jaw); no recognisable mandible."
+  },
+  {
+   "file": "1-usable-cc-by/skulls/neanderthalensis_lineage.glb",
+   "why": "Hominin skulls: not one of our animal types."
+  },
+  {
+   "file": "1-usable-cc-by/skulls/african_forest_elephant_skull.glb",
+   "why": "A mandible exists (second component) but a proboscidean scoop is an outlier for every look, and its frame did not resolve cleanly (two rami plates seen end-on)."
+  },
+  {
+   "file": "1-usable-cc-by/teeth/permanent_dentition.glb",
+   "why": "Human teeth only: not a mandible."
+  },
+  {
+   "file": "1-usable-cc-by/skulls/deer_skull_3d_scan.glb",
+   "why": "One 992k-vertex antlered cranium piece; no mandible."
+  },
+  {
+   "file": "1-usable-cc-by/whole-animals/bear.glb",
+   "why": "12k-vertex low-poly bear with skin, not a bone scan."
+  }
+ ],
+ "licence_note": "Specimens whose licence is not CC0, public domain or CC BY were removed on 2026-12-23; no number here comes from one."
+}

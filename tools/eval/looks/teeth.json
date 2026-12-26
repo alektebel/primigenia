@@ -1,0 +1,515 @@
+{
+ "format": "primigenia.eval-looks/1",
+ "family": "teeth",
+ "note": "One rule file per part family (ears.json, eyes.json can follow with the same format). Every range is a STARTING VALUE: it was set so that the plainly visible faults of the first skull mouths fail, then checked by eye. The rules are a screen, not the judge: where a rule and a human disagree, the human wins and the rule is retuned (and the disagreement is written in the result note). Ranges quoted from the literature are from the published proportions, NOT measured on the scans in cpore-refs (the scans were not measured in this pass).",
+ "creatures": {
+  "starter": {
+   "id": "starters/e_first",
+   "swap": ""
+  },
+  "wolf": {
+   "id": "garfio",
+   "swap": ""
+  },
+  "cat": {
+   "id": "merodeador",
+   "swap": ""
+  },
+  "boar": {
+   "id": "espinodo",
+   "swap": ""
+  },
+  "bear": {
+   "id": "rondo",
+   "swap": "bear"
+  },
+  "horse": {
+   "id": "zanco",
+   "swap": "horse"
+  },
+  "croc": {
+   "id": "acechalunas",
+   "swap": "croc"
+  },
+  "rodent": {
+   "id": "hatchling",
+   "swap": "rodent"
+  }
+ },
+ "looks_show_teeth": [
+  "starter",
+  "wolf",
+  "cat",
+  "boar",
+  "croc",
+  "bear"
+ ],
+ "rubric": [
+  "Do the teeth look like separate teeth (round, tapering, each a little different), not like a white band or a grille?",
+  "Is the tooth colour ivory with a darker root, never paper white, and do the lips (skin, not white) hide most of the teeth when the mouth is closed?",
+  "Does the open mouth show a dark interior, a tongue, gum and an inner row of teeth, and do upper and lower rows interlock?",
+  "Does the nose belong to this animal (shape for the kind, colour from its own skin, no pink disc, no hard ring)?",
+  "Does the lower jaw read as a jaw with depth (back corner, body, chin), close against the lip with no gap, and open from a hinge at the back by a believable angle for the kind?"
+ ],
+ "rules": [
+  {
+   "id": "A1",
+   "family": "geometry",
+   "statement": "Teeth are separate pieces: the count of tooth meshes per jaw reaches the number the look declares (incisors + canines + cheek teeth; the low tier declares fewer).",
+   "measure": "min(up_count, lo_count) / declared_per_jaw",
+   "min": 0.7,
+   "unit": "share of declared",
+   "source": "Counts declared by mouth_looks.gd (dental formulas: Hillson 2005, Teeth, 2nd ed.). 0.7 allows the triangle-budget cut."
+  },
+  {
+   "id": "A2",
+   "family": "geometry",
+   "statement": "No band or strip stands in for teeth: no enamel-band mesh in either jaw.",
+   "measure": "up_bands + lo_bands",
+   "max": 0,
+   "unit": "pieces",
+   "source": "Owner 2026-12-21: the white band reads as a grille / dentures."
+  },
+  {
+   "id": "A3",
+   "family": "geometry",
+   "statement": "No single tooth piece runs along more than a set share of the jaw (the white-band detector).",
+   "measure": "max(up_longest_share, lo_longest_share)",
+   "max": 0.33,
+   "unit": "share of jaw length",
+   "source": "Starting value: the widest real tooth (boar tusk seen from the side, horse cheek block row excluded) is about a fifth of the jaw. Raised .30 to .33 after the low tier of the cat (fewer, larger cheek teeth) scored .303; the old band scores ~1.0."
+  },
+  {
+   "id": "A4",
+   "family": "geometry",
+   "statement": "Every tooth has volume: root section thickness / width above a minimum (not a flat sliver).",
+   "measure": "up_thick_bad + lo_thick_bad",
+   "max": 0,
+   "unit": "teeth below the minimum",
+   "source": "Starting value .28 (.22 for carnassial blades); tooth cross-sections are oval, never flat (Hillson 2005)."
+  },
+  {
+   "id": "A5",
+   "family": "geometry",
+   "statement": "Pointed teeth taper: the width in the top fifth is below 75 % of the root third (blocks and chisels excepted).",
+   "measure": "up_taper_bad + lo_taper_bad",
+   "max": 0,
+   "unit": "teeth that do not taper",
+   "source": "Starting value."
+  },
+  {
+   "id": "A6",
+   "family": "geometry",
+   "statement": "Roots are not below the lip line: every root is at or above (upper jaw) / below (lower jaw) the lowest face of the lip tube next to it. (Weak: the lip tube is thick; a stronger test needs a section through the skin.)",
+   "measure": "min(up_sink_min, lo_sink_min) / jaw_len",
+   "min": -0.015,
+   "unit": "share of jaw length",
+   "source": "Starting value."
+  },
+  {
+   "id": "A7",
+   "family": "geometry",
+   "statement": "With the jaw closed, upper and lower teeth do not interpenetrate (lower tooth vertices inside shrunk boxes of upper teeth).",
+   "measure": "teeth_overlap",
+   "max": 0.07,
+   "unit": "share of lower vertices",
+   "source": "Starting value. Each lower tooth vertex is tested in the local box of each upper tooth, shrunk by 30 % (the box is tight because a tooth is nearly straight). Flat grinders (horse) and rodent incisors touch by design; contact counts here. Boar ceiling .09: thick and thin heads give .087 because the curved tusks' local boxes overlap; the eye saw no crossing on the natural head, so this is a proxy limit, not a visible fault.",
+   "per_look": {
+    "boar": {
+     "max": 0.09
+    }
+   }
+  },
+  {
+   "id": "A8",
+   "family": "geometry",
+   "statement": "With the jaw closed the lips meet: 90th percentile of the distance from upper lip to the nearest lower lip point.",
+   "measure": "lip_gap",
+   "max": 0.09,
+   "unit": "share of jaw length",
+   "source": "Starting value; lip tubes are 4-sided so vertex sampling adds about .03 even when they touch."
+  },
+  {
+   "id": "A9",
+   "family": "geometry",
+   "statement": "Canine length over muzzle depth at the tip is inside the range of the real animal (no canines: not applicable).",
+   "measure": "canine_over_depth",
+   "per_look": {
+    "starter": {
+     "min": 0.2,
+     "max": 0.7
+    },
+    "wolf": {
+     "min": 0.35,
+     "max": 1.0
+    },
+    "cat": {
+     "min": 0.5,
+     "max": 1.2
+    },
+    "boar": {
+     "min": 0.4,
+     "max": 1.8
+    },
+    "bear": {
+     "min": 0.2,
+     "max": 0.8
+    },
+    "croc": {
+     "min": 0.2,
+     "max": 1.0
+    },
+    "horse": {
+     "max": 0.0
+    },
+    "rodent": {
+     "max": 0.0
+    }
+   },
+   "unit": "ratio",
+   "source": "Van Valkenburgh & Ruff 1987 (J Zool 212), Christiansen & Wroe 2007 (Ecology 88): canine crown height about .4-.8 of the muzzle depth in wolf, .6-1.0 in big cats, small in bears; boar tusks and croc teeth wider. Published proportions, not our scans; starting values."
+  },
+  {
+   "id": "A10",
+   "family": "geometry",
+   "statement": "Tooth row length over jaw length is inside the range of the real animal.",
+   "measure": "max(up_row_share, lo_row_share)",
+   "per_look": {
+    "starter": {
+     "min": 0.2,
+     "max": 0.8
+    },
+    "wolf": {
+     "min": 0.2,
+     "max": 0.85
+    },
+    "cat": {
+     "min": 0.15,
+     "max": 0.8
+    },
+    "boar": {
+     "min": 0.15,
+     "max": 0.85
+    },
+    "bear": {
+     "min": 0.2,
+     "max": 0.85
+    },
+    "croc": {
+     "min": 0.4,
+     "max": 0.95
+    },
+    "horse": {
+     "min": 0.2,
+     "max": 0.85
+    },
+    "rodent": {
+     "min": 0.15,
+     "max": 0.8
+    }
+   },
+   "unit": "share of jaw length",
+   "source": "Dental formulas, Hillson 2005; croc rows run almost the whole jaw. Starting values."
+  },
+  {
+   "id": "B1",
+   "family": "colour",
+   "statement": "Tooth colour is ivory, not white: luminance between a floor and a ceiling (the look's own tooth_col, e.g. the rodent's orange, is exempt from the ceiling).",
+   "measure": "lum(colours['tooth']['a'])",
+   "min": 0.45,
+   "max": 0.82,
+   "unit": "luminance 0-1",
+   "source": "Ivory f3ecd8 has .93 (paper white to the eye under the game light); dentine ivory about .75."
+  },
+  {
+   "id": "B2",
+   "family": "colour",
+   "statement": "Tooth colour is warm (red minus blue above a minimum).",
+   "measure": "colours['tooth']['a'][0] - colours['tooth']['a'][2]",
+   "min": 0.06,
+   "unit": "r - b",
+   "source": "Starting value."
+  },
+  {
+   "id": "B3",
+   "family": "colour",
+   "statement": "Teeth are darker at the root than at the tip.",
+   "measure": "lum(colours['tooth']['a']) - lum(colours['tooth']['b'])",
+   "min": 0.1,
+   "unit": "luminance",
+   "source": "Roots are in the gum; ambient shadow at the roots (owner brief)."
+  },
+  {
+   "id": "B4",
+   "family": "colour",
+   "statement": "Nothing in the mouth is emissive.",
+   "measure": "1 if any(c.get('emit') for c in colours.values()) else 0",
+   "max": 0,
+   "unit": "flag",
+   "source": "Owner brief."
+  },
+  {
+   "id": "B5",
+   "family": "colour",
+   "statement": "Gum and mouth interior are darker than the teeth; the interior is darker than the gum.",
+   "measure": "min(lum(colours['tooth']['a']) - lum(colours['gum']['a']) - 0.15, lum(colours['gum']['a']) - lum(colours['pharynx']['a']))",
+   "min": 0.0,
+   "unit": "luminance margin",
+   "source": "Starting value."
+  },
+  {
+   "id": "B6",
+   "family": "colour",
+   "statement": "The lips are not paler than the head: lip luminance is not above the skin's median palette luminance, and not a white line (< .8).",
+   "measure": "lum(colours['lip']['b']) - lum(palette[1]) - 0.2",
+   "max": 0.0,
+   "unit": "luminance",
+   "source": "Lip is skin, slightly darker (owner brief)."
+  },
+  {
+   "id": "B7",
+   "family": "colour",
+   "statement": "The nose belongs to the animal: its colour is within a set distance of the creature's darkest skin colour darkened to 60 % (the pink-disc detector).",
+   "measure": "dist(nose_colour, [c * 0.6 for c in palette[0]])",
+   "max": 0.24,
+   "unit": "rgb distance",
+   "source": "Owner brief: coloured from the creature's own skin palette darkened, no fixed pink."
+  },
+  {
+   "id": "C1",
+   "family": "image",
+   "statement": "Closed, tooth pixels (teeth drawn white on black, same camera) are a small share of the mouth region (lips, teeth, tongue); looks that show canines or tusks get a higher ceiling.",
+   "image": {
+    "metric": "white_share",
+    "views": [
+     "front",
+     "side",
+     "quarter"
+    ]
+   },
+   "max": 0.06,
+   "per_look": {
+    "starter": {
+     "max": 0.1
+    },
+    "wolf": {
+     "max": 0.12
+    },
+    "cat": {
+     "max": 0.14
+    },
+    "boar": {
+     "max": 0.2
+    },
+    "croc": {
+     "max": 0.14
+    },
+    "bear": {
+     "max": 0.1
+    },
+    "rodent": {
+     "max": 0.07
+    },
+    "horse": {
+     "max": 0.15
+    }
+   },
+   "unit": "share of mouth pixels",
+   "source": "Starting value, tuned on the first skull mouths. Per-look ceilings follow what the mask shows for visible canines/incisors; the old white band scored .16-.53 on the same views."
+  },
+  {
+   "id": "C2",
+   "family": "image",
+   "statement": "Closed, no horizontal run of tooth pixels longer than a share of the mouth width (the stripe detector, on the teeth mask).",
+   "image": {
+    "metric": "white_run",
+    "views": [
+     "front",
+     "side",
+     "quarter"
+    ]
+   },
+   "max": 0.3,
+   "unit": "share of mouth width",
+   "source": "Starting value. Side views of a closed jaw legitimately line the teeth up (cat, bear); the horse's front incisor row is a row by nature, so this rule barely separates horse and its ceiling is loose (the eye is the judge there).",
+   "per_look": {
+    "cat": {
+     "max": 0.55
+    },
+    "bear": {
+     "max": 0.42
+    },
+    "horse": {
+     "max": 0.9
+    }
+   }
+  },
+  {
+   "id": "C3",
+   "family": "image",
+   "statement": "Open, at least N separate tooth blobs can be counted in the teeth mask.",
+   "image": {
+    "metric": "tooth_blobs",
+    "views": [
+     "open_front",
+     "open_quarter"
+    ]
+   },
+   "min": 3,
+   "per_look": {
+    "rodent": {
+     "min": 1
+    }
+   },
+   "unit": "blobs",
+   "source": "Starting value. The rodent's orange incisors are not ivory-coloured: at least 1."
+  },
+  {
+   "id": "C4",
+   "family": "image",
+   "statement": "Open, the interior is dark: a minimum share of dark pixels in the mouth region.",
+   "image": {
+    "metric": "dark_share",
+    "views": [
+     "open_front",
+     "open_quarter"
+    ]
+   },
+   "min": 0.05,
+   "unit": "share of mouth pixels",
+   "source": "Starting value."
+  },
+  {
+   "id": "C5",
+   "family": "image",
+   "statement": "At game distance the mouth line is visible (contrast between the median and the 5th percentile of the mouth region).",
+   "image": {
+    "metric": "line_contrast",
+    "views": [
+     "game_quarter",
+     "game_side"
+    ]
+   },
+   "min": 0.2,
+   "unit": "luminance contrast",
+   "source": "Starting value. Boar and bear have very dark skin, so a dark mouth line has little contrast; floor lowered to .10 for them (the eye agrees the line is faint at game distance).",
+   "per_look": {
+    "boar": {
+     "min": 0.1
+    },
+    "bear": {
+     "min": 0.1
+    }
+   }
+  },
+  {
+   "id": "C6",
+   "family": "image",
+   "statement": "At game distance the teeth do not form a bar: the longest run of tooth pixels is a small share of the mouth width.",
+   "image": {
+    "metric": "white_run",
+    "views": [
+     "game_quarter",
+     "game_side"
+    ]
+   },
+   "max": 0.5,
+   "unit": "share of mouth width",
+   "source": "Starting value."
+  },
+  {
+   "id": "D1",
+   "family": "motion",
+   "statement": "The jaw pivots at the hinge, at the back of the mandible: hinge position over mandible length.",
+   "measure": "hinge_frac",
+   "max": 0.3,
+   "unit": "share of mandible length from the back",
+   "source": "Mammal jaws hinge at the condyle at the back; scan hinge (Papio condyle)."
+  },
+  {
+   "id": "D2",
+   "family": "motion",
+   "statement": "The lower jaw tip moves on an arc about the hinge (distance to the hinge unchanged by opening).",
+   "measure": "arc_error",
+   "max": 0.01,
+   "unit": "relative change",
+   "source": "Rigid rotation."
+  },
+  {
+   "id": "D3",
+   "family": "motion",
+   "statement": "Maximum gape (jaw angle at full open, radians) is inside the window for the kind of animal: grazers small, cats and crocs large.",
+   "measure": "gape_angle",
+   "per_look": {
+    "starter": {
+     "min": 0.25,
+     "max": 0.45
+    },
+    "wolf": {
+     "min": 0.45,
+     "max": 0.7
+    },
+    "cat": {
+     "min": 0.55,
+     "max": 0.85
+    },
+    "boar": {
+     "min": 0.3,
+     "max": 0.5
+    },
+    "bear": {
+     "min": 0.35,
+     "max": 0.6
+    },
+    "croc": {
+     "min": 0.45,
+     "max": 0.75
+    },
+    "horse": {
+     "min": 0.2,
+     "max": 0.35
+    },
+    "rodent": {
+     "min": 0.3,
+     "max": 0.55
+    }
+   },
+   "unit": "rad",
+   "source": "Maximum gape angles reported for domestic horse about 25-30 deg, dog 45-60, big cats 60-70, Nile croc 60 (Herring 1993; Lindner 1960 gape tables): starting values, scaled down for readability."
+  },
+  {
+   "id": "D4",
+   "family": "motion",
+   "statement": "Maximum opening at the jaw tip (tip travel over jaw length) is inside the look's limit (long jaws swing far at the same angle).",
+   "measure": "tip_gap",
+   "per_look": {
+    "starter": {
+     "max": 0.45
+    },
+    "wolf": {
+     "max": 0.6
+    },
+    "cat": {
+     "max": 0.6
+    },
+    "boar": {
+     "max": 0.45
+    },
+    "bear": {
+     "max": 0.5
+    },
+    "croc": {
+     "max": 0.75
+    },
+    "horse": {
+     "max": 0.3
+    },
+    "rodent": {
+     "max": 0.5
+    }
+   },
+   "unit": "share of jaw length",
+   "source": "Starting value; tip_gap = 2 sin(angle/2) x tip distance / jaw length."
+  }
+ ]
+}

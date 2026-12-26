@@ -6,6 +6,7 @@
 // Layers (Texture2DArray layer = atlas row * 4 + column, tools/bake_ground_textures.py):
 //   0 grass, 1 forest_floor, 2 rock, 3 moss, 4 mud, 5 pebbles, 6 litter, 7 dry_soil
 // gp_ah: sRGB albedo, A = height. gp_nr: DirectX tangent normal (RGB), A = roughness.
+#include "res://game/shaders/screen_colour.gdshaderinc"
 uniform sampler2DArray gp_ah : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray gp_nr : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float gp_blend_sharpness : hint_range(0.0, 1.0) = 0.55;
@@ -23,6 +24,7 @@ const float GP_NDEPTH[8] = float[8](1.0, 1.2, 1.6, 1.2, 1.0, 1.4, 1.4, 1.2);   /
 // The lab tinted its ground with a colour map (fr_data.gd color_image) the game does not have; the photo "grass" layer is khaki (mean 151, 132, 89), so each layer
 // gets a starting tint instead (grass towards a living green, moss a touch greener). Tuned by the owner on the RTX.
 const vec3 GP_TINT[8] = vec3[8](vec3(0.62, 1.0, 0.5), vec3(1.0), vec3(1.0), vec3(0.95, 1.1, 0.85), vec3(1.0), vec3(1.0), vec3(1.0), vec3(1.0));
+const float GP_GRASS_LUM = 0.21;               // mean linear luminance of layer 0 with its tint: (151, 132, 89) decoded x GP_TINT[0]
 const int GP_MAX_LAYERS = 5;                   // per pixel: the two strongest groups x two layers each + rock
 
 vec2 gp_hash22(vec2 p) {
@@ -51,6 +53,7 @@ struct GpTap {
 
 GpTap gp_fetch(float layer, vec2 uv, vec2 dx, vec2 dy, mat2 rot) {
 	vec4 a = textureGrad(gp_ah, vec3(uv, layer), dx, dy);
+	a.rgb = texture_linear(a.rgb);   // undecoded in Compatibility: every software picture showed this ground 2 to 5 times brighter than the owner's screen
 	vec4 n = textureGrad(gp_nr, vec3(uv, layer), dx, dy);
 	GpTap s;
 	s.alb = a.rgb;
@@ -125,6 +128,7 @@ GpTap gp_sample(float layer, vec2 wxz, vec2 dwx, vec2 dwy, float dist) {
 	if (dist > gp_dual_dist) {
 		// Dual scale: the same layer at a quarter of the frequency, offset so the two repeat patterns never line up.
 		vec4 a2 = textureGrad(gp_ah, vec3(uv * 0.25 + vec2(0.37, 0.61), layer), dx * 0.25, dy * 0.25);
+		a2.rgb = texture_linear(a2.rgb);
 		float k = smoothstep(gp_dual_dist, gp_dual_dist * 2.5, dist) * 0.55;
 		s.alb = mix(s.alb, a2.rgb * GP_TINT[li], k);
 	}
