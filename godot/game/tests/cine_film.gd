@@ -147,7 +147,7 @@ func _handover() -> void:
 	for i in cur.entities.size():
 		if i > 0 and int(cur.entities[i].get("raid", 0)) > 0 and island.hosts.has(i) and (id < 0 or island.hosts[i].position.distance_to(_last.thief[0]) < island.hosts[id].position.distance_to(_last.thief[0])):
 			id = i
-	print("HANDOVER tick %d thief id %d (film took %d) eggs drawn in the film %d, nest %s" % [int(cur.combat.tick), id, cine_thief, _last.bowl, str(cur.get("nest", cur.get("eggs", "?"))).left(300)])
+	print("HANDOVER world tick %d thief id %d (film took %d) eggs drawn in the film %d, nest %s" % [int(cur.tick), id, cine_thief, _last.bowl, str(cur.get("nest", cur.get("eggs", "?"))).left(300)])
 	for w: String in ["player", "thief"]:
 		var h: Node3D = island.hosts.get(0 if w == "player" else cine_thief)
 		if h == null:

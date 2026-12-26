@@ -9,6 +9,7 @@ const Quest := preload("res://game/stage/quest.gd")
 const BUDGET_TICKS := 20000          # about 3 times the slowest run seen (starting value)
 const STALL_TICKS := 1500            # the same goal for this long with no fight = stuck (the longest honest wait is the first raid, 900 ticks)
 
+var player_game := true             # false: not a player's new game, so the opening film does not start by itself (cine_test.gd starts it)
 var quality := "low"                 # the picture's tier (cine_test.gd films at others)
 var stills := ""
 var bare := false
@@ -62,6 +63,7 @@ func _run() -> void:
 	change_scene_to_file("res://game/main.tscn")
 	if not check(await until(func(): return _scene_is("main_menu.gd"), 3000), "menu boots"):
 		return _finish()
+	game.autosave_allowed = game.autosave_allowed and player_game      # here: the way to the menu puts it back
 	current_scene.play_button.pressed.emit()
 	if not check(await until_ms(func(): return _scene_is("island.gd"), 240000), "a new game starts"):
 		return _finish()

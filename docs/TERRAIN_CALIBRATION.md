@@ -8,9 +8,9 @@ Contains modified Copernicus DEM data (open licence)
 
 Generated: 2026-11-15
 
-Source: Copernicus DEM 10m DSM COG (AWS S3: https://copernicus-dem-30m.s3.amazonaws.com)
+Source: Copernicus DEM GLO-30 (30 m) DSM COG (AWS S3: https://copernicus-dem-30m.s3.amazonaws.com)
 
-Note: The GLO-30 (30m) data has been replaced by the 10m DSM COG in the public bucket. Using 10m resolution COG files with DEFLATE compression. Tiles are stored as Cloud-Optimized GeoTIFF (COG) blocks with DEFLATE compression, organized in a 4×4 tile grid over a 3600×3600 pixel image at ~30m/pixel resolution. Each block decompresses to 4,194,304 bytes (2,097,152 int16 values = 1024×2048 or 2048×1024 grid).
+Note (corrected 2026-12-26): this is the public GLO-30 set, about 30 m a pixel. The `10` in the tile names (`Copernicus_DSM_COG_10_...`) is the grid step of 1.0 arc-second, not 10 m; an earlier version of this note called it "10m". Tiles are stored as Cloud-Optimized GeoTIFF (COG) blocks with DEFLATE compression, organized in a 4×4 tile grid over a 3600×3600 pixel image at ~30m/pixel resolution. Each block decompresses to 4,194,304 bytes (2,097,152 int16 values = 1024×2048 or 2048×1024 grid).
 
 
 ## Downloaded Tiles

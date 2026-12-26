@@ -66,7 +66,7 @@ func _run() -> void:
 			frames_dir = a.substr(7)
 	var g = root.get_node("Game")
 	g.settings["cinematics_in_tests"] = mode != "record"
-	g.autosave_allowed = false              # no new game of a player: the test starts the opening (cine_play_test.gd: it starts by itself)
+	player_game = false                     # the test starts the opening (cine_play_test.gd: it starts by itself)
 	g.settings["cinematics"] = mode != "off"
 	if mode == "film":
 		stills = "x"                        # the base test: grass on
@@ -135,7 +135,9 @@ func _replay() -> void:
 			cine.seen[id] = id != only
 			if id == only:
 				cine.seen.erase(id)
-	if not cine.seen.has("opening"):        # as the quest starts it: before the first tick
+	if mode == "off":
+		check(not cine.play("opening"), "off: a film that is asked for does not play")
+	elif not cine.seen.has("opening"):      # as the game starts it: before the first tick
 		before = _snap()
 		check(cine.play("opening"), "play(\"opening\")")
 		await process_frame
@@ -191,6 +193,15 @@ func _replay() -> void:
 	game.stage.cur.active = 0
 	check(not cine.play("beyond"), "beyond: not in a fight")
 	game.stage.cur.active = fight
+	# Films whose moment is not in this record (A263.2: the theft is before play, so a run may have no other; the giant's is started by the last task, first_quest.gd): asked for here.
+	for id in ["egg", "giant"]:
+		if cine.seen.has(id):
+			continue
+		before = _snap()
+		cine._ask(id, game.stage.cur, {"scout": int(Guide.nest(state(), "raider").members[0])} if id == "egg" else {})
+		check(cine._next.get("id", "") == id, "%s: it plays when its moment comes" % id)
+		await process_frame
+		await _watch()
 	before = _snap()
 	check(cine.play("beyond"), "beyond: it plays when there is none")
 	await process_frame

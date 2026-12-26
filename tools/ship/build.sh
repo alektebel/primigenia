@@ -8,6 +8,14 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$ROOT"
 
+# Godot's own folders for this build: every run below (import, exports, the probe) keeps its settings, logs and caches here and never opens the player's
+# (~/.local/share/primigenia, ~/.local/share/godot, ~/.config/godot, ~/.cache/godot). A run in the real ones rotates the player's logs away. The export templates are
+# only read, through a link.
+GHOME=$ROOT/build/ship/work/godot-home
+mkdir -p "$GHOME/data/godot" "$GHOME/config" "$GHOME/cache"
+ln -sfn "$HOME/.local/share/godot/export_templates" "$GHOME/data/godot/export_templates"
+export XDG_DATA_HOME=$GHOME/data XDG_CONFIG_HOME=$GHOME/config XDG_CACHE_HOME=$GHOME/cache
+
 GODOT=${GODOT:-godot}
 GODOT_CPP=${GODOT_CPP:-/home/diego/Desarrollo/cpore-wt/_agent/godot-cpp}
 SCONS=${SCONS:-/home/diego/Desarrollo/cpore-wt/_agent/godot-venv/bin/scons}
@@ -64,6 +72,11 @@ mkdir -p "$OUT/primigenia-linux" "$OUT/primigenia-windows"
 nice -n 10 timeout 900 "$GODOT" --headless --audio-driver Dummy --path godot --export-release "Linux" "$OUT/primigenia-linux/primigenia.x86_64" >"$OUT/export-linux.log" 2>&1 || { tail -30 "$OUT/export-linux.log"; fail "Linux export failed"; }
 nice -n 10 timeout 900 "$GODOT" --headless --audio-driver Dummy --path godot --export-release "Windows Desktop" "$OUT/primigenia-windows/primigenia.exe" >"$OUT/export-windows.log" 2>&1 || { tail -30 "$OUT/export-windows.log"; fail "Windows export failed"; }
 grep -l 'ERROR' "$OUT"/export-*.log 2>/dev/null && echo "ship: export logs contain ERROR lines, read them" >&2 || true
+
+for p in linux windows; do          # is everything the game opens in the package? (a raw file of a kind that include_filter does not name is left out without a word)
+  python3 -I "$ROOT/tools/ship/check_pack.py" "$OUT/primigenia-$p/primigenia.pck" || fail "the $p package lacks files the game opens"
+  nice -n 10 timeout 300 "$GODOT" --headless --audio-driver Dummy --main-pack "$OUT/primigenia-$p/primigenia.pck" --script "$ROOT/tools/ship/pack_probe.gd" >"$OUT/probe-$p.log" 2>&1 || { grep "FAIL\|ERROR" "$OUT/probe-$p.log"; fail "the $p package does not open its own files"; }
+done
 
 echo "== 5/5 zip"
 [ -f "$ROOT/tools/ship/CREDITS.txt" ] || fail "tools/ship/CREDITS.txt missing (licences and credits ship in both packages)"

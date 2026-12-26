@@ -87,6 +87,7 @@ void cp_stage_raid_open(CpStageWorld *w){
             CpStageCreature *e=&w->wild[scout];
             e->profile.hp=e->hp=CP_RAID_THIEF_HP;
             e->x=e->goal_x=x;e->z=e->goal_z=z;e->fx=dx;e->fz=dz;e->roam_ticks=0;
+            w->player.fx=dx;w->player.fz=dz;                      /* the player stands in the nest looking after it, as the film leaves them */
             w->parts.eggs--;n->eggs_held++;n->raider=(int32_t)(1u<<scout);n->raid_kind=CP_RAID_RETURN;n->raid_t=CP_RAID_OPEN_T;
             break;
         }

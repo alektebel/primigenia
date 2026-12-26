@@ -55,6 +55,15 @@ static int chase(uint32_t seed,int wait,int click){
 }
 static void r1_opening(void){
     int worst=0;
+    static const uint32_t bots[3]={1,7,42};                                         /* the seeds of the chase bots (opening_chase_test.gd, which asks the same in the valley) */
+    float off=0;
+    for(int k=0;k<3;k++){
+        world(bots[k]);const CpStageCreature *s=&w.wild[SC0];const CpStageCreature *me=&w.player;
+        const float dx=s->x-me->x,dz=s->z-me->z,a=fabsf(atan2f(me->fx*dz-me->fz*dx,me->fx*dx+me->fz*dz))*57.29578f;
+        assert(!w.tick&&fabsf(hypotf(me->fx,me->fz)-1.f)<1e-4f&&a<1.f);             /* the player looks at the thief at tick 0; 1 degree: what an eye cannot see in the cut from the film */
+        if(a>off)off=a;
+    }
+    printf("A263.2: at tick 0 the player looks at the thief, at most %.3f degrees off (seeds 1, 7, 42)\n",(double)off);
     for(uint32_t seed=1;seed<=50;seed++){
         world(seed);
         const CpStageCreature *s=&w.wild[SC0];const float d0=hypotf(s->x,s->z);

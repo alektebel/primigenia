@@ -16,6 +16,11 @@ const PLAYERS := {
 	"used to games": {"react": [1.5, 4.0], "aim": 20.0, "every": 0.8, "stop": 0.05, "click_m": 14.0, "hit": 0.7, "sprint": 0.0, "band": [0.85, 1.0]},
 	"practised": {"react": [0.5, 1.5], "aim": 8.0, "every": 0.4, "stop": 0.0, "click_m": 20.0, "hit": 0.9, "sprint": 1.0, "band": [0.95, 1.0]},
 }
+# How it is counted (coordinator, 2026-12-26): a first-timer's band is judged on the three seeds together. With 60 runs a seed at about 80 % one seed moves by some 5 points from chance alone
+# (sqrt(.8 * .2 / 60)), so 85 against 88 on one seed says nothing. Per seed only a wide guard, for a seed that is broken. STARTING VALUES.
+const TOGETHER := ["first-timer"]
+const SEED_GUARD := [0.40, 0.95]
+var all_runs := {}                 # who -> [caught, runs] over the seeds
 var runs := 60
 var trace := false
 var failed := 0
@@ -41,15 +46,38 @@ func _initialize() -> void:
 		w.reset({"terrain": 2})
 		var setup: Dictionary = Setup.build(data, seed_n, player.profile, Setup.garfio_profile(manifest), true, w, true, false, {}, true)
 		setup["pointer"] = 1
+		_start(setup, seed_n)
 		for who: String in PLAYERS:
 			_level(who, PLAYERS[who], setup, seed_n)
+	for who: String in all_runs:
+		var got: float = float(all_runs[who][0]) / all_runs[who][1]
+		check(got >= PLAYERS[who].band[0] and got <= PLAYERS[who].band[1], "chase, the three seeds together, %s: caught %d of %d (%.0f %%; asked %.0f to %.0f)" % [who, all_runs[who][0], all_runs[who][1], got * 100.0, PLAYERS[who].band[0] * 100.0, PLAYERS[who].band[1] * 100.0])
 	quit(1 if failed else 0)
 
 func _mound(s: Dictionary) -> Dictionary:
 	return s.nests.filter(func(n): return String(n.kind) == "raider")[0]
 
+## The hand-over from the film: at tick 0 the player looks at the thief. And who never moves loses the egg.
+func _start(setup: Dictionary, seed_n: int) -> void:
+	w.reset(setup)
+	var s: Dictionary = w.state()
+	var me: Dictionary = s.entities[0]
+	var e: Dictionary = s.entities[_thief(s)]
+	var off := absf(rad_to_deg(Vector2(float(me.fx), float(me.fz)).angle_to(Vector2(float(e.x) - float(me.x), float(e.z) - float(me.z)))))
+	check(off < 1.0, "start seed=%d: the player looks at the thief at tick 0 (%.3f degrees off)" % [seed_n, off])
+	var t := 0
+	while int(_mound(s).raid_kind) == 2 and t < LIMIT:
+		w.step({})
+		s = w.state()
+		t += 1
+	check(int(_mound(s).eggs_held) == 1 and t < LIMIT, "start seed=%d: who stands still loses the egg, at %.1f s" % [seed_n, t / 10.0])
+
+func _thief(s: Dictionary) -> int:
+	return int(range(1, s.entities.size()).filter(func(i): return (int(_mound(s).raiders) >> (i - 1)) & 1)[0])
+
 func _level(who: String, p: Dictionary, setup: Dictionary, seed_n: int) -> void:
 	var caught := []
+	var bites := []
 	var back := 0
 	var deaths := 0
 	for k in runs:
@@ -57,19 +85,27 @@ func _level(who: String, p: Dictionary, setup: Dictionary, seed_n: int) -> void:
 		var r := _chase(p, hash([who, seed_n, k]))
 		if r.t >= 0:
 			caught.append(r.t / 10.0)
+		if r.bite >= 0.0:
+			bites.append(r.bite)
 		deaths += int(r.dead)
 		back += int(r.near)
 	caught.sort()
+	bites.sort()
 	var share := float(caught.size()) / runs
-	var line := "chase seed=%d %s: caught %d of %d (%.0f %%), after %s; dead %d, caught within 20 m of the mound %d" % [seed_n, who, caught.size(), runs, share * 100.0,
-		"-" if caught.is_empty() else "%.1f s (median), %.1f to %.1f" % [caught[caught.size() / 2], caught[0], caught[-1]], deaths, back]
-	check(share >= p.band[0] and share <= p.band[1], line)
+	var line := "chase seed=%d %s: caught %d of %d (%.0f %%), after %s; first bite on it in %d runs, median %.1f s; dead %d, caught within 20 m of the mound %d" % [seed_n, who, caught.size(), runs, share * 100.0,
+		"-" if caught.is_empty() else "%.1f s (median), %.1f to %.1f" % [caught[caught.size() / 2], caught[0], caught[-1]], bites.size(), bites[bites.size() / 2] if not bites.is_empty() else -1.0, deaths, back]
+	var band: Array = SEED_GUARD if who in TOGETHER else p.band
+	check(share >= band[0] and share <= band[1], line)
+	var sum: Array = all_runs.get(who, [0, 0])
+	all_runs[who] = [sum[0] + caught.size(), sum[1] + runs]
 
 func _chase(p: Dictionary, seed_n: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_n
 	var s: Dictionary = w.state()
-	var thief := int(range(1, s.entities.size()).filter(func(i): return (int(_mound(s).raiders) >> (i - 1)) & 1)[0])
+	var thief := _thief(s)
+	var hp := float(s.entities[thief].hp)
+	var bite := -1.0
 	var wait := rng.randf_range(p.react[0], p.react[1]) * 10.0
 	var aim_at := 0
 	var click_at := 0
@@ -82,12 +118,14 @@ func _chase(p: Dictionary, seed_n: int) -> Dictionary:
 		var to := Vector2(float(e.x) - float(me.x), float(e.z) - float(me.z))
 		if trace and t % 20 == 0:
 			print("   t=%d me (%.0f,%.0f) scout (%.0f,%.0f) %.1f m active %d" % [t, me.x, me.z, e.x, e.z, to.length(), s.active])
+		if bite < 0.0 and float(e.hp) < hp:
+			bite = t / 10.0
 		if int(m.food_left) == 1:
-			return {"t": t, "dead": false, "near": Vector2(float(m.food_x) - float(m.x), float(m.food_z) - float(m.z)).length() < 20.0}
+			return {"bite": bite, "t": t, "dead": false, "near": Vector2(float(m.food_x) - float(m.x), float(m.food_z) - float(m.z)).length() < 20.0}
 		if int(m.raid_kind) != 2:
-			return {"t": -1, "dead": false, "near": false}
+			return {"bite": bite, "t": -1, "dead": false, "near": false}
 		if bool(me.get("dead", false)) or int(s.respawn_ticks) > 0:
-			return {"t": -1, "dead": true, "near": false}
+			return {"bite": bite, "t": -1, "dead": true, "near": false}
 		order = order if t >= wait else {}
 		if int(s.active) >= 0:
 			order = {"verb": V_ATTACK, "target": int(s.active) + 1, "move": 0} if t % 6 == 0 else {}
@@ -108,4 +146,4 @@ func _chase(p: Dictionary, seed_n: int) -> Dictionary:
 		w.set_run(p.sprint > 0.0 and t >= wait)
 		w.step(order)
 		s = w.state()
-	return {"t": -1, "dead": false, "near": false}
+	return {"bite": bite, "t": -1, "dead": false, "near": false}

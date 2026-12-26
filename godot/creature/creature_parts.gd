@@ -179,10 +179,12 @@ static func _load_glb(entry: Dictionary, table: Dictionary, asset_dir: String, s
 	var path: String = asset_dir + "parts/" + entry["file"]
 	var bytes := FileAccess.get_file_as_bytes(path)
 	if bytes.is_empty():
+		push_error("creature part %s: its mesh %s is not here" % [entry["id"], path])
 		return []
 	var doc := GLTFDocument.new()
 	var state := GLTFState.new()
 	if doc.append_from_buffer(bytes, path.get_base_dir(), state) != OK:
+		push_error("creature part %s: its mesh %s does not open" % [entry["id"], path])
 		return []
 	var root := doc.generate_scene(state)
 	if root == null:

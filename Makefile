@@ -1242,7 +1242,7 @@ godot-cine-test: godot
 	  $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/cine_test.gd -- seed=42 mode=play hook=70 log=$(abspath $(BUILD))/cine/log42.bin || failed=1; \
 	XDG_DATA_HOME=$(abspath $(BUILD))/cine-user XDG_CONFIG_HOME=$(abspath $(BUILD))/cine-user nice -n 10 timeout 1500 \
 	  $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/cine_test.gd -- seed=1 mode=play overlook=75 log=$(abspath $(BUILD))/cine/log1.bin || failed=1; \
-	for m in play esc; do XDG_DATA_HOME=$(abspath $(BUILD))/cine-user XDG_CONFIG_HOME=$(abspath $(BUILD))/cine-user nice -n 10 timeout 3000 \
+	for m in play esc none; do XDG_DATA_HOME=$(abspath $(BUILD))/cine-user XDG_CONFIG_HOME=$(abspath $(BUILD))/cine-user nice -n 10 timeout 3000 \
 	  $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/cine_play_test.gd -- seed=1 mode=$$m || failed=1; done; \
 	test $$failed -eq 0
 

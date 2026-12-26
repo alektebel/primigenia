@@ -5,6 +5,7 @@ extends RefCounted
 const Pose := preload("res://game/stage/cine/cine_pose.gd")
 const Acts := preload("res://game/stage/cine/cine_acts.gd")
 const Tusks := preload("res://game/island/tusk_grip.gd")
+const Gait := preload("res://locomotion/loco_gait.gd")
 const TEETH_IN := 0.012              # m the lips and teeth press into the shell. STARTING VALUE
 const TOUCH := 0.02                  # m. STARTING VALUE
 const BACK_T := 0.06                 # s, time constant of the push over the egg
@@ -174,8 +175,13 @@ func _draw(dt: float, s: Dictionary) -> void:
 	_was = s.pos
 	if small:
 		host.scale = Vector3.ONE             # it is posed at its full size: the ground rule of the neck measures the body as it stands in the tree
+	# The world's speed multiplier (motion.jog_k, 2.16) is one value for every body, set at each tick (stage_world.gd). The bodies of a film walk at the speeds its shots say, so it is 1 for
+	# them. Without this a film walked to one beat before the first tick and to another after it: the thief stood otherwise and its tusks closed 0.25 m from the egg.
+	var world_k: float = Gait.game_k
+	Gait.game_k = 1.0
 	host.update(dt, {"pos": there, "yaw": s.yaw, "speed": vel.length() / size, "speed_c": vel.length() / size, "vel": vel / size, "sliding": false, "grip_deg": 51.6},
 		{"sig": {}, "tick": int(_clock * 10.0), "alpha": fposmod(_clock * 10.0, 1.0), "beat_phase": 0, "lod": 0, "mode": "", "attend": false})
+	Gait.game_k = world_k
 	if small:
 		host.global_position = s.pos + (host.global_position - there) * size
 	host.scale = Vector3.ONE * size
