@@ -1,21 +1,26 @@
 # Status
 
-Rewritten 2026-12-26, 00:40, as the handoff for the owner's next day. Two agents were still working when it was written. Rewritten at the end of every session; keep it to one page.
+Rewritten 2026-12-26, 00:40, as the handoff for the owner's next day; rows updated at 12:30 after the restart. Rewritten at the end of every session; keep it to one page.
 
 **Focus (owner 2026-12-22): "lets center on the alpha now. lets finish it".** The alpha is the valley prologue, private, reached with a key (A241, A264). Agent cap: 6 Claude implementation agents; Opus may write code (`CLAUDE.md`).
 
 ## Where the alpha stands
 
-Package 8 is being assembled on `integration/alpha-candidate-6`. Six of its seven pieces are merged and tested; the last, the cinematics, was being merged when this was written. Then come the final test run, the release build and the packages. **Nobody has played anything since package 7 (2026-12-24).** The owner waits for package 8 (A277.2) and asked on 2026-12-26 whether the alpha can be published after testing: see "Road to publishing" below.
+**2026-12-26: the owner shut the machine down at about 01:03; it came back at 11:37; their word: "keep going on the work left".** Nothing committed was lost. The page server was restarted (new pid in the pid file); the tracker and the in-game answers had nothing new. The package 8 agent was resumed at 11:45 from its state note; its last test queue (`build/m7.sh`, the cinematics merge's own) had run two minutes and starts again. Two new agents were started at 12:25 (rows below).
+
+Package 8 is being assembled on `integration/alpha-candidate-6`. Six of its seven pieces are merged and tested; the last, the cinematics, is merged (f6c7303c) and mostly untested. Then come the final test run, the release build and the packages. **Nobody has played anything since package 7 (2026-12-24).** The owner waits for package 8 (A277.2) and asked on 2026-12-26 whether the alpha can be published after testing: see "Road to publishing" below.
 
 ## If the session dies, resume from here
 
-Both agents are subagents of the session of 2026-12-24/25. `SendMessage` to the agent id resumes it from its transcript, also after a reboot. If that fails, start a fresh Opus agent per row with the worktree and the brief, and tell it to read `git log`, `git status` and the state section at the top of the result note first. Worktrees are under `/home/diego/Desarrollo/cpore-wt/`.
+All agents are subagents of the session of 2026-12-24/25. `SendMessage` to the agent id resumes it from its transcript, also after a reboot. If that fails, start a fresh Opus agent per row with the worktree and the brief, and tell it to read `git log`, `git status` and the state section at the top of the result note first. Worktrees are under `/home/diego/Desarrollo/cpore-wt/`.
 
-| Task | Worktree, branch | Brief | Agent id | State (2026-12-26, 00:40) |
+| Task | Worktree, branch | Brief | Agent id | State (the first two rows as of 2026-12-26 00:40 to 01:15; the last two were started at 12:25) |
 |---|---|---|---|---|
 | Package 8 | `alpha-candidate-5`, branch `integration/alpha-candidate-6` (made from candidate 5 final, 2c7f7d14) | `docs/briefs/package-8.md` (main; a copy on the branch) | `ae7d8fd321f810007` | **01:15: the sixth merge is fully tested (only the known reds: camera one jump of 0.813 m, `alone_guards`; play test 252 checks; full C run passes with f71d5b4c). Head 20668191, clean; the cinematics merge's own queue (`build/m7.sh`: golden, `fight_edge` 20 times, film tests, main suites, 21 save cases) was running.** Earlier, head f1341284 (00:45), tree clean: the merge of `ui/cinematics` is committed as f6c7303c, `WIP`, mostly untested; the agent's own state note is `docs/briefs/package-8-result.md` on the branch.** First signs on the cinematics (seed 1 only): the films play in real play and skip with Esc; the opening starts by itself and hands over with the thief 0.046 m from where the film left it; nothing autosaves and no pause screen opens during a film; licence check 0 of 18 unusable files in the tree. Sixth merge: saves 20 of 21 (`pack_full` red on the test's own rounding; test fixed, not rerun). Seen, old: the thief's mouth goes up to 0.235 m into a steep bank by the nest in 6 of 396 ticks. The owner asked at 00:40 whether everything can be stopped, so the agent may have been killed mid-run: its test queue (`build/st.sh` over `build/c6`, the second half of the sixth merge's suites) was still going, and nothing of the cinematics merge has been tested. In and tested: save-resume, alpha-shell, start-galaxy, combat pass (702b9333), creator limits (0cd20f95), second combat batch (904bc183) and its test-only fix (f71d5b4c). Interim golden `3136 1a1596cce38fdeb5`. The second half of the sixth merge's suites was still running. **Left:** finish that run; the cinematics merge (seven points in the brief and in Claude's message: licence check, the giant's approved head, credits, the opening as one continuous moment, films against autosave and pause, a walking Espinodo, trailer files come along); then, once: stage version to 12, the final golden with every scenario re-made in one commit, every suite including the deferred ones (`make proof`, ui, verb-target, social, heights), `tools/ship/build.sh` (Linux and Windows), package 8 with sha256 sums; last, if disk allows, one smoke test of the Windows package under `wine` with its prefix inside `build/` |
 | Stress test of the fight (A270.6, AL-23) | `combat-pass`, `fix/combat-pass` | `docs/briefs/fight-stress.md` (main); result `fight-stress-result.md` on the branch | `aa2be9f19bd0019f7` | **Finished 2026-12-26 00:51 at cd8b2669, clean, agent idle.** `core/` and the game files are identical to 904bc183 (already in package 8); the later commits hold only the note, the five fights and `make_fights.gd`. Seven bot players against six fights, 60 runs each (the bots' reaction times are assumptions). Met: dodging saves health in every fight; a pack breaks the mound more than twice as fast as going alone. **Not met:** waiting for the open moment is slower than just clicking (thief 8.3 s against 6.3); with the pack 17 to 32 % of bites on the player come unwarned (aimed at a friend); alone at the mound about half the fight is waiting; the spines take only 4 to 9 % of the raider's health (aim 15 to 35 %); a player who does nothing still beats the thief in 20 of 60 runs; 89 % of warnings are inside the picture. Four changes tried and put back, waiting on the owner [D-64]. The owner's five fights: `cd ~/Desarrollo/cpore-wt/combat-pass && godot --path godot -- --scenario=creature/fight_1_thief` (also `fight_2_scout`, `fight_3_mound`, `fight_4_mound_alone`, `fight_5_spines`); snapshots of this branch at stage version 11: on a tree with version 12 they are made again with `make_fights.gd`. Not proved: that they open in under 10 s on the owner's card |
+
+| Known faults in play, and the old red suites (AL-26, QA-1) | `play-faults`, `fix/play-faults` (from candidate 6 at 20668191; the worktree is the old `save-resume` one, renamed; `fix/save-resume` is intact at 95b6816e) | `docs/briefs/play-faults.md` | `a010e2a844b5c5a80` | Started 12:25 (Opus). Nine faults in order (the unseen hold by the giant; clicks on home with no way; the mound vanishing in one frame; the white egg; the egg's jump; the thief's mouth in a bank; the head under water; overlapping legs; measure foot slide and the trot), a report, then the five red suites. One commit per item; for the package after 8 |
+| Licence and credits audit of what package 8 ships (AL-27) | none: read only, through git at 20668191 | `docs/briefs/licence-audit-package-8.md` | `a982951d02a1a6103` | Started 12:25 (Sonnet). Its report is its final message; Claude puts it into `docs/reviews/` |
 
 Idle, finished: the fight agent above; the cinematics agent `a2669a62fda273bd3` (the owner talks to it directly about the trailer; Claude starts nothing there without their word), the creator-limits agent `a6cf5662c72755012`, the save-resume agent `a3e5c30cbeae392fc`.
 
@@ -44,7 +49,7 @@ Not yet. In order:
 2. **The owner plays it and passes it [ALPHA-PLAY].** Whatever they find is fixed first (package 9 if needed).
 3. A night of automatic play on the passed candidate: about 300 bot runs, creator bot, save and load, long sessions.
 4. The Windows package runs on a real Windows machine (it has never run; wine is only a smoke test). Who has one: the owner or a tester [D-63].
-5. Credits complete (`tools/ship/CREDITS.txt`, 257 lines today; the skull scans and any scenery to add), and a licence check of the package's own files.
+5. Credits complete (`tools/ship/CREDITS.txt`, 257 lines today; the skull scans and any scenery to add), and a licence check of the package's own files (audit running, AL-27).
 6. The private itch page with a key (A264.2). `butler` and `tools/ship/upload.sh` are on the machine. **The login and the upload need the owner's explicit go at that moment.**
 7. One outside player; then the alpha enters main as ONE squashed commit (A264.1) and the old branches are deleted.
 
@@ -66,13 +71,13 @@ Not required for it, the owner's call: the singing organ's rules and the downloa
 11. Older open decisions: licence strictness and two CC BY jaws [D-43]; Claude's choices in A259.7 [D-44]; cinematic for later friends [D-45]; three CC0 packs [D-47]; bones as scenery [D-48].
 12. Off-project, asked on 2026-12-25 and not started: the exercise app (barrapp): a local hook that recognises exercise videos, referees for bench press and squat, weight detection. It belongs in that project's own session.
 
-## Queue after package 8 (no agent yet; no new task while more than three finished branches wait to merge)
+## Queue after package 8 (no new task while more than three finished branches wait to merge)
 
 1. Fixes from the owner's play of package 8.
 2. The singing organ's rules (A275.4 to A275.6, AL-22): `docs/briefs/voice-organ.md`. Needs a stage version bump of its own.
 3. Scenery from the downloads (A275.1, AL-25): `docs/briefs/scenery-downloads.md`; committing the copies waits on [D-60].
 4. Sound fix task, after the owner's picks [AL-15].
-5. In-play faults (below).
+5. In-play faults (below): launched 2026-12-26, see the table.
 6. The night of automatic play, the Windows check, credits, the itch page (see the road above).
 7. Trailer filming tool (`docs/plans/trailer.md`), never ahead of the alpha queue. Build scripts are outside the repo in `~/Desarrollo/cpore-refs/trailer/`; music licences in `~/Desarrollo/cpore-refs/trailer/music/LICENCES.md`; no audio is committed.
 
@@ -80,7 +85,7 @@ Not required for it, the owner's call: the singing organ's rules and the downloa
 
 **Package 7**, Linux only: `cpore-wt/alpha-candidate-4/build/ship/package-7/primigenia-linux.zip` (sha256 `226f8681…c6e5`), `integration/alpha-candidate-4` at 1a940657. The owner played it on 2026-12-24: "now the game is actually funny", then got stuck at the mound (fixed since).
 
-Goldens: candidate 4 `4015 013f320e700c9997`; candidate 5 `4152 d8ed229c5fdfc50f`; candidate 6 interim `3136 1a1596cce38fdeb5` (the final one is recorded once, after the cinematics). Stage version 11, snapshot 27; the bump to 12 happens once at the end of package 8. **Next free event id 44. Next decision id A278.** Decisions of this session: A262 to A277. Next tracker ids: test AL-26, decision D-65.
+Goldens: candidate 4 `4015 013f320e700c9997`; candidate 5 `4152 d8ed229c5fdfc50f`; candidate 6 interim `3136 1a1596cce38fdeb5` (the final one is recorded once, after the cinematics). Stage version 11, snapshot 27; the bump to 12 happens once at the end of package 8. **Next free event id 44. Next decision id A278.** Decisions of this session: A262 to A277. Next tracker ids: test AL-28, decision D-65.
 
 ## Known faults to fix next (Claude's list)
 
@@ -95,7 +100,7 @@ In play: the starter's legs overlap by up to 2.6 cm when moving; the trot may fe
 ## Disk, backups, pushes
 
 - **23 GB free at 00:35 on 2026-12-26** (34 GB at 17:00). It swings with the owner's other project (`~/Desarrollo/alterna/`, 4.5 GB model files). Our build folders: candidate 6 4.5 GB, cinematics 1.6, creator-limits 1.5, combat-pass 1.1. The package 8 agent stops before the release build if less than 10 GB are free.
-- On GitHub (A267): main `claude/v0.1-restore` with the docs, and clean snapshots, one commit each over main, never the branches themselves: `alpha` (still candidate 5 at 2c7f7d14: **refresh it from `integration/alpha-candidate-6` once the cinematics merge has passed its licence check, not before**), `alpha-wip/creator`, `alpha-wip/save-resume`, `alpha-wip/start-galaxy`, `alpha-wip/pause-icon`, `alpha-wip/creator-shape` (0cd20f95). Helper: `bash ~/Desarrollo/cpore-refs/audit-2026-12-24/publish_snapshot.sh <local branch> <remote branch> --push`, run from `/home/diego/Desarrollo/cpore`.
+- On GitHub (A267; owner 2026-12-26 "Push the rest of changes"): main `claude/v0.1-restore` with the docs, and clean snapshots, one commit each over main, never the branches themselves. As of 2026-12-26 12:10: `alpha` = `integration/alpha-candidate-6` at 20668191 (holds the cinematics merge, untested; the helper's licence, key and path checks passed, and Claude looked at the pictures and data it adds); `alpha-wip/fight-stress` = `fix/combat-pass` at cd8b2669; `alpha-wip/sound-ear` = `audio/sound-ear` at 9b42bba6 (its 14 candidate sounds are synthesised by our own script); `alpha-wip/singing-organ` = `art/singing-organ` at 625f1672; unchanged: `alpha-wip/creator`, `alpha-wip/creator-shape`, `alpha-wip/save-resume`, `alpha-wip/start-galaxy`, `alpha-wip/pause-icon`. Refresh `alpha` again when package 8's final commit exists. Helper: `bash ~/Desarrollo/cpore-refs/audit-2026-12-24/publish_snapshot.sh <local branch> <remote branch> --push`, run from `/home/diego/Desarrollo/cpore`; it stops on a conflict in a doc that both main and the branch changed: make main's copy equal to the branch's first.
 - Backup of every branch as of 2026-12-24: `/home/diego/Desarrollo/cpore-all-2026-12-24.bundle` (same disk; older than candidate 5 and 6).
 - Owner pages: one server, port 8765, rooted at `cpore-wt/`, pid in `cpore-wt/_agent/pages-http.pid` (restart after a reboot: `python3 -m http.server 8765 --bind 127.0.0.1 --directory /home/diego/Desarrollo/cpore-wt`).
 
