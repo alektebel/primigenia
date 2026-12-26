@@ -18544,5 +18544,44 @@
     }
    }
   ]
+ },
+ {
+  "id": "A278",
+  "date": "2026-12-26",
+  "title": "Fonts and built-in software may ship under their usual licences; the credits branch goes into the package",
+  "status": "active",
+  "replaced_by": [],
+  "rules": [
+   {
+    "id": "A278.1",
+    "text": "Beside CC0, public domain and CC BY, these may ship, each with its notice in the package: fonts under the SIL Open Font License 1.1; the engine and its bindings under MIT; the compilers' runtime libraries built into the program files under their own licences (GCC Runtime Library Exception, the GNU C Library start-up code's linking exception, Apache 2.0 with LLVM exceptions, the MinGW-w64 runtime). Art, models, sounds and data stay under A249.3; a model or data set under a software licence still needs the owner's word.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "owner",
+     "ref": "AL-27",
+     "note": "the owner opens CREDITS.txt and the licenses folder in the package"
+    }
+   },
+   {
+    "id": "A278.2",
+    "text": "The credits branch ship/notices (the licenses folder, the notices step and its check in the build, the completed CREDITS.txt) is merged into the package branch.",
+    "area": "process",
+    "kind": "process",
+    "status": "active",
+    "replaced_by": [],
+    "values": {},
+    "source": [],
+    "check": {
+     "type": "none",
+     "ref": "",
+     "note": ""
+    }
+   }
+  ]
  }
 ]
