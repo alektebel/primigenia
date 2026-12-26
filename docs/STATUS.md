@@ -20,9 +20,11 @@ All agents are subagents of the session of 2026-12-24/25. `SendMessage` to the a
 | Stress test of the fight (A270.6, AL-23) | `combat-pass`, `fix/combat-pass` | `docs/briefs/fight-stress.md` (main); result `fight-stress-result.md` on the branch | `aa2be9f19bd0019f7` | **Finished 2026-12-26 00:51 at cd8b2669, clean, agent idle.** `core/` and the game files are identical to 904bc183 (already in package 8); the later commits hold only the note, the five fights and `make_fights.gd`. Seven bot players against six fights, 60 runs each (the bots' reaction times are assumptions). Met: dodging saves health in every fight; a pack breaks the mound more than twice as fast as going alone. **Not met:** waiting for the open moment is slower than just clicking (thief 8.3 s against 6.3); with the pack 17 to 32 % of bites on the player come unwarned (aimed at a friend); alone at the mound about half the fight is waiting; the spines take only 4 to 9 % of the raider's health (aim 15 to 35 %); a player who does nothing still beats the thief in 20 of 60 runs; 89 % of warnings are inside the picture. Four changes tried and put back, waiting on the owner [D-64]. The owner's five fights: `cd ~/Desarrollo/cpore-wt/combat-pass && godot --path godot -- --scenario=creature/fight_1_thief` (also `fight_2_scout`, `fight_3_mound`, `fight_4_mound_alone`, `fight_5_spines`); snapshots of this branch at stage version 11: on a tree with version 12 they are made again with `make_fights.gd`. Not proved: that they open in under 10 s on the owner's card |
 
 | Known faults in play, and the old red suites (AL-26, QA-1) | `play-faults`, `fix/play-faults` (from candidate 6 at 20668191; the worktree is the old `save-resume` one, renamed; `fix/save-resume` is intact at 95b6816e) | `docs/briefs/play-faults.md` | `a010e2a844b5c5a80` | Started 12:25 (Opus). Nine faults in order (the unseen hold by the giant; clicks on home with no way; the mound vanishing in one frame; the white egg; the egg's jump; the thief's mouth in a bank; the head under water; overlapping legs; measure foot slide and the trot), a report, then the five red suites. One commit per item; for the package after 8 |
-| Licence and credits audit of what package 8 ships (AL-27) | none: read only, through git at 20668191 | `docs/briefs/licence-audit-package-8.md` | `a982951d02a1a6103` | Started 12:25 (Sonnet). Its report is its final message; Claude puts it into `docs/reviews/` |
+| Licence and credits audit of what package 8 ships (AL-27) | none: read only, through git at 20668191 | `docs/briefs/licence-audit-package-8.md` | `a982951d02a1a6103` | **Finished 2026-12-26 12:35; report `docs/reviews/licence-audit-package-8-2026-12-26.md` (main).** 17 groups, 12 fine. Open: the six menu pictures have no recorded origin [D-65]; fonts (Open Font License), engine (MIT) and compiler libraries are outside the accepted list as written [D-66]; the compiler libraries have no notice; Godot's third-party notices are only a link; four small gaps in credit lines. **Bug found on the way and confirmed by Claude: `far_island.bin` is not in the export filter, so the closing image would lack the far island in the package; passed to the package 8 agent with a request for a ship check.** A credits task follows after package 8, once the owner has answered |
 
 Idle, finished: the fight agent above; the cinematics agent `a2669a62fda273bd3` (the owner talks to it directly about the trailer; Claude starts nothing there without their word), the creator-limits agent `a6cf5662c72755012`, the save-resume agent `a3e5c30cbeae392fc`.
+
+**2026-12-26, Claude's call inside package 8 (the owner was told and may overrule):** the opening film ended with the player turning 135 degrees in one frame, because the world started it facing away from the thief. The world now starts the player facing the thief (Claude's reading of A263.2, "the thief still in sight"); one line in the core, its own commit, the chase bots measured before and after; if the first-timer catch rate rises by more than about 10 points the agent stops and the thief's head start goes to the owner.
 
 ## Package 8: what is in it
 
@@ -49,7 +51,7 @@ Not yet. In order:
 2. **The owner plays it and passes it [ALPHA-PLAY].** Whatever they find is fixed first (package 9 if needed).
 3. A night of automatic play on the passed candidate: about 300 bot runs, creator bot, save and load, long sessions.
 4. The Windows package runs on a real Windows machine (it has never run; wine is only a smoke test). Who has one: the owner or a tester [D-63].
-5. Credits complete (`tools/ship/CREDITS.txt`, 257 lines today; the skull scans and any scenery to add), and a licence check of the package's own files (audit running, AL-27).
+5. Credits complete: the audit of 2026-12-26 (`docs/reviews/licence-audit-package-8-2026-12-26.md`) lists what is missing: the origin of the six menu pictures [D-65], the owner's yes to the font and software licences [D-66], notices for the compiler libraries and Godot's third-party parts, four small gaps. A credits task after package 8 [AL-27].
 6. The private itch page with a key (A264.2). `butler` and `tools/ship/upload.sh` are on the machine. **The login and the upload need the owner's explicit go at that moment.**
 7. One outside player; then the alpha enters main as ONE squashed commit (A264.1) and the old branches are deleted.
 
@@ -59,6 +61,7 @@ Not required for it, the owner's call: the singing organ's rules and the downloa
 
 1. Play package 8 when it exists [ALPHA-PLAY]. Before it, at their machine: the fight films [AL-14] and the body-limits clip [AL-21] (addresses above).
 2. Linux only first, or wait for the Windows package; and who tests on Windows [D-63].
+2a. From the licence check: how the six menu pictures were made [D-65]; accept the font licence and the usual software licences [D-66, Claude recommends yes].
 2b. Play the five short fights and mark each fun or boring [AL-23] (command in the table above); yes or no to four fight changes the stress test tried: open bite three times as hard, a blow hurts only its target, mound bitten twice as often at half damage, spines three times as strong [D-64]; Claude recommends yes, yes, no, yes. Accepted ones go into the package after 8.
 3. Pause screen: icon, testers' address, full name in the credits [D-52]. Page: `http://127.0.0.1:8765/shell/build/parts-review/pausa-icono/index.html`.
 4. Sound: pick A, B or C in three rows [AL-15]: `http://127.0.0.1:8765/sound-ear/build/parts-review/sonido/index.html`.
@@ -85,7 +88,7 @@ Not required for it, the owner's call: the singing organ's rules and the downloa
 
 **Package 7**, Linux only: `cpore-wt/alpha-candidate-4/build/ship/package-7/primigenia-linux.zip` (sha256 `226f8681…c6e5`), `integration/alpha-candidate-4` at 1a940657. The owner played it on 2026-12-24: "now the game is actually funny", then got stuck at the mound (fixed since).
 
-Goldens: candidate 4 `4015 013f320e700c9997`; candidate 5 `4152 d8ed229c5fdfc50f`; candidate 6 interim `3136 1a1596cce38fdeb5` (the final one is recorded once, after the cinematics). Stage version 11, snapshot 27; the bump to 12 happens once at the end of package 8. **Next free event id 44. Next decision id A278.** Decisions of this session: A262 to A277. Next tracker ids: test AL-28, decision D-65.
+Goldens: candidate 4 `4015 013f320e700c9997`; candidate 5 `4152 d8ed229c5fdfc50f`; candidate 6 interim `3136 1a1596cce38fdeb5` (the final one is recorded once, after the cinematics). Stage version 11, snapshot 27; the bump to 12 happens once at the end of package 8. **Next free event id 44. Next decision id A278.** Decisions of this session: A262 to A277. Next tracker ids: test AL-28, decision D-67.
 
 ## Known faults to fix next (Claude's list)
 
