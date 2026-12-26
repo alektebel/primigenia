@@ -68,3 +68,11 @@ All C tests; the first-quest golden; first loop 6 of 6; goals; the play test; th
 - When a long test list runs in the background, wait for it in the foreground with a time limit and a check that it still writes; do not end your turn on a promise.
 - Commit as you go and never leave the tree dirty: the owner may stop the machine without warning. Keep shell commands short; no `rm` inside a compound command.
 - The worktree was used for another task before: its `build/` holds that task's old logs, and `godot/bin` holds an extension built for older code. Rebuild the extension first.
+
+## Added by message during the work (2026-12-26)
+- **Item 10:** the controls picture calls the right click in a fight a dodge (`ctl_dash`: "Dodge in a fight" / "Esquivar en pelea").
+- **Item 9 also measures Zanco** against the traits of a real two-legged bird (measure only).
+- **Item 11, after Part A's report:** creatures drawn at another size than full slide their feet (Zanco 23 cm a step walking, 40 cm running; the thief 23 cm in real play), because the feet are placed for full size. Place them for the drawn size, as the films already do. One commit, drawing only, bodies drawn smaller and larger; the films not corrected twice (film tests unchanged); golden unmoved; scorecard no line worse. Pass line: slide under 1 cm a step at walk and normal run for Zanco, the thief in play and one large body (starting value; this measurement is its test). Report the new steps a second and one frame sheet of Zanco's walk.
+- **One strip of the "peck" hatching** (A116) as it is today with the developer option on, no code change, for tracker decision D-70.
+- **Item 1's boulder line** (D-69) is not built until the owner answers.
+
