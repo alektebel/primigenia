@@ -65,10 +65,7 @@ func _run() -> void:
 	var save_path := "%s/%s.json" % [Scenario.save_dir, Scenario.SAVE_SLOT]
 	var made_save := save and not FileAccess.file_exists(save_path)
 	if made_save:
-		DirAccess.make_dir_recursive_absolute(Scenario.save_dir)
-		var f := FileAccess.open(save_path, FileAccess.WRITE)
-		f.store_string("{}")
-		f.close()
+		load("res://game/tests/save_fixture.gd").put()
 	root.content_scale_size = Vector2i(1280, 720)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
@@ -129,6 +126,9 @@ func _run() -> void:
 			if st.planet._tween != null: st.planet._tween.kill()
 			if focus == "quit": st.quit_button.grab_focus()
 			elif focus == "creator": st.creator_button.grab_focus()
+			elif focus == "ask":              # Start pressed once over a save: the button asks
+				st.play_button.grab_focus()
+				m.play_creature()
 			await _shot("%sepoch%d-%s-%dx%d-%s" % [tag, e, ["cell","creature","band","realm","industry","space"][e], sz.x, sz.y, lang])
 	DirAccess.remove_absolute(legacy_path)
 	if made_save: DirAccess.remove_absolute(save_path)

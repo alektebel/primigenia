@@ -990,6 +990,13 @@ float cp_combat_foe_bite_damage(void) { return g_foe_bite_damage; }
 /* the factor is for the player's enemies only: a companion's bite (the player's team) keeps its damage, so a friend's help is not doubled by a rule meant to make a missed dodge hurt (tests/test_pack.c: with the
  * factor on friends too, the same fights give 85 % with one friend against the 70-80 % of A188.2) */
 int cp_combat_is_raider_profile(const CpCombatProfile *p) { return p->charge >= CB_RAIDER_CHARGE; }
+int cp_combat_is_scout_profile(const CpCombatProfile *p) { return cp_combat_is_raider_profile(p) && p->radius_cm == CB_SCOUT_RADIUS_CM; }
+/* A scout does nothing but walk and bite, so what it has spent says whether it has bitten yet (every bite costs more than 1). */
+int cp_combat_scout_warns(const CpCombatCreature *c)
+{
+    if (!cp_combat_is_scout_profile(&c->prof)) return 0;
+    return c->stamina_spent < 1.0f || (c->move == CB_BITE && c->phase != CB_PH_RECOVERY);
+}
 /* A223 amendment: a raider's bite keeps x1.0 (it charges as before; with the factor its bot bit instead of charging and killed the route bot at the mound, FL3 row 4 went to 90 %) */
 static float foe_bite_k(const CpCombatWorld *w, const CpCombatCreature *c, int move) {
     if (!(c->fo_on && move == CB_BITE && c->ctx_on != CB_CTX_STAGE) || c->team == w->c[0].team || cp_combat_is_raider_profile(&c->prof)) return 1.0f;
@@ -1025,7 +1032,7 @@ int cp_combat_pt_dash(CpCombatWorld *w, int id, int hx, int hy, int level)
     if (!c->alive) return CB_ERR_DEAD;
     if (!c->pt_on) return CB_PT_DASH_OFF;
     if (c->stun_t > 0 || (c->move == CB_MOVE_NONE && c->phase == CB_PH_RECOVERY)) return CB_PT_DASH_HELPLESS;
-    if (c->phase != CB_PH_IDLE && !(c->move != CB_MOVE_NONE && c->phase == CB_PH_RECOVERY)) return CB_PT_DASH_BUSY;   /* dashing already, or a wind-up / active bite */
+    if (cp_combat_pt_dashing(c)) return CB_PT_DASH_BUSY;   /* dashing already. AL-23: a dash cancels the player's own move in any phase: refused in a wind-up or an active bite, 4 ticks of every 8 were deaf to the dodge (fight_stress.gd) */
     if (hx == 0 && hy == 0) return CB_ERR_BAD_DIR;
     if (level < 0 || level > CB_PT_HEAVY_MAX) return CB_ERR_BAD_DIR;
     float ux = (float)hx, uy = (float)hy;
@@ -1084,6 +1091,8 @@ static int move_windup(const CpCombatCreature *c, int move)
     int windup = m->windup + tier_mod(c, m->part)->windup;
     if (c->fo_on && CP_FACEOFF_MOVES[move].windup) windup = CP_FACEOFF_MOVES[move].windup + tier_mod(c, m->part)->windup;
     if (c->fo_on && move == CB_BITE && c->ctx_on != CB_CTX_STAGE) windup = g_foe_bite_windup + tier_mod(c, m->part)->windup;
+    if (c->fo_on && move == CB_BITE && c->team != 0 && cp_combat_is_scout_profile(&c->prof))   /* A265.1: the thief's warning; the running one keeps the length it began with */
+        windup = c->move == CB_BITE && c->phase == CB_PH_WINDUP ? c->plen : (c->stamina_spent < 1.0f ? CB_SCOUT_FIRST_WINDUP : CB_SCOUT_BITE_WINDUP);
     if (c->mctx && move == CB_POUNCE) {        /* the gather shortens as the body already moves: a leap off the stride, from the gallop, out of the run-in */
         if (c->fo_on) { if (c->mctx == CB_CTX_FAR) windup = 6; }   /* face-off: an engage move never reads for less than 0.6 s; only the run-in leap is shorter than the standing gather */
         else if (c->mctx == CB_CTX_WALK) windup = 6;
@@ -1105,7 +1114,6 @@ static void begin_move(CpCombatCreature *c, int move)
     float cost = move_cost(c, move);
     if(m->meter_cost){c->calcium-=m->meter_cost;c->volleys++;}
     c->stamina = cb_maxf(0.0f, c->stamina - cost);
-    c->stamina_spent += cost;
     c->since_spend = 0;
     if (move_cooldown(move)) c->cd[move] = (uint16_t)move_cooldown(move);
     c->move = (int8_t)move;
@@ -1119,7 +1127,8 @@ static void begin_move(CpCombatCreature *c, int move)
         c->mhold = (uint8_t)(c->vhold && (move == CB_SPIT || move == CB_ROAR));
         if (moving_ctx(c, move, c->mctx)) c->mspd = c->spd;
     }
-    int windup=move_windup(c, move);
+    const int windup = move_windup(c, move);
+    c->stamina_spent += cost;   /* after the wind-up is read: a scout that has spent nothing yet gives its long first warning */
     if (windup)        { c->phase = CB_PH_WINDUP; c->plen = windup; }
     else if (m->active)   { c->phase = CB_PH_ACTIVE; c->plen = m->active; }
     else                  { c->phase = CB_PH_RECOVERY; c->plen = fo_recovery(c, m, move); }
@@ -1402,7 +1411,7 @@ static void plan(CpCombatWorld *w, int i, Disp *d)
         dist = dir_to(c, t, &ux, &uy);
         float gap = dist - cp_combat_body_radius(&t->prof);
         if ((m->flags&CB_F_GUARD) || gap <= cb_reach(w, c, mv) * 0.92f + chase_extra(w, c, t, m)) {
-            int aligned = (c->fx * ux + c->fy * uy) >= cb_cos(m->arc * 0.25f);
+            int aligned = (c->fx * ux + c->fy * uy) >= cb_cos(m->arc * (c->pt_on ? 0.4f : 0.25f));   /* AL-23: the pointer player bites from a little further off its line (the hit takes 0.5): beside a foe that circles at its own turning speed it never got there and the click gave no bite */
             if (!aligned) { turn_toward(c, ux, uy); return; }
             if (c->cd[mv]) { turn_toward(c, ux, uy); return; }   /* recharging: hold the standing order */
             if (tok_denied(w, i, mv)) { turn_toward(c, ux, uy); return; }   /* CR-1: no token yet, the order stands and tries again next tick */
@@ -1755,10 +1764,13 @@ static float momentum(const CpCombatCreature *a, const Hit *h)
 static float pt_open_k(const CpCombatCreature *a, int def, uint32_t open) { return (a->pt_on && ((open >> def) & 1u)) ? CB_PT_OPEN_K : 1.0f; }
 
 /* A232 pointer-4 item 2: a heavy player hit (bite level CB_PT_HEAVY_FROM and up, an opening hit, any dash hit) cancels a foe's wind-up and staggers it CB_PT_INT_STAGGER ticks; a light bite does not. */
+/* A265.2: the mound's guards and its leader hit the pointer-mode player for less than anybody else (CB_PT_GUARD_HIT_K); a scout is as it was */
+static float pt_raider_hit(const CpCombatWorld *w, const CpCombatCreature *a, int def) { return w->c[def].pt_on && cp_combat_is_raider_profile(&a->prof) && !cp_combat_is_scout_profile(&a->prof) ? CB_PT_GUARD_HIT_K : 1.0f; }
 static int pt_heavy_bite(const CpCombatCreature *a, int move, float open_k) { return a->pt_on && ((move == CB_BITE && (int)a->pt_mlvl >= CB_PT_HEAVY_FROM) || open_k > 1.0f); }
 static void pt_interrupt(CpCombatWorld *w, int atk, int def, int move)
 {
     CpCombatCreature *d = &w->c[def];
+    if (d->move == CB_BITE && cp_combat_is_scout_profile(&d->prof)) return;   /* A265.1: nothing breaks the thief's warning */
     if (!d->alive || d->hp <= 0.0f || d->move == CB_MOVE_NONE || d->phase != CB_PH_WINDUP || (CP_COMBAT_MOVES[d->move].flags & (CB_F_SELF | CB_F_GUARD))) return;
     stagger(d, CB_PT_INT_STAGGER); d->interrupted++;
     ev_add(w, CB_EV_INTERRUPTED, atk, def, move, 0.0f);
@@ -1799,7 +1811,7 @@ static void resolve_hits(CpCombatWorld *w, uint32_t open)
         if (test_fixed_variance) var = 1.0f;
 #endif
         if (cp_combat_pt_invuln(d)) { h->status = 0; continue; }   /* A232: the unhittable start of a dash: no damage, no counter rule, no payment; the attacker's move is spent and recovers as usual */
-        float base = move_damage(w, a, h->move) * (h->move == CB_PECK && standing_peck(a) ? CB_PECK_JAB_K : 1.0f) * h->ev.flank * h->ev.height * var * momentum(a, h) * h->k * pt_open_k(a, h->def, open) * (a->pt_on ? CB_PT_BITE_K : 1.0f);
+        float base = move_damage(w, a, h->move) * (h->move == CB_PECK && standing_peck(a) ? CB_PECK_JAB_K : 1.0f) * h->ev.flank * h->ev.height * var * momentum(a, h) * h->k * pt_open_k(a, h->def, open) * (a->pt_on ? CB_PT_BITE_K : 1.0f) * pt_raider_hit(w, a, h->def);
         h->damage = base;
         float *pool = &stamina[h->def];
         const CpCombatCounter *r = h->ev.rule;
@@ -1908,6 +1920,18 @@ static void resolve_hits(CpCombatWorld *w, uint32_t open)
                 d->kbx = kx * v0; d->kby = ky * v0;
                 if (a->mctx == CB_CTX_FAR && h->move == CB_BITE) { a->kbx = -kx * 0.5f * v0; a->kby = -ky * 0.5f * v0; }
             }
+        }
+        /* A265.4: the biter is pricked: a share of its own bite, and pushed back off the spines (the hurt reaction every hit has: event, flash, recoil) */
+        if (h->damage > 0 && !h->proj && h->move == CB_BITE && (d->prof.grip_traits & CB_TRAIT_THORNS)) {
+            const float prick = fmaxf(CB_THORNS_MIN, CB_THORNS_K * h->damage);
+            float kx, ky;
+            a->hp -= prick;
+            if (a->fo_on) a->hurt_t = 0;
+            a->dmg_taken += prick; a->hits_taken++; d->dmg_dealt += prick;
+            if (killer[h->atk] < 0) killer[h->atk] = h->def;
+            dir_to(d, a, &kx, &ky);
+            a->kbx = kx * CB_PT_KB_LIGHT; a->kby = ky * CB_PT_KB_LIGHT;
+            ev_add(w, CB_EV_HIT, h->def, h->atk, CB_MOVE_THORNS, prick);
         }
         if (h->status){CpCombatMove mod=CP_COMBAT_MOVES[h->move];mod.status_ticks+=tier_mod(a,mod.part)->status;if(h->k>1.0f)mod.status_ticks=(uint8_t)(mod.status_ticks*2);apply_status(w, h->atk, h->def, &mod);}
     }

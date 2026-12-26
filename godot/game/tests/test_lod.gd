@@ -9,8 +9,10 @@ func run(t) -> void:
 	t.eq(Chunks.resolve_tier("low", "NVIDIA GeForce RTX 4090"), 1, "quality low is tier 1")
 	t.eq(Chunks.resolve_tier("medium", "NVIDIA GeForce RTX 4090"), 2, "quality medium is tier 2")
 	t.eq(Chunks.resolve_tier("high", "llvmpipe (LLVM 23.1.4, 256 bits)"), 3, "quality high is tier 3")
-	for a in ["AMD Radeon(TM) 860M Graphics", "AMD Radeon 780M", "AMD Radeon Graphics (radeonsi, gfx1150, LLVM 23.1.4, DRM 3.64)", "Intel(R) UHD Graphics 630", "Intel(R) Arc(TM) Graphics", "Intel Iris Xe Graphics", "llvmpipe (LLVM 23.1.4, 256 bits)", "SwiftShader"]:
-		t.eq(Chunks.resolve_tier("auto", a), 2, "auto on integrated or software GPU '%s' is medium" % a)
+	for a in ["AMD Radeon(TM) 860M Graphics", "Intel(R) UHD Graphics 630", "Intel(R) Arc(TM) Graphics"]:      # A266.6; the whole table is in quality_test.gd
+		t.eq(Chunks.resolve_tier("auto", a), 1, "auto on integrated GPU '%s' is light" % a)
+	for a in ["llvmpipe (LLVM 23.1.4, 256 bits)", "SwiftShader"]:
+		t.eq(Chunks.resolve_tier("auto", a), 2, "auto on software GL '%s' in a tool is medium" % a)
 	for a in ["NVIDIA GeForce RTX 4070 Laptop GPU", "AMD Radeon RX 7900 XTX (radeonsi, navi31)", "AMD Radeon RX 7600M XT", "Apple M2"]:
 		t.eq(Chunks.resolve_tier("auto", a), 3, "auto on discrete GPU '%s' is high" % a)
 	t.eq(Chunks.resolve_tier("bogus", "NVIDIA GeForce RTX 4090"), 3, "an unknown setting behaves as auto")
@@ -24,6 +26,7 @@ func run(t) -> void:
 	t.eq(Chunks.lod_for(1000.0, 0), 3, "1 km is LOD 3")
 	t.eq(Chunks.lod_for(120.0, 1), 1, "120 m stays LOD 1 coming from 1 (10 % margin)")
 	t.eq(Chunks.lod_for(110.0, 1), 0, "110 m returns to LOD 0")
+	t.eq(Chunks.lod_for(75.0 / Chunks.LIGHT_REACH, 0), 1, "75 m on the light tier is LOD 1")
 	t.eq(Chunks.lod_for(9000.0, 0), 6, "far is LOD 6")
 	var sizes := [257, 129, 65, 33, 17, 9, 5]
 	for i in 7:

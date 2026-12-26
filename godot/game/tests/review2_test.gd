@@ -154,7 +154,7 @@ func _play() -> void:
 		if hp >= before:
 			print("  mound click: error %s active %s dead %s at %s mound %s picked %s dest %s" % [state().get("last_error", state().get("error")), state().active, me().dead, _here(), m, state().get("order", ""), island.player_input.destination])
 		check(hp < before, "a click on the mound %.1f m up bites it (%.0f -> %.0f)" % [up, before, hp])
-		check(absf(island.first_loop_markers.bars.raider.scale.x - hp / float(mound.hp_max)) < 0.02, "and its bar shows it")
+		check(absf(island.first_loop_markers.bars.raider.scale.x / island.first_loop_markers._bar_k - hp / float(mound.hp_max)) < 0.02, "and its bar shows it")
 		hp0 = hp
 		await ticks(50)
 	check(bool(island.first_loop_markers.bars.raider.material_override.billboard_keep_scale), "the engine keeps the bar's length")

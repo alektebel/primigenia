@@ -61,13 +61,18 @@ func _try_loco() -> void:
 	if not problems.is_empty():
 		push_warning("loco rig contract: %s" % [problems])
 	controller = ctl_script.new(morph_script.analyse(desc), _ground)
-	controller.footfall.connect(func(leg: int, pos: Vector3) -> void: footfall.emit(leg, pos))
+	controller.footfall.connect(_on_footfall)
 	controller.push_off.connect(_dust_kick)
 	_try_actions()
 
+## A method, not a lambda: a lambda keeps this driver alive, the driver keeps the controller that holds the lambda, and no body that left the world was ever freed
+## (1.7 MB each, 5 to 7 MB per evolve or load; creator_solid_test reloads).
+func _on_footfall(leg: int, pos: Vector3) -> void:
+	footfall.emit(leg, pos)
+
 ## A54: a small dust kick where a hind foot pushes off in a run burst (strength 0..1). Visual only; a short one-shot puff in the world.
 func _dust_kick(pos: Vector3, strength: float) -> void:
-	if host == null or not host.is_inside_tree():
+	if host == null or not host.is_inside_tree() or host.has_meta(&"cine"):      # a cinematic makes its own (cine_director.gd)
 		return
 	var p := CPUParticles3D.new()
 	p.amount = 10
@@ -104,7 +109,7 @@ func _try_radial() -> void:
 	desc = adapter.radial_describe(body, UNIT)
 	problems = desc.problems
 	controller = load(RADIAL_PATH).new(desc, _ground)
-	controller.footfall.connect(func(arm: int, pos: Vector3) -> void: footfall.emit(arm, pos))
+	controller.footfall.connect(_on_footfall)
 
 func _try_actions() -> void:
 	for p in ACTION_PATHS:
@@ -138,7 +143,7 @@ func _on_action_event(ev: String, data: Dictionary) -> void:
 		var back := -Vector3(sin(host.rotation.y), 0.0, cos(host.rotation.y))
 		_dust_kick(host.global_position + back * 0.25 * map.height, 0.8)
 		return
-	if ev == "cry" and str(data.get("id", "")).begins_with("roar") and layer != null and host.is_inside_tree() and map != null:
+	if ev == "cry" and str(data.get("id", "")).begins_with("roar") and not host.has_meta(&"cine") and layer != null and host.is_inside_tree() and map != null:
 		# A74: the C roar's fear radius is 4 m, the ring and the dust show it; the cosmetic roar keeps its body-size ring
 		var c_roar := str(data.get("id", "")) != "roar"
 		_fx_script.roar_ring(host.get_parent(), host.global_position, 4.0 if c_roar else 1.6 * map.height + 0.8)

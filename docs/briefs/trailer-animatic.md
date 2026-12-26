@@ -60,6 +60,15 @@ The first second is quiet, so the page cannot startle the owner.
 ## Result
 `docs/briefs/trailer-animatic-result.md`: what changed in the shot list (old and new timings), which sounds are the game's and which are new, the measured numbers above for each version, what is rough, and the questions for the owner (at most three).
 
+## The owner's words
+2026-12-25, to the coordinator, as they are:
+> "yeah now the storyboard is much cooler. we should add music and sound as well? it should feel epic, like, you are going for this creature but they are too strong. you need FRINEDs and then you go about to friend that creature and together defeat them. altogether it feels really cool"
+
+Answers in a question dialog, 2026-12-25, relayed by the coordinator (A275):
+- Music downloads: "Yes, download a few". Two or three tracks, CC0 or CC BY only, into `~/Desarrollo/cpore-refs/trailer/music/`, never committed. The two versions made from the game's notes are still made; the owner compares all by ear.
+- The downloaded trees, crag and rocks go into the game: yes. A separate task after package 8 (`docs/briefs/scenery-downloads.md` on main), not this one. The page keeps its line saying they are not in the game yet.
+- Singing organ look: A. Rules: yes to both (two notes without the organ, three with it; either upgrade is enough to evolve).
+
 ## Round 2 (2026-12-25): the owner's own downloads, and music cut to the film
 
 The owner chose "go with the free ones and our own" (A276), then downloaded six tracks and one short sound themselves and asked Claude to "check the ones Ive downloaded". Copies (the originals in the owner's downloads folder are not to be touched): `~/Desarrollo/cpore-refs/trailer/music/owner-2026-12-25/`. Never committed, never in the game.

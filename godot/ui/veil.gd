@@ -44,6 +44,10 @@ func _rect(tint: Color, edge: Color) -> ColorRect:
 func set_flat(amount: float) -> void:
 	flat_amount = amount
 
+## The flat veil is there at once: a key opened what stands on it.
+func cut() -> void:
+	_flat = flat_amount
+
 func trigger_hit() -> void:
 	hit = 1.0
 

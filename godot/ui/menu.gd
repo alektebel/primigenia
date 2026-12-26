@@ -9,7 +9,7 @@ extends Control
 const Palette := preload("res://ui/palette.gd")
 const Style := preload("res://ui/style.gd")
 const Strings := preload("res://ui/strings.gd")
-const Scenario := preload("res://devtools/scenario.gd")
+const SaveSlot := preload("res://game/stage/save_slot.gd")
 const NoteStore := preload("res://devtools/notes/note_store.gd")
 const CameraSettings := preload("res://game/player/camera_settings.gd")
 
@@ -92,6 +92,7 @@ func _page_rows(which: String) -> Array:
 		{"key": "ambience", "label": "ambience", "kind": "slider", "min": 0.0, "max": 1.0},
 		{"key": "mute", "label": "mute", "kind": "choice", "options": ["off", "on"]},
 		{"key": "first_steps", "label": "first_steps", "kind": "choice", "options": ["off", "on"]},
+		{"key": "cinematics", "label": "cinematics", "kind": "choice", "options": ["off", "on"]},
 		{"key": "show_hints", "label": "show_hints", "kind": "action"},
 	]
 	if not OS.is_debug_build():
@@ -122,7 +123,7 @@ func bind_audio(a) -> void:
 # --- state (also what the tests read) ----------------------------------------------------------------------------------
 
 func slot_exists() -> bool:
-	return FileAccess.file_exists("%s/%s.json" % [Scenario.save_dir, Scenario.SAVE_SLOT])
+	return SaveSlot.exists()
 
 func item_enabled(id: String) -> bool:
 	match id:

@@ -13,6 +13,10 @@ var bars := {}            # kind -> MeshInstance3D (the hp bar fill)
 var broken := {}          # kind -> true once the remains mesh is shown
 var names := {}           # kind -> Label3D that says what the lump is (ALPHA-6, note 154955 "what is this?")
 const BAR_W := 2.4
+const BAR_MAX := 0.16     # STARTING VALUE: of the frame's width (205 of 1280): the bar never grows past this however near the camera stands; fight_camera_test.gd
+const NAME_PX := 0.009
+var _bar_k := 1.0         # what it is shrunk to for that
+var _swell := 1.0         # the pulse, on the bar's height
 const PULSE_S := 0.2      # the "not ready" pulse of the bar
 const LOST_S := 0.25      # what a bite took stays pale this long while it goes: ease-out, the longest a UI motion may last (AGENTS.md)
 const SHAKE_S := 0.2      # STARTING VALUE: the mound shakes this long at a bite (judged on the stills of play_notes_test)
@@ -42,9 +46,9 @@ func refuse() -> void:
 		return
 	if _pulse != null and _pulse.is_valid():
 		_pulse.kill()
-	bar.scale.y = 2.2
+	_swell = 2.2
 	_pulse = bar.create_tween()
-	_pulse.tween_property(bar, "scale:y", 1.0, PULSE_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_pulse.tween_property(self, "_swell", 1.0, PULSE_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 ## The bar goes down from its right end over a dark strip; the piece a bite took shows pale for a moment. (It used to shrink from both ends over nothing: after
 ## one bite of 7 % it still read as full, play note 7b8659.)
@@ -53,7 +57,8 @@ func _draw_bar(kind: String, show: bool, fill: float) -> void:
 		set[kind].visible = show
 	_strip(bars[kind], 0.0, fill)
 	var was := float(_fills.get(kind, fill))
-	_fills[kind] = fill
+	if show:
+		_fills[kind] = fill
 	losses[kind].visible = show and losses[kind].visible
 	if show and fill < was - 0.001:
 		var lost: MeshInstance3D = losses[kind]
@@ -62,10 +67,30 @@ func _draw_bar(kind: String, show: bool, fill: float) -> void:
 		t.tween_method(func(to: float) -> void: _strip(lost, fill, to), was, fill, LOST_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		t.tween_callback(func() -> void: lost.visible = false)
 
+## The width of a bar `d` metres before the camera, as a share of the frame's.
+static func bar_share(cam: Camera3D, at: Vector3) -> float:
+	var vp := cam.get_viewport().get_visible_rect().size
+	var d := maxf(-cam.to_local(at).z, 0.05)
+	return BAR_W / (2.0 * d * tan(deg_to_rad(cam.fov) * 0.5) * vp.x / maxf(vp.y, 1.0))
+
+## Every frame, after apply_state: the bar keeps under BAR_MAX of the frame.
+func fit_bars(cam: Camera3D) -> void:
+	for kind in bars:
+		if not bars[kind].visible:
+			continue
+		_bar_k = minf(1.0, BAR_MAX / bar_share(cam, bars[kind].global_position))
+		_strip(bars[kind], 0.0, float(_fills.get(kind, 1.0)))
+		_strip(tracks[kind], 0.0, 1.0)
+		tracks[kind].scale.y = _bar_k
+		losses[kind].scale.y = _bar_k
+		bars[kind].scale.y = _bar_k * _swell
+		if names.has(kind):
+			names[kind].pixel_size = NAME_PX * _bar_k         # its name with it
+
 ## A strip of the bar from share `a` to share `b`. The quad is a billboard: it slides in its own plane, by the mesh's offset.
-static func _strip(strip: MeshInstance3D, a: float, b: float) -> void:
+func _strip(strip: MeshInstance3D, a: float, b: float) -> void:
 	var w := maxf(0.001, b - a)
-	strip.scale.x = w
+	strip.scale.x = w * _bar_k
 	(strip.mesh as QuadMesh).center_offset.x = BAR_W * ((a + b) * 0.5 - 0.5) / w
 
 static func _strip_node(name_: String, size: Vector2, colour: Color, order: int) -> MeshInstance3D:
@@ -101,6 +126,18 @@ func hit(kind: String) -> void:
 	_shake = node.create_tween()
 	_shake.tween_method(func(k: float) -> void: node.position = home + Vector3(sin(k * 31.0), 0.0, cos(k * 23.0)) * SHAKE_M * (1.0 - k), 0.0, 1.0, SHAKE_S)
 	_shake.tween_callback(func() -> void: node.position = home)
+
+## The mound comes down (A265.2; drawing only): its wall sinks, then what is left of it lies there. A mound that is already broken when the valley opens just is.
+const FALL_S := 0.5       # STARTING VALUE (docs/briefs/combat-pass.md 2)
+func _fall(kind: String) -> void:
+	var node: MeshInstance3D = markers.get(kind)
+	if node == null or not _fills.has(kind) or not is_inside_tree():
+		_wear(kind, NestArt.STAGES - 1)
+		return
+	var t := node.create_tween()
+	t.tween_property(node, "scale:y", 0.3, FALL_S * 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(func() -> void: _wear(kind, NestArt.STAGES - 1))
+	t.tween_property(node, "scale:y", 1.0, FALL_S * 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 func apply_state(nests: Array) -> void:
 	for n in nests:
@@ -143,7 +180,7 @@ func apply_state(nests: Array) -> void:
 			_wear(kind, stage[kind])
 		if str(n.get("state", "alive")) == "broken" and not broken.has(kind):
 			broken[kind] = true
-			_wear(kind, NestArt.STAGES - 1)
+			_fall(kind)
 			if bars.has(kind):
 				_draw_bar(kind, false, 0.0)
 
@@ -292,7 +329,7 @@ func build(data, sites: Dictionary, nest = null, quality := 2) -> void:
 			name_label.name = "MoundName"
 			name_label.text = Strings.t("mound_name")
 			name_label.font_size = 48
-			name_label.pixel_size = 0.009     # about 0.4 m a line: readable from the path to the mound
+			name_label.pixel_size = NAME_PX     # about 0.4 m a line: readable from the path to the mound
 			name_label.outline_size = 10
 			name_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			name_label.no_depth_test = true

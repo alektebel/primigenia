@@ -70,7 +70,7 @@ void cp_stage_raid_open(CpStageWorld *w){
         const float hx=w->setup.nest_x,hz=w->setup.nest_z,d=len2(n->x-hx,n->z-hz);
         if(n->kind!=CP_NEST_RAIDER||!n->raid_t||d<45.f||w->parts.eggs<2)continue;
         int scout=-1;
-        for(int i=0;i<w->setup.n&&i<32&&scout<0;i++)if((n->members&(1u<<i))&&w->wild[i].profile.radius_cm==42)scout=i;   /* FL1 scout radius .42 m, as raid_step */
+        for(int i=0;i<w->setup.n&&i<32&&scout<0;i++)if((n->members&(1u<<i))&&w->wild[i].profile.radius_cm==CB_SCOUT_RADIUS_CM)scout=i;   /* FL1 scout radius .42 m, as raid_step */
         if(scout<0)continue;
         float ux=(n->x-hx)/d,uz=(n->z-hz)/d;                     /* towards the mound, leaning to the herd's side */
         for(int g=0;g<w->nests.n;g++)if(w->nests.nest[g].kind==CP_NEST_GRAZER){
@@ -85,6 +85,7 @@ void cp_stage_raid_open(CpStageWorld *w){
             if(cp_stage_water_depth(w,x,z)>.001f||!cp_stage_walkable_from_nest(w,x,z))continue;
             if(q<25&&!land_open(w,hx,hz,CP_RAID_EYE_M,x,z,CP_RAID_BACK_M))continue;
             CpStageCreature *e=&w->wild[scout];
+            e->profile.hp=e->hp=CP_RAID_THIEF_HP;
             e->x=e->goal_x=x;e->z=e->goal_z=z;e->fx=dx;e->fz=dz;e->roam_ticks=0;
             w->parts.eggs--;n->eggs_held++;n->raider=(int32_t)(1u<<scout);n->raid_kind=CP_RAID_RETURN;n->raid_t=CP_RAID_OPEN_T;
             break;
@@ -180,12 +181,31 @@ int cp_stage_nest_bite(CpStageWorld *w,int k){
     if(n->hp<=0){nest_break(w,k);return -2;}
     return defender(w,k)>=0?defender(w,k):-2;
 }
+int cp_stage_nest_in_hand(const CpStageWorld *w){
+    for(int k=0;k<w->nests.n;k++){
+        const CpStageNest *n=&w->nests.nest[k];
+        if(n->kind!=CP_NEST_RAIDER||n->state!=CP_NEST_ALIVE||n->hp>=n->hp_max)continue;
+        if(len2(n->x-w->player.x,n->z-w->player.z)>CP_NEST_DEFEND_R)continue;
+        if(w->active>=0?w->active<32&&(n->members>>w->active&1u):w->nests.bite_cd||(w->order.verb==CP_STAGE_ATTACK&&w->order.target==CP_NEST_ID+k))return k;
+    }
+    return -1;
+}
+void cp_stage_nest_mate_bite(CpStageWorld *w,int i,int k){
+    CpStageNest *n=&w->nests.nest[k];
+    const float own=cp_combat_move_damage(&w->wild[i].profile,CB_BITE),plain=CP_COMBAT_MOVES[CB_BITE].damage;
+    n->hp-=own>plain?own:plain;                                               /* a grazer has no jaws to fight with (0), but it pulls the thorns out: the plain bite of the table */
+    if(n->hp<0)n->hp=0;
+    event(w,CP_STAGE_EV_NEST,i+1,CP_NEST_ID+k,0,n->hp,n->x,n->z);
+    if(n->hp<=0)nest_break(w,k);
+}
 static void grazer_step(CpStageWorld *w);
+static void spines_step(CpStageWorld *w);
 static void raid_step(CpStageWorld *w);
 /* Per tick: survivors that reached CP_NEST_FLEE_DIST from the nest (or fled for CP_NEST_FLEE_MAX ticks) are gone for good. */
 void cp_stage_nest_step(CpStageWorld *w){
     CpStageNests *ns=&w->nests;
     raid_step(w);
+    spines_step(w);
     grazer_step(w);
     if(ns->bite_cd>0)ns->bite_cd--;
     for(int k=0;k<ns->n;k++){
@@ -561,7 +581,7 @@ CpCombatProfile cp_stage_raider_profile(int role){
      * A251 + owner 2026-12-22 option A: guard and leader are at 80 % size like the
      * starter (60 -> 48, 84 -> 67 cm); the scout keeps .42 m. No combat constants change. */
     static const float hp[CP_RAIDER_ROLES]={45,81,90};
-    static const uint16_t radius[CP_RAIDER_ROLES]={42,48,67};
+    static const uint16_t radius[CP_RAIDER_ROLES]={CB_SCOUT_RADIUS_CM,48,67};
     CpCombatProfile p=CP_STAGE_SPECIES[2].profile;
     if(role<0||role>=CP_RAIDER_ROLES)return p;
     p.hp=hp[role];p.radius_cm=radius[role];p.charge=CB_RAIDER_CHARGE;return p;
@@ -624,6 +644,7 @@ void cp_stage_raid_quit(CpStageWorld *w,int i){
 int cp_stage_raid_motion(CpStageWorld *w,int i,float *x,float *z){
     int k=cp_stage_raider_nest(w,i);if(k<0)return 0;
     CpStageNest *n=&w->nests.nest[k];
+    if(cp_stage_raid_spines(w,i)){*x=w->player.x;*z=w->player.z;return 1;}
     if(n->state!=CP_NEST_ALIVE||!(n->raider&(1u<<i)))return 0;
     if(n->raid_kind==CP_RAID_HOME){*x=w->setup.nest_x;*z=w->setup.nest_z;return 1;}
     if(n->raid_kind==CP_RAID_RETURN){*x=n->x;*z=n->z;return 1;}
@@ -636,6 +657,68 @@ int cp_stage_raid_motion(CpStageWorld *w,int i,float *x,float *z){
         *x=best<0?gn->x:w->wild[best].x;*z=best<0?gn->z:w->wild[best].z;return 1;}
     return 0;
 }
+/* --- A265.4: one fight with the spines ------------------------------------------------------------------------------------------------------------------------------------------------
+ * The mound is broken and the player has a body with thorns: one of the mound's own comes back for them, a scout (it always bites, and warns first). It uses the fields of the raid clock,
+ * which a broken mound no longer needs, and the slot of a raider that is gone or dead. It comes once; it is over when its fight is, or after CP_SPINES_WAIT_T. */
+int cp_stage_raid_spines(const CpStageWorld *w,int i){
+    const int k=cp_stage_raider_nest(w,i);
+    return k>=0&&w->nests.nest[k].state==CP_NEST_BROKEN&&w->nests.nest[k].raid_kind==CP_RAID_SPINES&&((uint32_t)w->nests.nest[k].raider>>i&1u);
+}
+static int spines_slot(const CpStageWorld *w,const CpStageNest *n){
+    int best=-1,score=0;
+    for(int i=0;i<w->setup.n&&i<32;i++){
+        if(!(n->members&(1u<<i))||w->social.c[i].bonded||cp_stage_pack_slot(w,i)>=0||i==w->active)continue;
+        const CpStageCreature *e=&w->wild[i];
+        const int away=(n->gone>>i&1u)||len2(e->x-w->player.x,e->z-w->player.z)>30.f;                 /* nobody sees its remains go */
+        const int s=1+4*away+2*(w->setup.wild[i].profile.radius_cm==CB_SCOUT_RADIUS_CM)+(int)(n->gone>>i&1u);
+        if(s>score){score=s;best=i;}
+    }
+    return best;
+}
+static void spines_step(CpStageWorld *w){
+    for(int k=0;k<w->nests.n;k++){
+        CpStageNest *n=&w->nests.nest[k];
+        if(n->kind!=CP_NEST_RAIDER||n->state!=CP_NEST_BROKEN||!w->setup.n_family)continue;             /* only the prologue's mound */
+        if(n->raid_kind!=CP_RAID_SPINES){
+            if(n->raid_t||w->active>=0||w->respawn_ticks||w->player.hp<=0||!(w->player.profile.grip_traits&CB_TRAIT_THORNS))continue;
+            n->raid_kind=CP_RAID_SPINES;n->raid_t=(int32_t)w->tick+CP_SPINES_WAIT_T;n->raider=0;n->beat_t=0;
+        }
+        const int late=(int)w->tick>=n->raid_t;
+        int i=0;while(i<w->setup.n&&i<32&&!((uint32_t)n->raider>>i&1u))i++;
+        if(!n->raider){
+            if(late){n->raid_kind=CP_RAID_DONE;n->raid_t=-1;continue;}
+            if((int)w->tick<n->raid_t-CP_SPINES_WAIT_T+CP_SPINES_DELAY_T||w->active>=0||w->respawn_ticks||w->tick%5)continue;
+            const int s=spines_slot(w,n);
+            if(s<0)continue;
+            float ux=n->x-w->player.x,uz=n->z-w->player.z;const float d=len2(ux,uz);
+            if(w->player.speed>1.f){ux=w->player.fx;uz=w->player.fz;}                                 /* a player on the move meets it on their way: from behind it never caught them (49 s and more) */
+            else if(d>.01f){ux/=d;uz/=d;}else{ux=1;uz=0;}
+            const int ahead=w->player.speed>1.f?33:0;                                                 /* on the move: 50 degrees to either side of their way, 40, 50 and 60 m on */
+            for(int turn=0;turn<ahead+36*2&&!n->raider;turn++){                                       /* else from the side of the mound, turning away from it; a place the land hides first */
+                const int j=turn<ahead?turn%11:(turn-ahead)%36;
+                const float r=CP_SPINES_FROM_M+(turn<ahead?10.f*(float)(turn/11):0.f);
+                const float a=(float)((j+1)/2*(j&1?1:-1))*10.f*.0174532925199433f,c=cosf(a),q=sinf(a);
+                const float x=w->player.x+(ux*c-uz*q)*r,z=w->player.z+(ux*q+uz*c)*r;
+                if(cp_stage_water_depth(w,x,z)>.001f||!cp_stage_walkable_from_nest(w,x,z))continue;
+                if(turn<ahead+36&&land_open(w,w->player.x,w->player.z,CP_HERD_CAMERA_M,x,z,1.f))continue;
+                const int seen=w->social.c[s].carcass_seen;
+                cp_stage_wild_respawn(w,s,x,z);w->social.c[s].carcass_seen=seen;                       /* its slot paid once, as a herd's (herd_walk_in) */
+                CpStageCreature *e=&w->wild[s];
+                e->profile=cp_stage_raider_profile(CP_RAIDER_SCOUT);e->profile.hp=e->hp=CP_RAID_THIEF_HP;e->roam_ticks=0;
+                n->gone&=~(1u<<s);n->fleeing&=~(1u<<s);n->raider=(int32_t)(1u<<s);
+            }
+            continue;
+        }
+        CpStageCreature *e=&w->wild[i];
+        const int fights=w->active==i||cp_stage_foe_fighting(w,i);
+        if(fights){n->beat_t=1;continue;}
+        if(!n->beat_t&&!late&&!e->dead&&len2(e->x-w->player.x,e->z-w->player.z)>CP_SPINES_LOST_M){n->gone|=1u<<i;n->raider=0;continue;}
+        if(e->dead||e->hp<=0||w->social.c[i].bonded||n->beat_t||late){                                /* its fight is over, or it never got here */
+            if(!e->dead&&e->hp>0&&!w->social.c[i].bonded){n->fleeing|=1u<<i;n->broke_t=0;}
+            n->raider=0;n->raid_kind=CP_RAID_DONE;n->raid_t=-1;
+        }
+    }
+}
 static void raid_step(CpStageWorld *w){
     for(int k=0;k<w->nests.n;k++){
         CpStageNest *n=&w->nests.nest[k];
@@ -643,7 +726,7 @@ static void raid_step(CpStageWorld *w){
         if(w->tick>=(uint32_t)n->raid_t){
             int first=n->raid_kind==CP_RAID_WAIT;
             n->raider=(int32_t)raid_party(w,n,first?1:2);
-            if(first)for(int i=0;i<w->setup.n&&i<32;i++)if(((uint32_t)n->raider&(1u<<i))&&w->wild[i].profile.radius_cm!=42)n->raider=0; /* FL1 scout radius .42 m */
+            if(first)for(int i=0;i<w->setup.n&&i<32;i++)if(((uint32_t)n->raider&(1u<<i))&&w->wild[i].profile.radius_cm!=CB_SCOUT_RADIUS_CM)n->raider=0; /* FL1 scout radius .42 m */
             n->raid_kind=first?CP_RAID_HOME:CP_RAID_GRAZER;
             n->raid_t+=2400;n->beat_t=0;
             for(int i=0;i<w->setup.n&&i<32;i++)if((uint32_t)n->raider&(1u<<i))w->wild[i].roam_ticks=0;

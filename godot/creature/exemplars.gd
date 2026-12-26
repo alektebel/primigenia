@@ -43,9 +43,7 @@ func look_of(type: String, key: String, default := 1.0) -> float:
 	return preload("res://creature/look_overrides.gd").species(who, type, key, float(SPECIES_LOOK.get(who, {}).get(type, {}).get(key, default)))
 
 static func low_detail() -> bool:
-	var tree := Engine.get_main_loop() as SceneTree
-	var game := tree.root.get_node_or_null("Game") if tree else null
-	return game != null and game.settings.get("quality", "auto") == "low"
+	return preload("res://game/quality.gd").tier() == 1       # low by the setting, or auto on a weak machine
 
 func _init(builder) -> void:
 	maker = builder

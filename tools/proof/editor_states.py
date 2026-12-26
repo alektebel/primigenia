@@ -4,7 +4,7 @@
 State = (busy, dialog, cls, sel, bits, budget, inv)
   busy    none | new (a palette part is being dragged) | other (a part, a vertebra, an arrow, a handle or the camera is being dragged) | pending (a palette
           part was clicked and waits for a click on the body)
-  dialog  none | cancel (the "discard changes?" panel) | evolve (the Done panel that offers Evolve) | refuse (the Done panel that explains why not) |
+  dialog  none | cancel (the "discard changes?" panel: gone from the nest since A260.7, only the old rules open it) | evolve (the Done panel that offers Evolve) | refuse (the Done panel that explains why not) |
           guard (the "this body cannot be played" panel, only when the editor has the guard) | file (the OS file dialog, Ctrl+O / the folder menu)
   cls     what is pending (as editor_model.py A): none | free | ok | gap | cost
   sel     a part is selected
@@ -22,6 +22,7 @@ Properties (each over every reachable state, with the game's setting `refuse` = 
   c. no dialog opens on top of another or of itself; every dialog has a way to dismiss it by one key and by one click
   d. leaving never loses the creature (a discard restores the opened body, an apply keeps the edited one) and never applies a body the game refuses
   e. no unskippable wait: the hatch after an apply ends by itself and a key and a click skip it
+  f. leaving without evolving is one press and no question (A260.7)
 
 Run: python3 tools/proof/editor_states.py [--refuse] [--guard] [--bug=NAME] [--tie-table FILE]
   --refuse: the game refuses a body without mouth or legs.  --guard: the editor stops a Done with such a body and says why (the rule that would be needed).
@@ -40,7 +41,8 @@ BUGS = {
     "esc-ignored-in-drag": "Esc does not drop a part in hand (Enter is ignored while dragging): keys cannot leave a drag",
     "pending-no-esc": "Esc does not clear a clicked palette part",
     "dialog-stack": "Done / Cancel open a second panel on top of an open one",
-    "esc-keeps-editing": "Esc on the discard panel keeps editing (the EV-3 trap)",
+    "cancel-asks": "Cancel and Esc ask before dropping the sketch (the rule before A260.7)",
+    "esc-keeps-editing": "Cancel asks and Esc on its panel keeps editing (the EV-3 trap)",
     "hatch-unskippable": "the hatch sequence ignores keys and clicks",
     "file-dialog-trap": "the file dialog has no way out",
     "done-applies-invalid": "Done applies a body the core refuses and leaves",
@@ -120,7 +122,7 @@ def succ(s, refuse, guard, bugs):
     # keyboard
     if busy == "none":
         out.append(("Enter (Done)", {K, E}, after_done(s, refuse, guard, bugs)))
-        out.append(("Esc (Cancel)", {K, E}, after_cancel(s)))
+        out.append(("Esc (Cancel)", {K, E}, after_cancel(s, bugs)))
     else:
         if not (busy == "other" and "esc-ignored-in-drag" in bugs) and not (busy == "pending" and "pending-no-esc" in bugs):
             out.append(("Esc drops what is in hand", {K, E}, mk(busy="none")))
@@ -133,7 +135,7 @@ def succ(s, refuse, guard, bugs):
     # mouse
     done_state = after_done(mk(busy="none"), refuse, guard, bugs)
     out.append(("Done button", {M}, done_state))
-    cancel_state = after_cancel(mk(busy="none"))
+    cancel_state = after_cancel(mk(busy="none"), bugs)
     out.append(("Cancel button", {M}, cancel_state))
     if "dialog-stack" in bugs:
         pass
@@ -190,9 +192,10 @@ def after_done(s, refuse, guard, bugs):
     return s
 
 
-def after_cancel(s):
+def after_cancel(s, bugs=frozenset()):
+    """studio.gd request_cancel at the nest: the sketch is dropped, no DNA was spent, nothing is asked (A260.7)."""
     busy, dlg, cls, sel, bits, bud, inv = s
-    if cls == NONE:
+    if cls == NONE or not {"cancel-asks", "esc-keeps-editing"} & set(bugs):
         return DONE
     return ("none", "cancel", cls, sel, bits, bud, inv)
 
@@ -268,6 +271,9 @@ def run(refuse=False, guard=False, bugs=(), verbose=True, label=""):
         for modes in ({K}, {M}):
             if not any((md & modes) and (t in (DONE, HATCH) or t[1] == "none") for _, md, t in adj[s]):
                 nodismiss.append((s, "key" if modes == {K} else "click"))
+    # f: leaving without evolving is one press and no question (A260.7)
+    asks = [(s, lab) for s in live if s != HATCH and s[1] == "none" for lab, md, t in adj[s]
+            if (lab == "Cancel button" or lab == "Esc (Cancel)") and t != DONE]
     # d: an apply never carries a body the game refuses; an apply only follows what the core accepts (inv = 0)
     bad_apply = []
     for s in live:
@@ -290,6 +296,7 @@ def run(refuse=False, guard=False, bugs=(), verbose=True, label=""):
         ("c. every dialog has a one-key and a one-click way out", not nodismiss, "%d cases" % len(nodismiss)),
         ("d. an apply never carries a body the game or the core refuses", not bad_apply, "%d transitions" % len(bad_apply)),
         ("e. the hatch ends by itself, by a key and by a click", hatch_ok, "no skip"),
+        ("f. Cancel, and Esc with an empty hand, leave in one press and ask nothing", not asks, "%d transitions" % len(asks)),
     ]
     if verbose:
         edges = sum(len(v) for v in adj.values())

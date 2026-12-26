@@ -26,7 +26,7 @@ const SINK := .045   ## tooth root depth inside the gum (x k)
 
 ## The species the game draws with a v3 mouth, by species name (see `species`). Take a name out and that creature has its old mouth again. Only names that have
 ## their own skull in V3_BY_NAME belong here.
-const DEFAULT_ON := ["Starter E: First loop", "Merodeador", "Garfio", "Rondo"]   ## the alpha's valley (owner 2026-12-22)
+const DEFAULT_ON := ["Starter E: First loop", "Merodeador", "Garfio", "Rondo", "Coloso"]   ## the alpha's valley (owner 2026-12-22) and its giant
 
 ## The species name of a genome or a bio: the optional `species` key (studio/model.gd writes it when the player renames a creature, so the display
 ## name never decides the mouth), else the name. A nest sibling (game/island/family.gd, "NAME (sibling 2)") is the same species and wears its mouth.
@@ -48,7 +48,7 @@ static func enabled() -> bool:
 ## measured skull (tools/eval/looks/skull-measured.json, written into LOOKS by tools/eval/skull_tables.py). A creature that is not in this table keeps
 ## the mouth it has today; never point two names at one look, never add a default (tools/eval/eval_distinct.py fails on a shared skull).
 const V3_BY_NAME := {"Merodeador": "cat", "Garfio": "hyena", "Starter E: First loop": "omnivore", "Rondo": "hippo", "Starter A: Grazer-hunter": "horse",
-	"Starter C: Armoured sprawler": "lizard", "Starter D: Knuckle-walker": "ape", "Atalaya": "browser", "Espinodo jabalí": "boar"}
+	"Starter C: Armoured sprawler": "lizard", "Starter D: Knuckle-walker": "ape", "Atalaya": "browser", "Coloso": "coloso", "Espinodo jabalí": "boar"}
 ## Review tools only (Fauces.look_override): a mouth_looks.gd look or a v3 look put on any body.
 const V3_OF := {"starter": "omnivore", "bear": "omnivore", "wolf": "hyena", "hyena_heavy": "hyena"}
 
@@ -63,7 +63,7 @@ static func applies(bio: Dictionary) -> bool:
 
 ## A `romo` mouth is taken over only for a species named in V3_BY_NAME (Pastor, Rondo, Reptante, Nudillos, Atalaya).
 static func takes_romo(bio: Dictionary) -> bool:
-	return applies(bio) and V3_BY_NAME.get(species(bio), "") in ["horse", "hippo", "lizard", "ape", "browser"]
+	return applies(bio) and V3_BY_NAME.get(species(bio), "") in ["horse", "hippo", "lizard", "ape", "browser", "coloso"]
 
 static func tab(t: Array, x: float) -> float:
 	if x <= float(t[0][0]):
@@ -167,6 +167,27 @@ const LOOKS := {
 		"jowl": .18, "deep": .2, "pad": .07, "flew": .06, "chin": .4, "nose": "skin", "nostril": {"z": .89, "h": .5, "a": .075, "b": .05, "rise": .02, "rot": .5}, "corner": .36, "tuck": .04, "philtrum": .0, "lip_t": 1.6,
 		"cor": .38, "con": .44, "sig": .07, "dep": .30, "ext": .08, "flr": .42, "gon": .10, "gon_back": .05, "fall": .05,
 		"teeth": "horse", "window": [], "diet": "herbivore (grazer)", "lo_match": .9, "inc_lean": .45, "inc_back": .02, "inc_back_lo": .03, "inc_in_lo": 1.6,
+		"form": {
+			"up": {"inc": [[.026, .0085], [.027, .009], [.028, .0095]], "can": [],
+				"cheek": [["grinder", .022, .015, .17], ["grinder", .024, .016, .205], ["grinder", .025, .0165, .24], ["grinder", .025, .0165, .275], ["grinder", .024, .016, .31]]},
+			"lo": {"inc": [[.017, .0075], [.018, .008], [.019, .0085]], "can": [],
+				"cheek": [["grinder", .02, .0135, .185], ["grinder", .022, .0145, .22], ["grinder", .023, .015, .255], ["grinder", .023, .015, .29], ["grinder", .022, .0145, .325]]},
+			"low": ["grinder"]}},
+	# The giant (Coloso, cinematics round 3; owner 2026-12-23: "cuida mas la mandibula del gigante"). A heavy browser: the caribou cranium from above and the moose's
+	# profile (both CC BY 4.0, skull-specimens.json), the horse mandible (CC BY 4.0, measured from the bone: hinge .466 above the row), a broad blunt soft muzzle with a
+	# thick closed lip line, a deep round jaw angle, no tooth outside the lips. The gape is the roar's; chewing uses a fifth of it. Flesh numbers are starting values
+	# judged on docs/evidence/cinematics/giant-head.jpg.
+	"coloso": {
+		"zn": 2.5, "L": 4.3, "skull": "caribou + moose", "Lm": .74, "drop": .12, "gape": .5,
+		"BW": [[0, 0.0608], [0.04, 0.088], [0.08, 0.106], [0.14, 0.109], [0.22, 0.118], [0.32, 0.108], [0.42, 0.147], [0.5, 0.17], [0.58, 0.161], [0.7, 0.235], [1, 0.211]],
+		"HT": [[0, 0.159], [0.04, 0.167], [0.08, 0.175], [0.14, 0.187], [0.22, 0.177], [0.32, 0.199], [0.42, 0.298], [0.5, 0.298], [0.58, 0.283], [0.7, 0.271], [1, 0.298]],
+		"PP": [[0, 0.0434], [0.1, 0.0833], [0.14, 0.0946], [0.3, 0.103], [0.5, 0.0956]],
+		"LHU": [[0.0, .05], [.14, .05], [.5, .05]], "LHL": .042,
+		"MW": [[0, 0.0535], [0.1, 0.0629], [0.165, 0.0631], [0.3, 0.0735], [0.5, 0.108], [0.7, 0.105], [0.9, 0.137], [1, 0.135]],
+		"MD": [[0.0, .185], [.15, .20], [.35, .215], [.55, .29], [.75, .39], [1.0, .41]], "chin_flesh": .10, "mouth_dark": .55,
+		"jowl": .18, "deep": .2, "pad": .12, "flew": .13, "chin": .55, "nose": "skin", "nostril": {"z": .89, "h": .5, "a": .075, "b": .05, "rise": .02, "rot": .5}, "corner": .36, "tuck": .04, "philtrum": .0, "lip_t": 1.6,
+		"cor": .38, "con": .44, "sig": .07, "dep": .30, "ext": .08, "flr": .42, "gon": .10, "gon_back": .05, "fall": .05,
+		"teeth": "horse", "window": [], "diet": "herbivore (giant browser)", "lo_match": .9, "inc_lean": .45, "inc_back": .02, "inc_back_lo": .03, "inc_in_lo": 1.6,
 		"form": {
 			"up": {"inc": [[.026, .0085], [.027, .009], [.028, .0095]], "can": [],
 				"cheek": [["grinder", .022, .015, .17], ["grinder", .024, .016, .205], ["grinder", .025, .0165, .24], ["grinder", .025, .0165, .275], ["grinder", .024, .016, .31]]},
@@ -1189,13 +1210,13 @@ void fragment() {
 	mt.set_shader_parameter("c_skin", skin_c)
 	# lips: the skin next to the mouth (between the belly and the flank colour), a little warmer and darker. Never the nose's near-black.
 	var pal := fx.skin_pal()
-	mt.set_shader_parameter("c_lip", (pal[2] as Color).lerp(pal[1], .4).lerp(Color("8a5148"), float(P.get("lip_pink", .22))).darkened(.08))
+	mt.set_shader_parameter("c_lip", (pal[2] as Color).lerp(pal[1], .4).lerp(Color("8a5148"), float(P.get("lip_pink", .22))).darkened(.08 + .5 * float(P.get("mouth_dark", 0.0))))
 	if P.has("lip_line"):   # alpha-art A6: the closed line is one dark crease from the nose to the corner (the bead's pale edge showed in the front half only)
 		var line := (pal[1] as Color).lerp(pal[0], .6).darkened(float(P["lip_line"]))
 		mt.set_shader_parameter("c_skin", line)
 		mt.set_shader_parameter("c_lip", line.lerp(Color("8a5148"), .25))
-	mt.set_shader_parameter("c_gum", Color("9a5552"))
-	mt.set_shader_parameter("c_pal", Color("b06a68"))
+	mt.set_shader_parameter("c_gum", Color("9a5552").darkened(float(P.get("mouth_dark", 0.0))))
+	mt.set_shader_parameter("c_pal", Color("b06a68").darkened(float(P.get("mouth_dark", 0.0))))
 	mt.set_shader_parameter("c_throat", Color("2a0f13"))
 	mt.set_shader_parameter("ridge_f", 55.0 / k)
 	mt.set_shader_parameter("dbg", 1.0 if OS.get_environment("V3_DEBUG_COL") == "1" else 0.0)

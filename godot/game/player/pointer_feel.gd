@@ -107,6 +107,12 @@ static func foe_tint(flash_left: float, opened: bool) -> Color:
 		return Color(WIND_TINT.r, WIND_TINT.g, WIND_TINT.b, WIND_TINT.a * e)
 	return OPEN_TINT if opened else Color(OPEN_TINT.r, OPEN_TINT.g, OPEN_TINT.b, 0.0)
 
+const WARN_TICKS := 10                 # a wind-up this long is a warning you have time to answer (combat.h CB_SCOUT_BITE_WINDUP); the dodge picture shows for these only
+
+## A265.1: a foe fighter is warning the player: a long wind-up of a move that hurts, aimed at them.
+static func warns_player(f: Dictionary, moves: Array) -> bool:
+	return winding(f, moves) and int(f.get("phase_length", 0)) >= WARN_TICKS and int(f.get("target", 0)) == 0
+
 # --- why you lost ------------------------------------------------------------------------------------------------------------
 
 const CLOSE_FRAC := 0.2                # the foes still had at most this share of their health (lab standing.close_frac)

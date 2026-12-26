@@ -328,7 +328,7 @@ func _skip() -> void:
 	check(game.settings.first_steps == false, "the choice is kept in the settings")
 	await _quiet(150, "after skipping")
 	ui.show_answer(Strings.t("fs_skipped"))
-	ui.set_paused(true)
+	ui.open_full_menu()
 	check(not ui.words.telling(), "the line does not lie over the settings it points to")
 	ui.menu.activate("settings")
 	var row: Dictionary = ui.menu.row_by_key("first_steps")

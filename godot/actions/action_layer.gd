@@ -611,6 +611,11 @@ func _handle_eat(ctx: Dictionary) -> void:
 func eat_bite(bites_left: int, kind := "carcass") -> void:
 	action_event.emit("eat_bite", {"entity": entity_id, "left": bites_left, "kind": kind, "mouth": _mouth_world})
 
+const WARN_FROM := 10          # ticks: a wind-up this long is a warning (combat.h CB_SCOUT_BITE_WINDUP)
+const WARN_COIL := 4.0         # ticks before the strike at which it goes down into the coil: STARTING VALUE, about what the other foes' whole wind-up shows (6)
+static func warning_tall(plen: int, tau: float) -> bool:
+	return plen >= WARN_FROM and tau < float(plen) - WARN_COIL
+
 func _handle_stances(sig: Dictionary, ctx: Dictionary) -> void:
 	var want := {}
 	if ctx.get("mode", "") == "observe":
@@ -627,14 +632,15 @@ func _handle_stances(sig: Dictionary, ctx: Dictionary) -> void:
 	# creature (no UI: stalk is a low head and a slow tail sway, flee a raised head and the tail out; an attack is the wind-up pose)
 	var in_move: bool = sig.get("in_fight", false) and sig.get("move", -1) >= 0 and not sig.get("dead", false) and not sig.get("stagger", false)
 	if in_move and int(sig.get("phase", 0)) == 1:
-		want["windup"] = true
+		# A265.1: a thief's long warning stands tall first and coils for the last WARN_COIL ticks; every other wind-up is the coil alone
+		want["warn" if warning_tall(int(sig.get("plen", 0)), float(sig.get("tau", 0.0))) else "windup"] = true
 	if entity_id > 0 and sig.get("in_fight", false) and not sig.get("dead", false) and not in_move and not sig.get("stagger", false):
 		var fm := int(sig.get("fo_mode", 0))
 		if fm == 2 or bool(sig.get("raid_hold", false)):
 			want["stalk_cue"] = true
 		elif fm == 3:
 			want["flee_cue"] = true
-	for id in ["observe", "attend", "combat_ready", "windup", "stalk_cue", "flee_cue", "sing_stance", "listen"]:
+	for id in ["observe", "attend", "combat_ready", "warn", "windup", "stalk_cue", "flee_cue", "sing_stance", "listen"]:
 		var cur := _find_id(id)
 		if want.get(id, false) and actions.has(id):
 			if cur.is_empty():

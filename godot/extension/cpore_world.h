@@ -31,6 +31,7 @@ public:
     CporeWorld();
     ~CporeWorld();
     static int version();
+    static bool sync_file(const godot::String &path);      // a written file reaches the disk itself, not only the system's memory (saves; Godot has no call for it)
     static godot::Dictionary grip_profile(const godot::String &genome);
     static godot::Dictionary default_setup(int64_t seed);
     static godot::Dictionary default_profile();

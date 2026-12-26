@@ -9,6 +9,18 @@ const BY_NAME := {
 	"Starter C: Armoured sprawler": "w", "Starter D: Knuckle-walker": "round",
 	"Starter E: First loop": "round",
 }
+## Eyes a species is born with (owner 2026-12-23: "put eyes on our creature btw"). The genome still has no eye part (A244: the first body is a mouth and legs, every
+## other part is the player's to add), so the sim, the budget and the editor's part list do not know them. Any eye part the player adds takes their place.
+## It is only a fallback: the numbers are those of the real part the integration branch puts in the starter's genome (eb7f03cb), and with that part there this pair is not drawn.
+const NATIVE := {"Starter E: First loop": {"type": "ojo", "t": .95, "ang": 1.0, "size": .208, "level": 1, "tier": 0}}
+const EYE_TYPES := ["ojo", "tallo", "eye_triad", "eye_stalk"]
+
+static func native_of(genome: Dictionary) -> Array:
+	var pair = NATIVE.get(preload("res://creature/craneo.gd").species(genome))
+	if pair == null or genome["parts"].any(func(p): return p["type"] in EYE_TYPES):
+		return []
+	return [pair]
+
 const KINDS := ["round", "slit", "bar", "w"]
 const IRIS := .84
 const SINK := .26
@@ -18,6 +30,16 @@ const REST_TOP := .84
 const REST_BOTTOM := .84
 ## Extra opening of the margins in the alert pose (listen, observe), in radii.
 const ALERT_OPEN := .10
+
+## The face of a species seen this near (cinematics critic, 2026-12-23): sink = globe radii it sits deeper than SINK, top / bottom = its lids at rest (they cut the iris: that is what
+## gives an expression, and leaves `alert` something to open), alert = how much the lids can draw back, light = its iris lighter, rim = the skin round it darker, so it reads among
+## the spots. It goes with the species, for whatever eye part the genome has. STARTING VALUES judged on the head stills (game/tests/cine_head.gd).
+const STYLE := {"Starter E: First loop": {"sink": .24, "top": .56, "bottom": .74, "alert": .30, "light": .42, "rim": .5},
+	# slant: how much lower the lid is at the nose. Lower there is a frown; a hippo's and a cow's eye droops at the outer corner, and the big gentle one was read as angry (owner 2026-12-24).
+	"Rondo": {"top": .66, "bottom": .84, "slant": -.30, "alert": .24, "light": .25, "rim": .25}}
+
+static func style(bio: Dictionary) -> Dictionary:
+	return STYLE.get(preload("res://creature/craneo.gd").species(bio), {})
 
 static func frame(c, p: Dictionary, index: int, side: int, mount: Transform3D) -> Dictionary:
 	var xf := mount
@@ -46,7 +68,7 @@ static func build(ex, p: Dictionary, radius: float, ctx: Dictionary) -> Node3D:
 	var r := Fit.stalk_eye_radius(radius, size) if stalk else Fit.eye_radius(radius, size, ex.look_of("ojo", "scale"))
 	var view: Basis = ctx.get("view", Basis.IDENTITY)
 	eye.basis = view
-	eye.position = Vector3.BACK * (.015 + (float(ctx.get("lift", 0)) + (ex.look_of("ojo", "lift", 0.0) if not stalk else 0.0) - SINK) * r)
+	eye.position = Vector3.BACK * (.015 + (float(ctx.get("lift", 0)) + (ex.look_of("ojo", "lift", 0.0) if not stalk else 0.0) - SINK - float(style(ex.mats.bio).get("sink", 0.0))) * r)
 	if stalk:
 		# Where the old parts put the tip, in the part frame: tallo (y = .35 L at z = L); the old eye_stalk glb (measured on Babosa, at its own
 		# fit scale): y = -.47 z with the tip 2.5 head radii out.
@@ -74,14 +96,21 @@ static func build(ex, p: Dictionary, radius: float, ctx: Dictionary) -> Node3D:
 		normal.x *= 1.0 + .9375 * t * (1 - t)
 		normal.y *= 1.0 + .9375 * t * (1 - t)
 		globe.nrm[i] = normal.normalized()
-	var ball: MeshInstance3D = ex.piece(gaze, "Globe", globe, ex.mats.iris_for(kind))
+	var iris: ShaderMaterial = ex.mats.iris_for(kind)
+	var look := style(bio)
+	if look.has("light") and not iris.has_meta("light"):
+		iris.set_meta("light", true)
+		for q in ["col_in", "col_out"]:
+			iris.set_shader_parameter(q, (iris.get_shader_parameter(q) as Color).lerp(Color(.93, .66, .26), float(look.light)))
+	var ball: MeshInstance3D = ex.piece(gaze, "Globe", globe, iris)
 	ball.set_meta("eye_radius", r)
 	var n := 16 if ex.low else 36
 	var cheek := 1.0
 	if ctx.get("weld", false):
-		var look := preload("res://creature/fauces.gd").look_override
-		cheek = Mouth.params(look if look != "" else str(bio.get("mouth", "starter"))).cheek
+		var mouth := preload("res://creature/fauces.gd").look_override
+		cheek = Mouth.params(mouth if mouth != "" else str(bio.get("mouth", "starter"))).cheek
 	var samples := {}
+	ctx = ctx.merged({"top": look.get("top", REST_TOP), "bottom": look.get("bottom", REST_BOTTOM), "slant": look.get("slant", .085)})
 	var rim := orbit(n, r, stalk, cheek, ctx, eye.transform, samples)
 	var lid: MeshInstance3D = ex.piece(eye, "Lids", rim, "skin")
 	lid.set_meta("smooth_skin", true)
@@ -89,7 +118,10 @@ static func build(ex, p: Dictionary, radius: float, ctx: Dictionary) -> Node3D:
 		lid.set_meta("orbit_samples", samples)
 	lid.set_meta("lid_segments", n)
 	lid.set_meta("lid_radius", r)
+	lid.set_meta("lid_look", Vector2(float(look.get("alert", ALERT_OPEN)), float(look.get("rim", 0.0))))
 	root.set_meta("lid", lid)
+	if NATIVE.has(preload("res://creature/craneo.gd").species(bio)):
+		root.set_meta("gaze", gaze)   # this one looks about (action_rig.gd); on the rest the globe stays merged with its pair
 	if stalk:
 		var steps := 5 if ex.low else 9
 		var sides := 8 if ex.low else 14
@@ -123,10 +155,10 @@ static func orbit(n: int, r: float, stalk: bool, cheek: float, ctx: Dictionary, 
 		var bottom := maxf(-y, 0)
 		var nasal := -x * side
 		var tear := pow(maxf(nasal, 0), 10)
-		var edge := Vector2(.88 * x - .06 * tear * side, (REST_TOP * top - REST_BOTTOM * bottom) * (1 - .26 * x * x) - .085 * nasal)
+		var edge := Vector2(.88 * x - .06 * tear * side, (float(ctx.top) * top - float(ctx.bottom) * bottom) * (1 - .26 * x * x) - float(ctx.get("slant", .085)) * nasal)
 		var z := sqrt(maxf(.01, 1 - edge.length_squared()))
 		var lip := Vector3(edge.x, edge.y, z + .075 * smoothstep(.52, 1, z))
-		var arch := Vector3(1.09 * x, .94 * y - .065 * nasal, .38 + .39 * top + .10 * bottom * cheek)
+		var arch := Vector3(1.09 * x, .94 * y - float(ctx.get("slant", .085)) * .765 * nasal, .38 + .39 * top + .10 * bottom * cheek)
 		var outside := Vector3(2.06 * x, y * (1.66 + .23 * top + .12 * cheek * bottom), -.28)
 		if not stalk:
 			outside -= dir * outside.dot(dir)
@@ -176,14 +208,14 @@ static func orbit(n: int, r: float, stalk: bool, cheek: float, ctx: Dictionary, 
 
 ## Two normalized shapes share one skin draw. Both margins converge on the
 ## same slightly curved seam. The globe stays covered through the blink.
-static func lid_mesh(geo: CreatureGeo, n: int, radius: float) -> ArrayMesh:
+static func lid_mesh(geo: CreatureGeo, n: int, radius: float, look := Vector2(ALERT_OPEN, 0.0)) -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	mesh.blend_shape_mode = Mesh.BLEND_SHAPE_MODE_NORMALIZED
 	var shapes := []
 	var colors := PackedColorArray()
 	colors.resize(geo.pos.size())
 	for i in geo.pos.size():
-		var value: float = [.23, .29, .51, .91][i / n] if i < 4 * n else 1.0
+		var value: float = [.23, .29, .51, .91][i / n] if i < 4 * n else 1.0 - look.y * [1.0, .85, .5, .15, 0.0, 0.0][mini(i / n - 4, 5)]
 		# Only the skirt follows the body's vertex displacement.
 		colors[i] = Color(value, value, value, smoothstep(4, 8, i / n) if i < 10 * n else 0.0)
 	for closed in [true, false]:
@@ -195,7 +227,7 @@ static func lid_mesh(geo: CreatureGeo, n: int, radius: float) -> ArrayMesh:
 			for k in 4:
 				var i := k * n + j
 				var v := geo.pos[i]
-				var delta := (seam - v.y - .04 * radius * y * y) if closed else ALERT_OPEN * radius * y
+				var delta := (seam - v.y - .04 * radius * y * y) if closed else look.x * radius * y
 				v.y += delta * (.56 if k == 3 else 1.0)
 				v.z = sqrt(maxf(0, geo.pos[i].length_squared() - v.x * v.x - v.y * v.y))
 				if closed:

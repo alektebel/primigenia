@@ -200,12 +200,26 @@ func _first_friend(state: Dictionary) -> void:
 ## The giant is seen (A257): its cinematic (ui/cinematics: island.cine), then the end card. Without one, a moment to look at it.
 func _meet_giant() -> void:
 	giant_seen.emit()
+	while is_inside_tree() and spines_due(stage.cur):       # A265.4: the film too waits for the fight with the spines, 60 s at the most (CP_SPINES_WAIT_T)
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return
 	var cine = island.get("cine")
 	if cine != null and cine.has_method("play") and cine.play("giant"):
 		await cine.finished
+		if cine.play("beyond"):          # A266.1: the closing image, the island behind the pass; never over a fight
+			await cine.finished
 		_end_soon(0.0)
 	else:
 		_end_soon(GIANT_LOOK_S)
+
+const RAID_SPINES := 5               # world.h CP_RAID_SPINES
+## A raider is on its way to the spined player, or fights them (A265.4). The core ends it after 60 s without a fight, so the end never waits longer for one that cannot come.
+static func spines_due(state: Dictionary) -> bool:
+	for n in state.get("nests", []):
+		if int(n.get("raid_kind", 0)) == RAID_SPINES and str(n.get("state", "")) == "broken":
+			return true
+	return false
 
 ## The end card comes after the last whisper (A240). A game saved in between shows it when it is loaded (from_dict).
 func _end_soon(delay := END_CARD_DELAY) -> void:
@@ -223,7 +237,7 @@ func _end_card_due(dt: float) -> void:
 		_end_wait = 0.0
 		return
 	var st: Dictionary = stage.cur
-	var busy := int(st.get("active", -1)) >= 0 or bool(st.entities[0].get("dead", false)) or int(st.get("respawn_ticks", 0)) > 0
+	var busy := int(st.get("active", -1)) >= 0 or bool(st.entities[0].get("dead", false)) or int(st.get("respawn_ticks", 0)) > 0 or spines_due(st)
 	_calm = 0.0 if busy else _calm + dt
 	_end_wait = maxf(_end_wait - dt, 0.01)
 	if _end_wait <= 0.01 and _calm >= CALM_S:

@@ -8,6 +8,12 @@ extern "C" {
 #include <godot_cpp/variant/vector3.hpp>
 #include <cstring>
 #include <cstdlib>
+#include <fcntl.h>
+#ifdef _WIN32
+#include <io.h>
+#else
+#include <unistd.h>
+#endif
 #include <godot_cpp/classes/json.hpp>
 
 using namespace godot;
@@ -53,7 +59,7 @@ bool profile_from_dict(const Variant &v, CpCombatProfile &p) {
         if (!cpore::to_int(d["radius_cm"], 0, 65535, n)) return false;
         p.radius_cm = uint16_t(n);
     }
-    if(d.has("grip_traits")){int64_t n;if(!cpore::to_int(d["grip_traits"],0,63,n))return false;p.grip_traits=uint16_t(n);}
+    if(d.has("grip_traits")){int64_t n;if(!cpore::to_int(d["grip_traits"],0,127,n))return false;p.grip_traits=uint16_t(n);}
     if(d.has("grip_legs")){int64_t n;if(!cpore::to_int(d["grip_legs"],0,255,n))return false;p.grip_legs=uint8_t(n);}
     return true;
 }
@@ -358,7 +364,23 @@ CporeWorld::CporeWorld() {
     cp_stage_reset(world.get(), &s);
 }
 
+bool CporeWorld::sync_file(const String &path) {
+#ifdef _WIN32
+    const int fd = _wopen((const wchar_t *)path.utf16().get_data(), _O_RDWR | _O_BINARY);
+    if (fd < 0) return false;
+    const bool ok = _commit(fd) == 0;
+    _close(fd);
+#else
+    const int fd = open(path.utf8().get_data(), O_RDWR);
+    if (fd < 0) return false;
+    const bool ok = fsync(fd) == 0;
+    close(fd);
+#endif
+    return ok;
+}
+
 void CporeWorld::_bind_methods() {
+    ClassDB::bind_static_method("CporeWorld", D_METHOD("sync_file", "path"), &CporeWorld::sync_file);
     ClassDB::bind_static_method("CporeWorld", D_METHOD("grip_profile", "genome"), &CporeWorld::grip_profile);
     ClassDB::bind_static_method("CporeWorld", D_METHOD("version"), &CporeWorld::version);
     ClassDB::bind_static_method("CporeWorld", D_METHOD("default_setup", "seed"), &CporeWorld::default_setup);
@@ -1070,6 +1092,6 @@ Dictionary CporeWorld::grip_profile(const String &genome){
     CpCombatProfile p={};CpLineageForm form={};CharString text=genome.utf8();
     if(!cp_stage_genome_form(text.get_data(),&form))p=form.profile;
     else if(cp_stage_grip_project(text.get_data(),&p))return Dictionary();
-    Dictionary d;d["grip_traits"]=int(p.grip_traits);d["grip_legs"]=int(p.grip_legs);
+    Dictionary d;d["grip_traits"]=int(p.grip_traits&~CP_GRIP_THORNS);d["grip_legs"]=int(p.grip_legs);   // an authored body's own spines are looks (A265.4); the player's mark comes with the evolved form, in C
     d["grip_deg"]=double(cp_stage_grip_deg(&p,4));return d;
 }

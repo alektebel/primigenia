@@ -48,7 +48,40 @@ func _play() -> void:
 		await _look(v[0], id)
 	print("thief_look k=%.3f clicks on the drawn body %d, that pick nothing %d (%.1f %%)" % [k, clicks, missed, 100.0 * missed / maxi(clicks, 1)])
 	check(clicks > 0 and missed <= clicks * 0.02 or k_draw > 0.0, "a click on the drawn body picks it (%d of %d miss)" % [missed, clicks])
+	if k_draw <= 0.0:
+		await _guards()
 	await _bites(id)
+
+## The mound's guard and its leader (A265, docs/briefs/combat-pass.md 7): drawn 0.80 and 0.90 over circles of 0.48 and 0.67 m; the same clicks on the drawn body.
+func _guards() -> void:
+	for role: Array in [["guard", 48, 0.80], ["leader", 67, 0.90]]:
+		var id := -1
+		for i in range(1, state().entities.size()):
+			if int(roundf(float(ent(i).get("radius_cm", 0)))) == int(role[1]) and int(ent(i).species) == 2:
+				id = i
+		if not check(id > 0, "a %s stands at the mound" % role[0]):
+			continue
+		check(absf(island.hosts[id].scale.y - float(role[2])) < 0.01, "the %s is drawn at %.2f (%.3f)" % [role[0], role[2], island.hosts[id].scale.y])
+		clicks = 0
+		missed = 0
+		game.stage.world.debug({"op": 6, "a": 2})         # it stands still for the picture
+		game.stage.world.debug({"op": 1, "id": id, "x": 20.0, "z": 0.0})
+		await ticks(2)
+		for v in [["behind", 0.0, 4.0], ["side", 90.0, 4.0], ["front", 180.0, 5.0], ["quarter", 45.0, 6.0]]:
+			var e: Dictionary = ent(id)
+			var at := Vector2(float(e.x), float(e.z)) - Vector2(float(e.fx), float(e.fz)).normalized().rotated(deg_to_rad(v[1])) * float(v[2])
+			game.stage.world.debug({"op": 1, "id": 0, "x": at.x, "z": at.y})
+			await ticks(2)
+			var to := Vector2(float(ent(id).x), float(ent(id).z)) - _here()
+			island.chase.view_yaw = atan2(-to.x, -to.y)
+			island.chase.yaw = island.chase.view_yaw
+			island.chase.cut()
+			await ticks(2)
+			await _look("%s_%s" % [role[0], v[0]], id)
+		print("thief_look %s clicks on the drawn body %d, that pick nothing %d" % [role[0], clicks, missed])
+		game.stage.world.debug({"op": 1, "id": id, "x": -20.0, "z": 0.0})      # out of the next one's picture
+		check(clicks > 0 and missed <= clicks * 0.02, "a click on the drawn %s picks it (%d of %d miss)" % [role[0], missed, clicks])
+	game.stage.world.debug({"op": 6, "a": 0})
 
 func _grab() -> Image:
 	RenderingServer.render_loop_enabled = true
@@ -99,6 +132,9 @@ func _look(name: String, id: int) -> void:
 			n += 1
 			if sui.pointer_pick_foe(p) != id:
 				bad += 1
+				with.set_pixel(x, y, Color.RED)
+	if bad > 0:
+		with.save_png("%s/miss_%s.png" % [stills, name])
 	clicks += n
 	missed += bad
 	print("  look %s: %.1f m away, drawn %d x %d px, %d clicks tried, %d pick nothing" % [name, dist_to(id), out.size.x, out.size.y, n, bad])

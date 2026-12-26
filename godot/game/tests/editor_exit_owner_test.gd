@@ -134,15 +134,13 @@ func run() -> void:
 	var dna := mini(63, need - 1)                                # the owner's 63 of 100 on the package; just below the need on a tree where it is 60
 	print("first growth needs %d lifetime DNA; the editor opens with %d" % [need, dna])
 
-	# 1. the owner's state, by the mouse: Done and Cancel each end in a way out
+	# 1. the owner's state, by the mouse: Cancel is a way out by itself
 	var made: Array = await make_editor(dna)
 	var editor = made[0]
 	ok(editor.has_changes() and editor.nest_pending_cost() > 0, "owner's state: a priced edit is pending (%d DNA, balance %d)" % [editor.nest_pending_cost(), int(editor.nest_world.state().social.dna_balance)])
 	var snap_before: String = str(hash(editor.nest_world.snapshot()))
 	editor.request_cancel(true)
-	var secondary := editor._confirm.find_child("*Secondary*", true, false) as Button
-	secondary.pressed.emit()
-	ok(made[1][0] == 1, "mouse: Cancel -> Discard leaves")
+	ok(made[1][0] == 1 and editor._confirm == null, "mouse: Cancel leaves in one press and asks nothing (A260.7)")
 	ok(str(hash(editor.nest_world.snapshot())) == snap_before and editor.applied_genome.is_empty(), "mouse: Cancel restores the entry state exactly (world snapshot unchanged, nothing applied)")
 	editor.queue_free()
 	await process_frame

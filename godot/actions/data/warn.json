@@ -1,0 +1,117 @@
+{
+ "schema": "cpore.action/1",
+ "id": "warn",
+ "class": "reaction",
+ "driver": {
+  "kind": "c_state",
+  "state": "warn"
+ },
+ "ticks": {
+  "w": 0,
+  "a": 1,
+  "r": 0
+ },
+ "settle": 0.0,
+ "priority": 30,
+ "fade": {
+  "in": 0.18,
+  "out": 0.12,
+  "cancel": 0.08
+ },
+ "legs": "plant",
+ "side": 1,
+ "tracks": [
+  {
+   "ch": "head.pitch",
+   "keys": [
+    [
+     "hold",
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "ch": "root.lift",
+   "keys": [
+    [
+     "hold",
+     0,
+     0.22
+    ]
+   ]
+  },
+  {
+   "ch": "root.pitch",
+   "keys": [
+    [
+     "hold",
+     0,
+     0.22
+    ]
+   ]
+  },
+  {
+   "ch": "root.lunge",
+   "keys": [
+    [
+     "hold",
+     0,
+     -0.15
+    ]
+   ]
+  },
+  {
+   "ch": "jaw.open",
+   "keys": [
+    [
+     "hold",
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "ch": "body.inflate",
+   "keys": [
+    [
+     "hold",
+     0,
+     0.1
+    ]
+   ]
+  },
+  {
+   "ch": "tail.pitch",
+   "keys": [
+    [
+     "hold",
+     0,
+     1.0
+    ]
+   ],
+   "kin": 0
+  },
+  {
+   "ch": "display",
+   "keys": [
+    [
+     "hold",
+     0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "ch": "head.yaw",
+   "osc": {
+    "clock": "time",
+    "hz": 2.5,
+    "amp": 0.3,
+    "shape": "sin"
+   }
+  }
+ ],
+ "hold": true,
+ "note": "A265.1: the long warning of a thief (10 or 15 ticks): it stands tall, jaws wide, tail up, and shakes its head at you. In the last 4 ticks the layer swaps it for the wind-up coil, so the body goes up, then down, then strikes. Every value is a STARTING VALUE; the owner's play of package 8 checks it."
+}

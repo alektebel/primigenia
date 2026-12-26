@@ -86,7 +86,7 @@ static int replay(const char *path){
             }
             else if(!strcmp(word,"grip")){
                 if(fscanf(f,"%d",&grip_n)!=1||grip_n<0||grip_n>CP_STAGE_MAX_WILD)goto invalid;
-                for(int i=0;i<=grip_n;i++)if(fscanf(f,"%d%d",&grip_traits[i],&grip_legs[i])!=2||grip_traits[i]<0||grip_traits[i]>63||grip_legs[i]<0||grip_legs[i]>255)goto invalid;
+                for(int i=0;i<=grip_n;i++)if(fscanf(f,"%d%d",&grip_traits[i],&grip_legs[i])!=2||grip_traits[i]<0||grip_traits[i]>127||grip_legs[i]<0||grip_legs[i]>255)goto invalid;
             }
             else if(!strcmp(word,"legs")){
                 /* legs <n_wild> <player> <wild...>: leg counts (0 = 4), written only when one is set */

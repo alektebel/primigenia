@@ -16,6 +16,7 @@ func _pond() -> void:
 			"walk": await _player_walk(setup)
 			"species": await _species_at_home(setup)
 			"raiders": await _raiders(setup)
+			"raider_walk": await _raider_walk(setup)
 			"fight": await _fight(setup)
 			"water": await _water()
 
@@ -123,6 +124,50 @@ func _raiders(setup: Dictionary) -> void:
 		await settle(20)
 		await _views(island.hosts[ids[k]], "61_raider_%s" % ["scout", "", "guard", "", "leader"][k])
 		game.stage.debug_now({"op": 1, "id": ids[k], "x": setup.wild[ids[k] - 1].home_x, "z": setup.wild[ids[k] - 1].home_z})
+	_grass(true)
+
+## The thief, a guard and the leader walking about their mound: a picture of each at its side, and how near the ground its mouth comes over 400 ticks (m; under 0 it is in the ground).
+func _raider_walk(setup: Dictionary) -> void:
+	var ids: Array = []
+	for i in setup.wild.size():
+		if int(setup.wild[i].species) == 2 and Vector2(setup.wild[i].home_x, setup.wild[i].home_z).distance_to(setup.nest) > 20.0:
+			ids.append(i + 1)
+	_grass(false)
+	game.stage.debug_now({"op": 6, "a": 1})      # the harness had their minds off; nobody dies
+	for k in [0, 2, 4]:
+		var id: int = ids[k]
+		var low := INF
+		var walked := 0
+		var under := 0
+		var was := {}
+		var shown := false
+		var home := Vector2(setup.wild[id - 1].home_x, setup.wild[id - 1].home_z)
+		var out_d: Vector2 = (setup.nest - home).normalized()
+		for n in 400:
+			if k > 0 and n % 100 == 0:       # a guard stands at its post: from 15 m away it walks back to it; the player looks on from 30 m
+				var from := home + out_d.rotated(0.8) * 15.0
+				game.stage.debug_now({"op": 1, "id": id, "x": from.x, "z": from.y})
+				game.stage.debug_now({"op": 1, "id": 0, "x": home.x + out_d.x * 30.0, "z": home.y + out_d.y * 30.0})
+			game.stage.step_ticks(1)
+			await settle(2)
+			var h: Node3D = island.hosts[id]
+			var e: Dictionary = game.stage.cur.entities[id]
+			var v := Vector2(e.x, e.z).distance_to(Vector2(was.x, was.z)) * 10.0 if not was.is_empty() else 0.0      # m/s, from where it really was
+			was = e
+			if v < 0.2 or v > 20.0 or not h.visible:
+				continue
+			walked += 1
+			var m: Vector3 = h.global_position + (h.mouth_world() - h.global_position) * h.scale.y
+			var up: float = m.y - game.visual_ground(m.x, m.z)
+			low = minf(low, up)
+			if up < 0.0:
+				under += 1
+				if under % 5 == 1:
+					print("    under: tick %d, mouth %.3f m, %.1f m/s, at (%.1f, %.1f), ground at its feet %.2f, at its mouth %.2f, falling %s" % [int(game.stage.cur.tick), up, v, h.global_position.x, h.global_position.z, game.visual_ground(h.global_position.x, h.global_position.z), game.visual_ground(m.x, m.z), e.falling])
+			if walked == 25:
+				shown = true
+				await _with_camera(func(): _look_at_host(h, 1.35, 2.5, .3), "62_walk_%d" % k)
+		print("raider walk: id %d scale %.3f, %d ticks walking, mouth at least %.3f m over the ground (under it in %d), picture %s" % [id, island.hosts[id].scale.y, walked, low, under, shown])
 	_grass(true)
 
 func _fight(setup: Dictionary) -> void:

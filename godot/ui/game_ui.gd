@@ -21,6 +21,8 @@ const InteractMark := preload("res://ui/interact_mark.gd")
 const StaminaRing := preload("res://ui/stamina_ring.gd")
 const Note := preload("res://ui/field_note.gd")
 const Menu := preload("res://ui/menu.gd")
+const PauseScreen := preload("res://ui/pause_screen.gd")
+const ControlsPicture := preload("res://ui/controls_picture.gd")
 const Stub := preload("res://ui/stub_view.gd")
 const EndCard := preload("res://ui/end_card.gd")
 const JournalView := preload("res://ui/journal_view.gd")
@@ -44,6 +46,7 @@ signal dodge_pressed(dir: int)
 signal selection_changed(creature_id: Variant)
 signal pause_toggled(paused: bool)
 signal menu_requested
+signal quit_requested                # Quit on the pause screen: the stage saves and closes (Game.quit_game)
 signal save_requested
 signal load_requested
 signal ui_click
@@ -73,7 +76,9 @@ var veil
 var ring_fx
 var interact_mark                   # InteractMark: the "!" over what E can act on (A238)
 var bars                            # CreatureBars: health lines over hostile, fighting and selected creatures
-var menu
+var menu                            # the old 12-row menu: dev builds only, console command `menu` (open_full_menu)
+var pause_screen                    # PauseScreen: what Esc opens in play (A266.5)
+var controls                        # ControlsPicture
 var stub
 var end_card                       # EndCard: the end of the alpha, shown once when the prologue is done
 var journal
@@ -185,6 +190,15 @@ func _ready() -> void:
 	root.add_child(motes)
 	menu = Menu.new()
 	root.add_child(menu)
+	pause_screen = PauseScreen.new()
+	root.add_child(pause_screen)
+	controls = ControlsPicture.new()
+	root.add_child(controls)
+	pause_screen.continue_requested.connect(func() -> void: set_paused(false))
+	pause_screen.controls_requested.connect(open_controls)
+	pause_screen.quit_requested.connect(func() -> void: quit_requested.emit())
+	pause_screen.language_changed.connect(_on_language)
+	controls.closed.connect(func() -> void: pause_screen.visible = pause_screen.open)
 	stub = Stub.new()
 	root.add_child(stub)
 	journal = JournalView.new()
@@ -205,7 +219,7 @@ func _ready() -> void:
 	defence.guard_pressed.connect(func() -> void: guard_pressed.emit())
 	defence.dodge_pressed.connect(func(d: int) -> void: dodge_pressed.emit(d))
 	ring.chosen.connect(func(m: StringName) -> void: set_mode(m))
-	signs.seed_pressed.connect(func() -> void: set_paused(true))
+	signs.seed_pressed.connect(func() -> void: set_paused(true, false))
 	motes.landed.connect(func(tag: Variant, amount: int) -> void:
 		if tag == "dna":
 			signs.land_dna(amount)
@@ -257,6 +271,7 @@ func set_ground_marks(gm) -> void:
 func bind_audio(a) -> void:
 	audio = a
 	menu.bind_audio(a)
+	pause_screen.audio = a
 	if a and not ui_click.is_connected(a.ui_click):
 		ui_click.connect(a.ui_click)
 
@@ -487,21 +502,46 @@ func flash(kind: String) -> void:
 	else:
 		defence.ripple()
 
-func set_paused(on: bool) -> void:
+## The pause screen (Esc). `by_key`: nothing is animated on a key press.
+func set_paused(on: bool, by_key := true) -> void:
 	paused = on
+	menu.close_menu()
+	controls.close_picture()
 	if on:
-		words.drop_answer()              # it would lie over the settings ("... Esc, Ajustes" sends the player right there)
-		menu.open_menu()
+		words.drop_answer()              # it would lie over the words of the screen
+		pause_screen.open_screen(by_key)
 		veil.set_flat(0.62)
 	else:
-		menu.close_menu()
+		pause_screen.close_screen()
 		stub.open = false
 		journal.close_view()
 		veil.set_flat(0.0)
+	veil.cut()
 	signs.menu_open = on
 	if audio:
 		audio.set_paused(on)
 	pause_toggled.emit(on)
+
+## The old menu with every setting (dev builds, console `menu`): same pause, other screen.
+func open_full_menu() -> void:
+	set_paused(true)
+	pause_screen.close_screen()
+	menu.open_menu()
+
+func open_controls() -> void:
+	pause_screen.visible = false         # the picture is read alone
+	controls.open_picture()
+
+## The language changed while things are on screen: whatever is drawn from Strings is drawn again; what holds its text is told by the next tick.
+func _on_language() -> void:
+	minimap.poke()
+	_redraw(root)
+
+func _redraw(n: Node) -> void:
+	if n is CanvasItem:
+		n.queue_redraw()
+	for c in n.get_children():
+		_redraw(c)
 
 ## Journal (J: the field journal, ui/journal_view.gd) or family tree (T: the real tree opens itself; the stub is the fallback).
 func open_view(kind: String) -> void:
@@ -642,7 +682,17 @@ func _press(i: int, animate := false) -> void:
 	ui_click.emit()
 	ability_pressed.emit(i, abilities[i])
 
+## Who owns Esc, first match wins (docs/briefs/alpha-shell.md): a cinematic, the hatch or the end of the lineage (they hide this HUD) > the creator (it takes the key
+## before it gets here) > the death fog (stage_ui.gd skips it) > end card > controls picture > journal, tree > pause screen > loadout > song > armed verb, ring,
+## selection > opens the pause screen. In the pointer fight a lock or a selection is no mode to leave: Esc pauses at once.
 func _unhandled_input(e: InputEvent) -> void:
+	if (not visible or dying) and e.is_action_pressed("pause_menu"):
+		get_viewport().set_input_as_handled()
+		return
+	if controls.open:
+		if controls.handle_input(e):
+			get_viewport().set_input_as_handled()
+		return
 	if end_card.open:
 		if end_card.handle_input(e):
 			get_viewport().set_input_as_handled()
@@ -662,7 +712,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if paused:
-		if menu.handle_input(e):
+		if menu.handle_input(e) if menu.open else pause_screen.handle_input(e):
 			get_viewport().set_input_as_handled()
 		return
 	if loadout_panel.visible_open:
@@ -679,11 +729,11 @@ func _unhandled_input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()       # song mode: Tab, Esc and the lanes 1-5 are the duel's before anything else
 		return
 	if e.is_action_pressed("pause_menu"):
-		if verb_bar.armed != Modes.NONE or marker.locked_id >= 0:
+		if verb_bar.armed != Modes.NONE or (marker.locked_id >= 0 and not pointer_calm):
 			verb_cancelled.emit()      # Esc drops the armed verb and the locked target first
 		elif ring.visible:
 			ring.close()               # Esc closes the ring first (the selection stays)
-		elif not selected.is_empty():
+		elif not selected.is_empty() and not pointer_calm:
 			clear_selection()          # then deselects; a third Esc opens the menu
 		else:
 			set_paused(true)

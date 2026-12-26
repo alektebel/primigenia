@@ -92,7 +92,7 @@ def timing_checks(rep, ref):
     return out
 
 
-def moment_checks(name, m, rep, ref, d):
+def moment_checks(name, m, rep, ref, d, start_h=None):
     R = ref["moments"][ref["ours_to_ref"][name]]
     tol = ref["tolerances"]
     out = []
@@ -105,7 +105,13 @@ def moment_checks(name, m, rep, ref, d):
         cy = round((bb[1] + bb[3]) / 2 / size[1], 3)
     g = "framing"
     t = tol["height_frac"]
-    out.append(check(name + ".height_frac", g, h, R["height_frac"], h is not None and h >= t["floor"] and abs(h - R["height_frac"]) <= t["tol"]))
+    want, note = R["height_frac"], ""
+    if name == "final":                    # A260.11: the camera stays where it is after a drop, so our body ends as tall as it began
+        want, note = start_h, "ours at the start: the camera holds (A260.11); the reference backs off to %s" % R["height_frac"]
+    out.append(check(name + ".height_frac", g, h, want, None not in (h, want) and h >= t["floor"] and abs(h - want) <= t["tol"], note))
+    if name == "final":
+        d0, d1 = rep["moments"]["start"].get("dist"), m.get("dist")
+        out.append(check(name + ".camera_dist", "camera", d1, d0, None not in (d0, d1) and abs(d1 - d0) <= .02, "metres; nothing in the replay turns the wheel over the floor"))
     t = tol["cx"]
     out.append(check(name + ".cx", g, cx, R["cx"], cx is not None and abs(cx - R["cx"]) <= t["tol"]))
     t = tol["cy"]
@@ -155,7 +161,7 @@ def main():
     rep = json.load(open(os.path.join(d, "replay.json")))
     checks = []
     for n in MOMENTS:
-        checks += moment_checks(n, rep["moments"][n], rep, ref, d)
+        checks += moment_checks(n, rep["moments"][n], rep, ref, d, next((c["value"] for c in checks if c["id"] == "start.height_frac"), None))
     checks += timing_checks(rep, ref)
     seen = {e["name"] for e in rep["events"]}
     good = first(rep["events"], "handle_shown", pred=lambda e: e["data"].get("kind") in GOOD_HANDLE_KINDS)

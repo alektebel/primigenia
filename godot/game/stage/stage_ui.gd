@@ -23,6 +23,7 @@ const Glyphs := preload("res://ui/glyphs.gd")
 const Style := preload("res://ui/style.gd")
 const Pointer := preload("res://game/player/pointer.gd")
 const Profile := preload("res://game/stage/profile.gd")
+const EditorFade := preload("res://game/stage/editor_fade.gd")
 const SongDuel := preload("res://ui/song_duel.gd")
 const Reach := preload("res://game/stage/social_reach.gd")
 const PointerFight := preload("res://game/player/pointer_fight.gd")
@@ -172,6 +173,7 @@ func setup(island_node: Node3D, name_text: String) -> void:
 	ui.gift_pressed.connect(give_gift)
 	ui.gift_cycle_pressed.connect(cycle_gift)
 	ui.pause_toggled.connect(_on_pause)
+	ui.quit_requested.connect(Game.quit_game)
 	ui.journal.source = _journal_model
 	ui.journal.opened.connect(_on_journal_toggled.bind(true))
 	ui.journal.closed.connect(_on_journal_toggled.bind(false))
@@ -271,6 +273,7 @@ func _pointer_tick(state: Dictionary) -> void:
 				var e: Dictionary = state.entities[wid]
 				audio.pointer_cue("windup_tick", Vector3(e.x, Game.ground(e.x, e.z), e.z))
 	_winding = winding
+	_watch_dodge(state, fighters)
 	# the card of this fight
 	if fight and not _card_on:
 		_card_on = true
@@ -288,6 +291,38 @@ func _pointer_tick(state: Dictionary) -> void:
 		if dashing and not _card_dash_prev:
 			_card.dashes += 1
 		_card_dash_prev = dashing
+
+## A265.1: the player has dodged once when a warned bite aimed at them struck nothing and they dashed after the warning began. Then the picture of the control never shows again.
+var _warn_at := {}                    # foe world id -> {dashed, hit} of the warned bite that is running
+func _watch_dodge(state: Dictionary, fighters: Array) -> void:
+	if bool(Game.settings.get("dodge_known", false)):
+		return
+	var dashing := bool(_player_fighter(state).get("dashing", false))
+	var hurt := {}
+	for ev in state.get("combat", {}).get("events", []):
+		if int(ev.type) == 1 and int(ev.b) == 0 and int(ev.a) >= 0 and int(ev.a) < fighters.size():
+			hurt[int(fighters[int(ev.a)].world_id)] = true
+	var live := {}
+	for f in fighters:
+		var wid := int(f.world_id)
+		if PointerFeel.warns_player(f, _moves) and not _warn_at.has(wid):
+			_warn_at[wid] = {"dashed": false, "hit": false}
+		if not _warn_at.has(wid):
+			continue
+		live[wid] = true
+		var w: Dictionary = _warn_at[wid]
+		w.dashed = w.dashed or dashing
+		w.hit = w.hit or hurt.has(wid)
+		if int(f.get("phase", 0)) in [1, 2] and int(f.get("move", -1)) >= 0 and bool(f.get("alive", true)):
+			continue
+		_warn_at.erase(wid)
+		if w.dashed and not w.hit and bool(f.get("alive", true)) and (int(f.get("phase", 0)) == 3 or int(f.get("open_ticks", 0)) > 0):      # it struck: it recovers, or staggers open
+			Game.settings["dodge_known"] = true
+			Game.save_settings()
+			return
+	for wid in _warn_at.keys():
+		if not live.has(wid):
+			_warn_at.erase(wid)
 
 ## The player's bite damage: the move table's bite scaled by the mouth level of the player's profile (pointer_feel.gd LEVEL_DAMAGE).
 func _player_bite() -> float:
@@ -362,19 +397,13 @@ func _is_friend(state: Dictionary, id: int) -> bool:
 			return true
 	return false
 
-const OPEN_SAYS := 3                 # STARTING VALUE: times a game the word "OPEN" is written
-var _open_said := 0
-
-## Events 42 (a foe opened) and 43 (a foe gave up the chase): a pop over the foe and a sound. The gold ring itself is pointer_fx.gd, from open_ticks.
+## Events 42 (a foe opened: our two-note chime; its stagger and the gold ring of pointer_fx.gd say the rest, A265.1) and 43 (a foe gave up the chase: a pop and a sound).
 func _pointer_social(ev: Dictionary) -> void:
 	var at := Vector3(float(ev.x), Game.ground(float(ev.x), float(ev.z)), float(ev.z))
 	var h = island.hosts.get(int(ev.by))
 	var top := (float(h.height()) if h != null else 1.2) * 1.15 + 0.5
 	var audio = get_tree().root.get_node_or_null("Audio")
 	if int(ev.type) == EV_OPENED:
-		if _open_said < OPEN_SAYS:           # the word teaches what the gold ring and the chime mean; after that they say it alone
-			_open_said += 1
-			ui.show_pop(at + Vector3(0, top, 0), Strings.t("pointer_open"), PointerFeel.OPEN_GOLD, 1.5)
 		if audio != null:
 			audio.pointer_cue("open", at)
 	else:
@@ -423,13 +452,11 @@ func strength_of(id: int) -> String:
 			side_dps += PointerFeel.profile_dps(csp.get("profile", {}), _moves, PointerFeel.PLAYER_BITE_S)
 	return PointerFeel.strength_word(PointerFeel.strength_ratio(float(e.hp), foe_dps, others, side_hp, side_dps))
 
-## The label the cursor shows over a foe: its name and the strength word before a fight, or OPEN while it is open.
+## The label the cursor shows over a foe: its name and the strength word before a fight.
 func foe_hover_label(id: int) -> String:
 	var nm := str(info_for(id).name)
 	if in_fight():
-		return ""      # A238: in a fight the name is on the info card and the target marker is only a mark; the gold ring says OPEN
-	if int(_open_now.get(id, 0)) > 0:
-		return "%s · %s" % [nm, Strings.t("pointer_open")]
+		return ""      # A238: in a fight the name is on the info card and the target marker is only a mark
 	return "%s · %s" % [nm, Strings.t("pointer_strength_" + strength_of(id))]
 
 ## The creature a left press goes to: a living, hostile (or already fighting) one under the mouse. Anything else (a calm creature, a plant, the ground) is -1:
@@ -443,7 +470,37 @@ func pointer_pick_foe(mouse: Vector2) -> int:
 	# only the cursor over the foe's body (its drawn radius plus POINTER_PICK_MARGIN m) attacks; anything else is a ground click (no generous screen-space radius)
 	var picked := Pointer.pick_entity(cam.project_ray_origin(mouse), cam.project_ray_normal(mouse), stage.cur.entities, Callable(Game, "visual_ground"), POINTER_PICK_MARGIN)
 	var id := int(picked.get("id", -1)) if not picked.is_empty() else -1
-	return id if is_foe(id) else _near_foe(mouse)
+	if is_foe(id):
+		return id
+	id = _near_foe(mouse)
+	return id if id > 0 else _long_foe(mouse, float(picked.get("t", INF)))      # a calm animal behind it does not take the click
+
+## A click no circle took, on the drawn body of a foe all the same: a guard at 0.80 and the leader at 0.90 (island.gd RAIDER_SCALE) are longer than their circle, and a click on the
+## tail or the head was a walk (21 of 132 on a guard; thief_look_test).
+const LONG_MARGIN := 0.12            # m round the drawn body, its tail's club and its spikes as they are posed now: STARTING VALUE (it was 0.35 round the middle of the body at rest; guard_click_test)
+func _long_foe(mouse: Vector2, before := INF) -> int:
+	var cam: Camera3D = Game.camera
+	var from := cam.project_ray_origin(mouse)
+	var ray := cam.project_ray_normal(mouse)
+	var ground = Pointer.march(from, ray, Callable(Game, "visual_ground"))
+	var best := -1
+	var best_t := INF if ground == null else from.distance_to(ground) + 0.5
+	best_t = minf(best_t, before)
+	for i in range(1, stage.cur.entities.size()):
+		var host = island.hosts.get(i)
+		if host == null or not is_foe(i):
+			continue
+		var off: Vector3 = host.global_position - from
+		var along := off.dot(ray)
+		if along < 0.0 or along > 60.0 or off.length_squared() - along * along > 9.0:
+			continue
+		for s: Vector4 in host.whole_body():
+			var c := Vector3(s.x, s.y, s.z) - from
+			var t := c.dot(ray)
+			if t > 0.0 and t < best_t and c.length_squared() - t * t < (s.w + LONG_MARGIN) * (s.w + LONG_MARGIN):
+				best = i
+				best_t = t
+	return best
 
 ## review-feel F1: the foe you are after (in the fight, out for the egg, or selected) is also hit through your own animals standing in front of it, and never has less than
 ## FOE_PICK_MIN around its middle on screen: a near miss must not become a walk. Every other hostile keeps its exact body (pointer-3b: ground clicks near them are walks).
@@ -1180,7 +1237,7 @@ func _verb_hover() -> void:
 		var foe := pointer_pick_foe(get_viewport().get_mouse_position())
 		if foe > 0:
 			hover_id = foe
-			ui.marker.set_hover(foe, Modes.ATTACK, foe_hover_label(foe))      # pointer-5: the strength word, or OPEN
+			ui.marker.set_hover(foe, Modes.ATTACK, foe_hover_label(foe))      # pointer-5: the strength word
 			Input.set_default_cursor_shape(Input.CURSOR_CROSS)
 			return
 	if verb != Modes.NONE and not Game.movement_blocked() and not ui.paused:
@@ -1602,6 +1659,21 @@ func _fight_selection(state: Dictionary) -> void:
 
 var _slip_hint_shown := false
 
+## A game was loaded: what it tells is old news. A fall the player is still lying in is shown again.
+func reloaded() -> void:
+	var st: Dictionary = stage.cur
+	last_outcome = int(st.outcome)
+	_recipe_state = str(st.get("recipes", {}).get("bone_spines", {}).get("state", "unknown"))
+	_eggs_alive = int(st.get("parts", {}).get("eggs", 0))
+	if _dying:
+		_dying = false
+		ui.end_death()
+	if int(st.get("respawn_ticks", 0)) > 0:
+		ui.begin_death(_eggs_alive, false)
+		_death_clock = 0.0
+		_dying = true
+		_death_gate.begin()
+
 func _on_tick(state: Dictionary) -> void:
 	_update_interact(state)
 	if pack_slots != null:
@@ -1769,6 +1841,12 @@ func _on_pause(paused: bool) -> void:
 		pf.cancel()                       # a held bite charge is released, never left holding the core's auto-bite
 		island.pointer_restore()          # and the kill slow motion never outlives the pause
 	stage.process_mode = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
+	# the whole island stands still, not only the C world: bodies, camera, song, clouds, this node. The HUD (and the tree, lineage_controller.gd) goes on.
+	ui.process_mode = Node.PROCESS_MODE_ALWAYS
+	island.process_mode = Node.PROCESS_MODE_DISABLED if paused else Node.PROCESS_MODE_INHERIT
+	Game.paused_ui = paused
+	Game.modal_open = paused or Game.modal_open
+	pack_slots.visible = pack_slots.visible and not paused
 
 # --- per frame ------------------------------------------------------------------
 
@@ -2081,8 +2159,9 @@ func _social_event(ev: Dictionary, state: Dictionary) -> void:
 		return
 	duel.on_event(ev)
 	if int(ev.type) == 34 and int(ev.move) == 0:      # CP_STAGE_EV_NEST: a bite landed on a mound (value = its hp now)
-		_mound_next = int(state.tick) + NEST_BITE_TICKS
-		island.on_nest_bite(int(ev.target))
+		if int(ev.by) == 0:
+			_mound_next = int(state.tick) + NEST_BITE_TICKS
+		island.on_nest_bite(int(ev.target), int(ev.by))
 		return
 	if int(ev.type) == 39:      # CP_STAGE_EV_SONG: the duel's own
 		return
@@ -2249,9 +2328,12 @@ func open_nest_editor() -> void:
 		_refuse(-13)
 		return
 	ui.nest_prompt.new_parts.clear()
+	EditorFade.play(island)              # A260: the valley fades into the editor, which already answers
 	var editor = preload("res://studio/ui/studio.gd").new()
 	editor.nest_world = stage.world
 	editor.nest_genome = island._genome
+	if not stage.world.get_setup().get("family", []).is_empty():      # the alpha's world, the one whose body the shape survey measured
+		editor.nest_line = island._line_genome
 	stage.paused = true
 	var camera_before: Dictionary = island.camera_state()   # the camera comes back exactly as it was (play-1128 note 3bcd24)
 	island.editor_open = true
@@ -2264,32 +2346,39 @@ func open_nest_editor() -> void:
 	_open_on_reward(editor)
 	Game.loop_event.emit("editor_open", {"dna": int(stage.cur.get("social", {}).get("dna_balance", 0))})
 	layer.tree_exited.connect(func() -> void:
-		nest_editor = null
-		island.editor_open = false
-		island.restore_camera(camera_before)
+		if nest_editor == editor:             # closed and opened again within one frame: the newer editor keeps the screen
+			nest_editor = null
+			island.editor_open = false
+			island.restore_camera(camera_before)
 		Game.loop_event.emit("editor_close", {"dna": int(Game.stage.cur.get("social", {}).get("dna_balance", 0)) if Game.stage != null else -1}))
-	var reload := func(genome: Dictionary) -> void:
+	var reload := func(genome: Dictionary, evolved_now := false) -> void:
+		EditorFade.play(island)              # A260: the editor fades into what comes next
+		var old: Dictionary = island._genome
 		stage.paused = false                 # the scenario records the time state: save it running
 		var built = preload("res://devtools/scenario.gd").build(stage, island.scenario_ctx(), "save", "nest edit", "", false)
 		built.json.genome = genome
+		if evolved_now:
+			built.json.family_genome = genome      # the siblings take the new shape only now, not on "Hecho" (A263.6)
 		built.json.camera = camera_before
 		layer.queue_free()
 		var changed: bool = JSON.stringify(genome) != JSON.stringify(island._genome)
 		island.load_scenario({"dict": built.json, "state": built.state, "recipe": ""})
 		stage.paused = false                 # a loaded scenario starts paused; the nest edit resumes play
+		island.autosave.soon()
 		if changed:
-			play_hatch()
+			hand_over_new_body(old, evolved_now)
 	editor.exit_requested.connect(func() -> void:
 		if not editor.applied_genome.is_empty():
 			reload.call(editor.applied_genome)       # free repaint/rearrange kept on leaving
 			return
+		EditorFade.play(island)
 		stage.restore_from(stage.world.snapshot())
 		stage.paused = false
 		layer.queue_free())
 	editor.nest_confirmed.connect(func(genome: Dictionary) -> void:
 		if island.first_steps != null:
 			island.first_steps.evolved()
-		reload.call(genome))
+		reload.call(genome, true))
 
 ## review-feel F3: when the task in front is "grow", the editor opens on the spines it is about, not on the mouths.
 func _open_on_reward(editor) -> void:
@@ -2298,10 +2387,19 @@ func _open_on_reward(editor) -> void:
 		return
 	editor.show_part("pua")
 
+## THE HAND-OVER from the editor to the world with a new body on it: whatever shows the reward starts here, and only here.
+## `old` is the body left behind, `evolved_now` true after Evolve (false: a free repaint kept on leaving). The first evolution
+## has its cinematic in the place of the hatch (cine_director.gd evolve).
+func hand_over_new_body(old: Dictionary, evolved_now: bool) -> void:
+	if evolved_now and island.cine != null and island.cine.evolve(old):
+		return
+	play_hatch(hatch_force, old)
+
 ## A73: the new body hatches from an egg at the nest. Purely visual: the C change is already done; the sim waits (stage.paused) while
 ## it plays and resumes when it ends or is skipped. Headless runs skip it unless `force`.
 var hatch: Node3D
-func play_hatch(force := false) -> void:
+var hatch_force := false              # tests: a headless run plays the hatch too
+func play_hatch(force := false, old := {}) -> void:
 	if hatch != null and is_instance_valid(hatch):
 		return
 	hatch = preload("res://game/stage/hatch_sequence.gd").new()
@@ -2311,6 +2409,7 @@ func play_hatch(force := false) -> void:
 		ui.visible = was_visible
 		stage.paused = false
 		hatch = null)
+	hatch.reward_types = hatch.new_parts(old, island._genome)
 	hatch.start(island, force)
 	if hatch != null and not hatch.done:
 		ui.visible = false               # a clean frame: no game HUD while the egg hatches (the dev time-control tag, dev builds only, stays)
@@ -2321,6 +2420,8 @@ func _lineage_ended() -> void:
 	if _lineage_end != null:
 		return
 	stage.paused = true
+	if island.autosave != null and island.autosave.on:
+		preload("res://game/stage/save_slot.gd").back_to_safe()
 	ui.visible = false               # the end is read alone
 	_lineage_end = CanvasLayer.new()
 	_lineage_end.layer = 40

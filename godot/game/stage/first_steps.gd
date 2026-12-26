@@ -142,6 +142,7 @@ func _stop(all_hints: bool) -> void:
 func replay() -> void:
 	Game.settings["first_steps"] = true
 	Game.settings["first_steps_done"] = ""
+	Game.settings["dodge_known"] = false
 	Game.save_settings()
 	_begin(true)
 

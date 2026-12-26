@@ -357,6 +357,8 @@ static int punish(const CpCombatWorld *w, int self, int foe, CpCombatAction *out
 static int greedy(CpBot *b, const CpCombatWorld *w, int self, int foe, CpCombatAction *out)
 {
     int m = best_attack(w, self, foe,b->kind==BOT_COUNTER_NAIVE);
+    if (w->c[self].fo_on && cp_combat_is_scout_profile(&w->c[self].prof))   /* A265.1: the thief only bites, so its warning is always the same one */
+        m = bot_available(&w->c[self], CB_BITE) && w->c[self].stamina >= cp_combat_move_stamina(&w->c[self].prof, CB_BITE) ? CB_BITE : -1;
     if (w->c[self].fo_on) return fo_engage(b, w, self, foe, m < 0 ? m : fo_step_in(w, self, foe, m), out);   /* A164: stalk, then attack; the face-off layer decides where the body is */
     if (m < 0) {                                  /* nothing affordable or useful: rest, closing in */
         out->verb = CB_V_APPROACH; out->target = (int8_t)foe; out->move = 0; out->dir = 0;

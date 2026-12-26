@@ -12,6 +12,8 @@ static func bites(doc: Dictionary) -> bool:
 static func watch(model) -> void:
 	if not bites(model.doc):
 		return
+	var held: WeakRef = weakref(model)       # the model holds this connection: a lambda that held the model would keep it for ever (0.2 MB each time the creator opens)
 	model.changed.connect(func(live: bool) -> void:
-		if not live and not bites(model.doc):
-			model.undo())
+		var m = held.get_ref()
+		if m != null and not live and not bites(m.doc):
+			m.undo())

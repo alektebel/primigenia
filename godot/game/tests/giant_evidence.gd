@@ -20,6 +20,7 @@ func _run() -> void:
 	RenderingServer.render_loop_enabled = false
 	change_scene_to_file("res://game/main.tscn")
 	await until(func(): return _scene_is("main_menu.gd"), 3000)
+	game.autosave_allowed = false            # the opening does not start by itself here
 	current_scene.play_button.pressed.emit()
 	await until_ms(func(): return _scene_is("island.gd"), 240000)
 	island = current_scene

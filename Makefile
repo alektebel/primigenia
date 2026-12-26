@@ -492,6 +492,8 @@ godot-studio-test: godot
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_spine_v.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_picking_order.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_budget.gd
+	nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_live_drag.gd
+	nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://studio/tests/test_thumbs.gd
 	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/bar_names_test.gd
 	node godot/studio/tests/node_check.js
 # Creator direct manipulation (wheel scale, joints, spine arrows, actuator ring), real view, real input path.
@@ -593,6 +595,20 @@ godot-verb-target-evidence: godot
 godot-nest-edit-test: godot
 	nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/nest_edit_test.gd
 	nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/editor_eye_test.gd
+.PHONY: godot-creator-solid-test
+godot-creator-solid-test: godot
+	nice -n 10 timeout 1200 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/creator_solid_test.gd
+	nice -n 10 timeout 7200 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/editor_fuzz.gd -- seeds=1-20 steps=300 noshrink
+# How far the body handles go in the alpha (A261): 2,000 random gestures, the stops, parts that stay on their spot, the legs' length, old bodies.
+.PHONY: godot-creator-limits-test
+godot-creator-limits-test: godot
+	nice -n 10 timeout 1800 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/creator_limits_test.gd
+# The hand, the camera, the way in and out, with a real pointer in the real valley (A260).
+.PHONY: godot-creator-hand-test
+godot-creator-hand-test: godot
+	nice -n 10 timeout 1200 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/test_hand.gd
+	nice -n 10 timeout 600 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/test_camera_keep.gd
+	nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/test_editor_fade.gd
 .PHONY: godot-nest-family-test godot-nest-family-evidence
 godot-nest-family-test: godot
 	nice -n 10 timeout 900 $(GODOT) --headless --fixed-fps 60 --path godot --script res://game/tests/nest_family_test.gd
@@ -1078,8 +1094,8 @@ first-quest-test: $(BUILD)/first_quest_test
 .PHONY: godot-first-quest-e2e godot-first-quest-evidence
 # Runs the chain twice from the same seed and compares the final tick and world hash: the bot and the world are deterministic.
 # The replay starts from scenarios/creature/after_first_loop: whoever re-saves that scenario re-records this line in the same commit.
-# INTERIM (alpha candidate 5, the opening rules of A263 and A265.3): it is recorded again after the combat pass (A265) and the creator merge.
-FIRST_QUEST_GOLDEN := tick=4152 hash=d8ed229c5fdfc50f
+# INTERIM (second combat merge, A277; before it 3431 b26a2921e0b2df2c): it is recorded again at the end of package 8.
+FIRST_QUEST_GOLDEN := tick=3136 hash=1a1596cce38fdeb5
 godot-first-quest-e2e: godot
 	nice -n 10 timeout 1500 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_quest_e2e.gd -- $(E2E_ARGS) | tee $(BUILD)/e2e_run1.txt
 	nice -n 10 timeout 1500 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_quest_e2e.gd -- $(E2E_ARGS) > $(BUILD)/e2e_run2.txt
@@ -1214,6 +1230,22 @@ godot-first-steps-test: godot
 	    $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/first_steps_test.gd -- $$run || failed=1; \
 	done; test $$failed -eq 0
 
+# The prologue's cinematics (docs/briefs/cinematics.md): the goals bot plays with them off and its inputs are kept; the same inputs with them on (played, skipped) and
+# with the setting off must give the same world, tick for tick.
+.PHONY: godot-cine-test
+godot-cine-test: godot
+	@mkdir -p $(BUILD)/cine; failed=0; for s in 1 7 42; do for m in record play skip off; do \
+	  XDG_DATA_HOME=$(abspath $(BUILD))/cine-user XDG_CONFIG_HOME=$(abspath $(BUILD))/cine-user nice -n 10 timeout 1500 \
+	    $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/cine_test.gd -- seed=$$s mode=$$m log=$(abspath $(BUILD))/cine/log$$s.bin || failed=1; \
+	done; done; \
+	XDG_DATA_HOME=$(abspath $(BUILD))/cine-user XDG_CONFIG_HOME=$(abspath $(BUILD))/cine-user nice -n 10 timeout 1500 \
+	  $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/cine_test.gd -- seed=42 mode=play hook=70 log=$(abspath $(BUILD))/cine/log42.bin || failed=1; \
+	XDG_DATA_HOME=$(abspath $(BUILD))/cine-user XDG_CONFIG_HOME=$(abspath $(BUILD))/cine-user nice -n 10 timeout 1500 \
+	  $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/cine_test.gd -- seed=1 mode=play overlook=75 log=$(abspath $(BUILD))/cine/log1.bin || failed=1; \
+	for m in play esc; do XDG_DATA_HOME=$(abspath $(BUILD))/cine-user XDG_CONFIG_HOME=$(abspath $(BUILD))/cine-user nice -n 10 timeout 3000 \
+	  $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/cine_play_test.gd -- seed=1 mode=$$m || failed=1; done; \
+	test $$failed -eq 0
+
 # FL6a: sim-grid closure (open and sealed slot), marks, sight and starter routes.
 .PHONY: godot-first-loop-valley-check
 godot-first-loop-valley-check: godot
@@ -1253,12 +1285,26 @@ giant-test: $(BUILD)/giant_test
 test: giant-test
 
 # review-rules: the prologue rules changed after the hostile playability review, and the review's own reproductions with a bound on each
+.PHONY: combat-pass-test
+$(BUILD)/combat_pass_test: tests/test_combat_pass.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+combat-pass-test: $(BUILD)/combat_pass_test
+	nice -n 10 ./$(BUILD)/combat_pass_test
+test: combat-pass-test
 .PHONY: review-rules-test
 $(BUILD)/review_rules_test: tests/test_review_rules.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 review-rules-test: $(BUILD)/review_rules_test
 	nice -n 10 ./$(BUILD)/review_rules_test
 test: review-rules-test
+
+# creator-limits (A261.3): a reshaped body is looks only in the prologue's family
+.PHONY: shape-looks-test
+$(BUILD)/shape_looks_test: tests/test_shape_looks.c $(HDRS) $(BUILD)/libcpore.a
+	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+shape-looks-test: $(BUILD)/shape_looks_test
+	nice -n 10 ./$(BUILD)/shape_looks_test
+test: shape-looks-test
 
 # AL-5: owner RTX run (default 10 seconds per spot + 2 seconds settling).
 # Agent smoke: LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a make bench BENCH_SECONDS=0.5 BENCH_WARMUP=0.2 BENCH_GODOT_ARGS='--rendering-driver opengl3 --resolution 640x360'
@@ -1350,6 +1396,16 @@ $(BUILD)/prologue_tie: tests/test_prologue_tie.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
 $(BUILD)/editor_tie: tests/test_editor_tie.c $(HDRS) $(BUILD)/libcpore.a
 	$(CC) $(CFLAGS) $< $(BUILD)/libcpore.a -o $@ $(LDLIBS)
+# Save, kill, resume (docs/briefs/save-resume.md). One game at a time; SAVE_RESUME_JOBS=2 for two. The trip takes hours on a loaded machine.
+.PHONY: godot-save-slot-test godot-save-resume-test godot-save-resume-trip
+godot-save-slot-test: godot
+	mkdir -p $(BUILD)/xdg $(BUILD)/xdgc
+	XDG_DATA_HOME=$(CURDIR)/$(BUILD)/xdg XDG_CONFIG_HOME=$(CURDIR)/$(BUILD)/xdgc nice -n 10 timeout 300 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/save_slot_test.gd
+	python3 tools/save_resume/run.py hammer
+godot-save-resume-test: godot
+	python3 tools/save_resume/run.py cases
+godot-save-resume-trip: godot
+	python3 tools/save_resume/run.py trip
 .PHONY: godot-save-fixes-test
 godot-save-fixes-test: godot
 	mkdir -p $(BUILD)/xdg $(BUILD)/xdgc
@@ -1433,3 +1489,10 @@ godot-props-ground-test: godot
 	  XDG_DATA_HOME=$(abspath $(BUILD))/props-ground-user XDG_CONFIG_HOME=$(abspath $(BUILD))/props-ground-user nice -n 10 timeout 900 \
 	    $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/props_ground_test.gd -- seed=$$s || failed=1; \
 	done; test $$failed -eq 0
+
+# A266 alpha shell (docs/briefs/alpha-shell.md): the pause screen and the picture of the controls; which tier a machine gets, the frame guard and the bench's numbers.
+.PHONY: godot-pause-test godot-quality-test
+godot-pause-test: godot
+	nice -n 10 timeout 900 $(GODOT) --headless --audio-driver Dummy --fixed-fps 60 --path godot --script res://game/tests/pause_test.gd
+godot-quality-test: godot
+	nice -n 10 timeout 120 $(GODOT) --headless --audio-driver Dummy --path godot --script res://game/tests/quality_test.gd

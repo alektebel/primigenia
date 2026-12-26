@@ -33,6 +33,13 @@ func _ready() -> void:
 	if "--ship-check" in CliArgs.user_args():
 		get_tree().quit(ShipCheck.run())
 		return
+	# `--bench` (with or without "--" before it): 60 s of fixed views and a report (game/bench.gd)
+	if preload("res://game/bench.gd").asked() != "":
+		Game.bench = preload("res://game/bench.gd").new()
+		get_tree().root.add_child.call_deferred(Game.bench)
+		Game.autosave_allowed = false        # it plays a new game of its own: the tester's save stays in its slot
+		Game.enter_island()
+		return
 	# `--cell` after "--": straight into the cell stage, no terrain (tests and evidence).
 	if "--cell" in CliArgs.user_args():
 		Game.goto_cell.call_deferred()
@@ -47,6 +54,7 @@ func _ready() -> void:
 		if a == "--arena=pointer" or a.begins_with("--arena=pointer:"):
 			Game.pointer_mode = true
 			Game.pointer_arena = true
+			Game.autosave_allowed = false
 			var arena := StageSetup.parse_arena(a)
 			Game.pointer_arena_foes = int(arena.foes)
 			Game.pointer_arena_friends = int(arena.friends)
@@ -104,4 +112,5 @@ func _ready() -> void:
 	if not _skips_menu():
 		Game.goto_menu.call_deferred()
 		return
+	Game.autosave_allowed = false
 	Game.enter_island()       # the terrain cache or generation and the island build, under the one loading screen

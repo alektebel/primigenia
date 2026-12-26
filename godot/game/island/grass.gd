@@ -14,7 +14,9 @@ const RINGS := [[12.0, 0.36], [28.0, 0.26], [64.0, 0.22], [150.0, 0.16]]
 const CLUMP := 5                 # blades per tuft
 const CLUMP_R := [0.13, 0.22, 0.5, 1.1]
 ## Blades per tier (light, medium, high), times the `grass` setting (252 000). STARTING VALUES, soak_render.gd.
-const TIER_BLADES := [0.75, 1.0, 1.8]
+const TIER_BLADES := [0.5, 1.0, 1.8]
+## The light tier has fewer, wider blades: the same ground covered with two thirds of the vertices it had (alpha-shell, A266.6; was 0.75 at width 1). STARTING VALUE.
+const LIGHT_WIDE := 1.4
 ## Height of a blade in metres: H_LO..H_HI by tuft, times the slow swell of the meadow (0.8..1.15). The rule (docs/briefs/valley-look.md): beside a creature the grass
 ## lies down to BY_CREATURE of its height, so no blade there passes 0.6 of the starter's belly. Same numbers in grass.gdshader (test_grass.gd compares).
 const H_LO := 0.20
@@ -101,6 +103,7 @@ func build(data, total: int) -> void:
 	multimesh = mm
 	material = ShaderMaterial.new()
 	material.shader = WorldLight.shader_for(GRASS_SHADER, tier)
+	material.set_shader_parameter("wide", LIGHT_WIDE if tier <= 1 else 1.0)
 	material.set_shader_parameter("height_tex", data.height_tex)
 	material.set_shader_parameter("level_tex", data.level_tex)
 	material.set_shader_parameter("surface_tex", data.surface_tex)

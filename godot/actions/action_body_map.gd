@@ -225,7 +225,7 @@ func _caps(c, desc: Dictionary, morph, legged: bool) -> void:
 				return true
 		return false
 	var hooks := {}
-	for e in c.parts:
+	for e in c.parts + c.native:
 		for k in e.hooks:
 			hooks[k] = true
 	if hooks.has("jaw"): caps.append("jaw")

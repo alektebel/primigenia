@@ -127,6 +127,11 @@ func _ready() -> void:
 		meta_overlay.name = "MetaOverlay"
 		add_child(meta_overlay)
 		NoteCommands.register(console.registry, flag)
+		console.registry.register("menu", "", "the old pause menu, with every setting (Esc opens the short one)", func(_a):
+			if Game.stage == null or get_tree().current_scene.get("stage_ui") == null:
+				return console.registry.fail("no island is running")
+			get_tree().current_scene.stage_ui.ui.open_full_menu()
+			return console.registry.ok("the old menu is open"))
 		questions = QuestionCard.new()
 		questions.name = "Questions"
 		add_child(questions)

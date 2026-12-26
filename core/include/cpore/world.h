@@ -176,6 +176,16 @@ enum { CP_SECRETS_SHARDS=1, CP_SECRETS_CAVE=2 };   /* setup.secrets bits; the ro
 #define CP_RAID_OPEN_SIDE_DEG 25.f /* this far from its mound's bearing towards the herd's, so it stands in the opening view and not behind the pack panel at its right edge */
 #define CP_RAID_CARRY_K .9f      /* STARTING VALUE. An egg in its mouth slows it: 2.6 m/s against 2.9 (the player runs 5.4, sprints 8.0). Caught by the bots of opening_chase_test.gd, 60 runs each on
                                     seeds 1/7/42: first-timer 82/58/77 %, used to games 100 %, practised 100 %. For a first-timer 1 gave 28 to 48 % and .85 gave 68 to 90 % (over the test's 85 on one seed) */
+#ifndef CP_RAID_THIEF_HP
+#define CP_RAID_THIEF_HP 120.f    /* STARTING VALUE (A265.1): the thief of the opening lasts long enough to warn, bite and be dodged (45, a scout's, fell in 3 s); the other scouts keep 45. combat_pass_test.gd part=thief */
+#endif
+/* A265.4: the fight in which the spines are felt. STARTING VALUES, checked by combat_pass_test.gd part=spines: it reaches the player 20 to 40 s after they first have control with spines */
+#define CP_SPINES_DELAY_T 170    /* it shows up this long after, */
+#define CP_SPINES_FROM_M 40.f    /* this far away, in front of a player on the move, */
+#define CP_SPINES_RUN_K 2.f      /* at twice its raiding run: the player goes 5.4 m/s, it raids at 2.9, */
+#define CP_SPINES_LOST_M 70.f    /* once more in front of them when they have left it this far behind, */
+#define CP_SPINES_BITE_M 2.6f    /* starts the fight from here, jaws first: the first bite is its own, */
+#define CP_SPINES_WAIT_T 600     /* and is given up 60 s after, so the end of the alpha never waits longer */
 #define CP_RAID_GRAB_M 3.f        /* a scout that carries an egg is only engaged from this near: from the 20 m of a bite order it stopped and turned, and there was no chase */
 #define CP_RAID_SORTIE_T 900     /* STARTING VALUE: a scout still on its sortie after this long is stuck and it ends; there and back is under 500 ticks (test_review_rules r1_ends prints it) */
 #define CP_RAID_OPEN_T 2401      /* the next raid's deadline at the opening: what it was after the first one set out at tick 1 */
@@ -201,7 +211,14 @@ enum { CP_SECRETS_SHARDS=1, CP_SECRETS_CAVE=2 };   /* setup.secrets bits; the ro
 #define CP_NEST_REACH 1.5f        /* metres beyond the body radius at which the player bites the mound (starting value) */
 #define CP_NEST_ORDER_R 40.f      /* a bite order is refused from farther than this (the player walks the last stretch) */
 #define CP_NEST_DEFEND_R 25.f     /* a living member within this of the player starts a fight at a bite (A158) */
+#define CP_NEST_CHASE_M 40.f      /* STARTING VALUE (owner, A277, 2026-12-25): a raider that defends a living mound gives up once it is this far from it, and walks home; it fights
+                                   * again when the player is back inside. Measured by the stress test (AL-23, fight_stress.gd fights=lead_away) and tests/test_combat_pass.c chase_line */
+#define CP_GAVE_UP 2              /* CpStageCreature.returning */
 #define CP_NEST_FLEE_DIST 250.f   /* survivors run this far from the nest, then they are gone */
+#ifndef CP_NEST_MATE_TICKS
+#define CP_PACK_RETURN_M 20.f    /* STARTING VALUE (A266.4): how far from the nest the pack is when the player hatches again: a run of about 3 s. test_combat_pass.c, combat_pass_test.gd part=death */
+#define CP_NEST_MATE_TICKS 24     /* A265.2: ticks between two bites of one pack mate on a mound the player is breaking. STARTING VALUE: combat_pass_test.gd part=mound (a pack of three breaks it in 15 to 25 s) */
+#endif
 #define CP_NEST_BITE_TICKS 40     /* ticks between bites on a mound (starting value: 25-35 bites, about 2 min of biting; the e2e checks it) */
 #define CP_NEST_FLEE_HIDE 400     /* ... or, this many ticks after the break, as soon as it is CP_NEST_FLEE_FAR from the player (out of sight) */
 #define CP_NEST_FLEE_FAR 60.f
@@ -243,7 +260,7 @@ typedef struct {
 typedef struct {
     float x,z,fx,fz,hp,stamina,speed,acceleration,turn_rate;
     float home_x,home_z,goal_x,goal_z;
-    int32_t species,dead,pivot,returning,roam_ticks;
+    int32_t species,dead,pivot,returning,roam_ticks;   /* returning: 1 walks home; CP_GAVE_UP: so does a raider that left its chase at CP_NEST_CHASE_M (A277) */
     CpCombatProfile profile;
     /* Steering (CP_STAGE_VERSION 3): yaw rate, legs (0 = 4) and the slide flag are state; grade is derived (not hashed). */
     float omega,grade;
@@ -747,12 +764,14 @@ uint64_t cp_stage_replay(const CpStageSetup *setup,const CpStageLogEntry *log,
  * raid_kind: raiders use the states below; grazers use 1 as pending help.
  * raider is the party bitmask; food_left/food_x/z hold the dropped egg.
  * raid_t is the next absolute deadline (first departure, then +2400). */
-enum { CP_RAID_WAIT, CP_RAID_HOME, CP_RAID_RETURN, CP_RAID_DONE, CP_RAID_GRAZER };
+enum { CP_RAID_WAIT, CP_RAID_HOME, CP_RAID_RETURN, CP_RAID_DONE, CP_RAID_GRAZER,
+       CP_RAID_SPINES /* A265.4: the mound is broken and the player has spines: one raider comes for them. raid_t = the tick it is given up; -1 once it is over */ };
 /* FL3 spawn profiles only: scout/guard/leader, measured by test_nest (200 seeds).
  * Exported to Godot's species metadata so tests and the game share the values. */
 enum { CP_RAIDER_SCOUT, CP_RAIDER_GUARD, CP_RAIDER_LEADER, CP_RAIDER_ROLES };
 CpCombatProfile cp_stage_raider_profile(int role);
 int cp_stage_raider_nest(const CpStageWorld *w,int index);
+int cp_stage_raid_spines(const CpStageWorld *w,int index);    /* A265.4: the raider that comes for the spined player */
 int cp_stage_raid_carries(const CpStageWorld *w,int index);   /* walking home with an egg */
 void cp_stage_raid_hit(CpStageWorld *w,int index);
 void cp_stage_raid_win(CpStageWorld *w);
@@ -794,6 +813,8 @@ void cp_stage_social_song_trust(CpStageWorld *w,int i,int judgement);   /* 1 Per
 int cp_stage_player_runs(const CpStageWorld *w);   /* the player is moving at a run or sprint (not a walk): what scares grazers and timid wild */
 float cp_stage_nest_reach(const CpStageWorld *w);              /* centre-to-centre distance at which the player bites */
 int cp_stage_nest_order(const CpStageWorld *w,const CpStageInput *a);   /* 0 or the error code of an ATTACK on a nest */
+int cp_stage_nest_in_hand(const CpStageWorld *w);              /* A265.2: the raider mound the player is breaking now (bitten once, the player near it and at it or fighting its guards), or -1 */
+void cp_stage_nest_mate_bite(CpStageWorld *w,int i,int k);     /* A265.2: wild creature i, a companion, bites nest k: event NEST with by = its id */
 int cp_stage_nest_bite(CpStageWorld *w,int k);                 /* -1 not ready yet, else the defender (wild index) that starts a fight, or -2 */
 void cp_stage_nest_step(CpStageWorld *w);
 uint64_t cp_stage_nest_hash(const CpStageWorld *w);
@@ -858,14 +879,15 @@ int cp_stage_social_parse(const char *text,CpStageInput *out,int *rc);   /* 1 = 
 int cp_stage_social_legal(const CpStageWorld *w,int verb);               /* the verb is worth listing in legal_verbs */
 /* --- debug ops (PLAN-devtools step 4): the only way the dev tools change the simulation --- */
 enum { CP_STAGE_DBG_TELEPORT=1, CP_STAGE_DBG_SPAWN, CP_STAGE_DBG_KILL, CP_STAGE_DBG_HEAL,
-       CP_STAGE_DBG_CLOCK, CP_STAGE_DBG_FLAGS, CP_STAGE_DBG_PARAM, CP_STAGE_DBG_GRANT };
+       CP_STAGE_DBG_CLOCK, CP_STAGE_DBG_FLAGS, CP_STAGE_DBG_PARAM, CP_STAGE_DBG_GRANT,
+       CP_STAGE_DBG_BARE /* the player's spines are looks again: the same fight with and without them (fight_stress.gd) */ };
 enum { CP_STAGE_FLAG_GOD=1, CP_STAGE_FLAG_AI_OFF=2, CP_STAGE_FLAG_INF_STAMINA=4, CP_STAGE_FLAG_JOIN_NOW=16 /* tests: companions join with no reaction delay */,
        CP_STAGE_FLAG_NO_FACEOFF=32 /* tests: a fight starts under the old rules (no lock-on, today's FLED edge rule); the face-off baseline of tests/test_faceoff.c */,
        CP_STAGE_FLAG_SONG_CALM=64 /* the loop lab: a Rondo in sight stays and faces the player (walker or not) until it is scared; stage_song.c */ };
 /* TELEPORT id x z | SPAWN a=species x z | KILL id | HEAL id x=hp z=stamina (negative = max) | CLOCK a=tick |
  * FLAGS a=mask (INF_STAMINA: at tick end the player's stamina, in a fight too, returns to its max and run_stamina to 1000; hp is never touched) | PARAM a=index into CP_STAGE_PARAMS v=value (clamped) |
  * GRANT a=part id (catalogue index) or -1 for every part: discovered and owned at level >= 1 (dev builds: a creature made in the creator
- * keeps all its parts, and the nest ownership checks accept them). id 0 = player, 1..n = wild. */
+ * keeps all its parts, and the nest ownership checks accept them); v=1: only discovered, still to be paid (tests of the nest's prices). id 0 = player, 1..n = wild. */
 typedef struct { int32_t op,id,a; float x,z,v; } CpStageDebug;
 typedef struct { uint32_t tick; CpStageDebug d; } CpStageDebugEntry;
 /* 0 on success, <0 and nothing changed otherwise (text: cp_stage_debug_error). Recomputes w->hash. */

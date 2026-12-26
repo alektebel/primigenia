@@ -150,13 +150,20 @@ func _point(u: float, th: float, k: float) -> Array:
 	var pos: Vector3 = fr[0] + fr[3] * (float(sec[0]) * (1.0 + k)) + fr[2] * (float(sec[1]) * (1.0 + k))
 	return [pos, sec[2], fr]
 
+## Ears that are filmed from near and turn far (the giant's look, stage/cine). Turned, the skirt under the skin comes out, and with the head's own normals, which lie flat to its
+## faces, the skin's bump comes to nothing and reads as a dark torn strip: here the skirt keeps the normals of its own faces. The narrower flare keeps the root off the eye.
+const NEAR := ["Coloso"]
+const NEAR_FLARE := .3     # of the root's half size (.62 for every other ear). STARTING VALUE, judged on the film
+var near := false
+
 ## Mound growth at u: a flare at the root (a square-root profile, so the wall meets the head tangentially), shrinking to inside the blade.
 func _mound_k(u: float) -> float:
-	return .62 * float(q.neck) * (1.0 - sqrt(clampf(u / .12, 0.0, 1.0)))
+	return (NEAR_FLARE if near else .62) * float(q.neck) * (1.0 - sqrt(clampf(u / .12, 0.0, 1.0)))
 
 func build(p: Dictionary, radius: float) -> Node3D:
 	var root := Node3D.new()
 	var look := Looks.look_for(p, str(mats.bio.get("name", "")))
+	near = str(mats.bio.get("name", "")) in NEAR
 	q = Looks.params(look)
 	D = 2.0 * radius
 	var t := clampf((float(p.get("size", .3)) - .1) / .8, 0.0, 1.0)
@@ -200,6 +207,8 @@ func build(p: Dictionary, radius: float) -> Node3D:
 	var i_root := us.find(0.0)
 	for i in range(0, i_root + 4):   # skirt and root rings take the head's own normals (a cylinder of the head's ring radius round the spine)
 		var wgt := 1.0 if i <= i_root else 1.0 - float(i - i_root) / 4.0
+		if near and i < i_root:
+			wgt = 0.0
 		for j in n_side:
 			var pos := tube.pos[i * n_side + j]
 			var hn := Vector3(0, pos.y, pos.z + radius).normalized()
@@ -282,8 +291,9 @@ func _inner_material() -> ShaderMaterial:
 	if mats.has_meta(key):
 		return mats.get_meta(key)
 	var a: Color = mats.skin.get_shader_parameter("cA")
-	var pale := a.lerp(Color(.92, .62, .58), .3).lightened(.05)
-	var mid := a.lerp(Color(.7, .38, .36), .35).darkened(.3)
+	a = a.darkened(float(q.get("shade", 0.0)))
+	var pale := a.lerp(Color(.92, .62, .58), .3 * (1.0 - float(q.get("shade", 0.0)))).lightened(.05)
+	var mid := a.lerp(Color(.7, .38, .36), .35 * (1.0 - float(q.get("shade", 0.0)))).darkened(.3)
 	var deep := a.darkened(.82)
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://creature/shaders/ear_inner.gdshader")

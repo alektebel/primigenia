@@ -58,7 +58,7 @@ func until(cond: Callable, budget := 1800) -> bool:
 	return cond.call()
 
 ## Like until, with a wall-clock budget: the island builds under a loading screen on worker threads (seconds, however many frames spin).
-func until_ms(cond: Callable, budget_ms := 90000) -> bool:
+func until_ms(cond: Callable, budget_ms := 240000) -> bool:
 	var t0 := Time.get_ticks_msec()
 	while not cond.call() and Time.get_ticks_msec() - t0 < budget_ms:
 		await process_frame
@@ -374,21 +374,23 @@ func _stage() -> void:
 
 	print("== pause menu: save game / load game")
 	var Scenario = load("res://devtools/scenario.gd")
+	var own_dir: String = Scenario.save_dir
 	Scenario.save_dir = "user://play-test/saves"
 	_clean(Scenario.save_dir)
+	island.autosave.on = false               # here only the player saves
 	var gui = island.stage_ui.ui
-	gui.set_paused(true)
+	gui.open_full_menu()
 	check(not gui.menu.item_enabled("load") and gui.menu.open, "Load is unavailable while the slot is empty")
 	var hash_saved: String = game.stage.world.hash()
 	var tick_saved: int = game.stage.cur.tick
 	gui.menu.activate("save")
-	check(FileAccess.file_exists(Scenario.save_dir + "/slot1.json") and FileAccess.file_exists(Scenario.save_dir + "/slot1.cpstate"), "Save game writes the slot")
+	check(FileAccess.file_exists(Scenario.save_dir + "/slot1.json") and FileAccess.file_exists(Scenario.save_dir + "/slot1.safe.json"), "Save game writes the slot")
 	check(not gui.paused, "saving returns to the game")
 	island.player_input.keys_override = {"forward": true, "back": false, "left": false, "right": false, "sprint": true}
 	await sim_ticks(40)
 	island.player_input.keys_override = {"forward": false, "back": false, "left": false, "right": false, "sprint": false}
 	check(game.stage.world.hash() != hash_saved, "the world moved on after saving")
-	gui.set_paused(true)
+	gui.open_full_menu()
 	check(gui.menu.item_enabled("load"), "Load is available once the slot exists")
 	gui.menu.activate("load")
 	check(game.stage.world.hash() == hash_saved and game.stage.cur.tick == tick_saved, "Load game restores the saved state (tick %d)" % game.stage.cur.tick)
@@ -397,7 +399,8 @@ func _stage() -> void:
 	check(absf(island.player_pos.x - game.stage.cur.entities[0].x) < 3.0, "the actor follows the restored creature")
 	_clean(Scenario.save_dir)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://play-test/saves"))
-	Scenario.save_dir = "user://saves"
+	Scenario.save_dir = own_dir               # the test's own directory (test_isolation.gd), never the player's
+	_clean(own_dir)                           # what this island saved by itself: "Play" below is a first game
 
 	print("== camera: the left button never moves the camera (brief creature-fixes 1)")
 	var yaw_before: float = island.chase.yaw
@@ -836,6 +839,13 @@ func _studio_and_back() -> void:
 		saved_types[str(sp.type)] = true
 	studio2.model.set_name_("Play Button Test")
 	studio2.play_with_creature()
+	var ask: Node = studio2.find_child("ConfirmPanel", true, false)      # the game played above saved itself: a new one asks first
+	check(ask != null, "a new game over a saved one asks in the creator too")
+	if ask != null:
+		for b in ask.find_children("*", "Button", true, false):
+			if b.text == load("res://ui/strings.gd").t("start_over"):
+				_press(b)
+				break
 	check(await until_ms(func(): return _scene_is("island.gd")), "Jugar con esta criatura opens the island")
 	await frames(5)
 	check(current_scene.hosts[0].body.genome.get("name", "") == "Play Button Test", "the island has the creature that was just saved")

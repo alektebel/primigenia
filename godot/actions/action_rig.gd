@@ -2,6 +2,7 @@ extends RefCounted
 ## Writes the action layer's part values into the real rig's hook nodes (docs/godot/PLAN-actions.md 1.4.5,
 ## constants from web/creature/rig.js lines 469-475). Stateless: every hook is written every frame.
 
+const EYE_TURN := 0.5             # rad: past this the pupil goes under the lid. STARTING VALUE
 const GAPE := {"pico": 0.7, "romo": 0.6, "fauces": 0.6}
 
 ## act: {parts: {jaw, tremble, lids, sacs, display, arms, inflate, time}, ...}
@@ -9,7 +10,7 @@ static func apply_parts(c, act: Dictionary) -> void:
 	var p: Dictionary = act.parts
 	var t: float = p.time
 	var jaw_a: float = 0.06 + 0.75 * (float(p.jaw) + float(p.tremble))
-	for e in c.parts:
+	for e in c.parts + c.native:
 		var h: Dictionary = e.hooks
 		if h.is_empty():
 			continue
@@ -20,10 +21,11 @@ static func apply_parts(c, act: Dictionary) -> void:
 			var gape_max := float(h.jaw.get_meta("gape_max", 0.0))   # a skull mouth names its own largest opening (mouth_looks.gd `gape`)
 			if gape_max > 0.0:
 				h.jaw.rotation.x = gape_max * clampf((jaw_a - 0.06) / 0.75, 0.0, 1.0)
+			h.jaw.rotation.y = float(p.get("jaw_side", 0.0))   # a chewing jaw swings sideways (cine_pose.gd)
 			if h.jaw.has_meta("bone"):   # mouth v3: the jaw is a bone of the skeleton; the node above carries the rigid parts (teeth, tongue)
 				var sk: Skeleton3D = h.jaw.get_meta("skeleton")
 				var jb: int = h.jaw.get_meta("bone")
-				sk.set_bone_pose_rotation(jb, sk.get_bone_rest(jb).basis.get_rotation_quaternion() * Quaternion(Vector3.RIGHT, h.jaw.rotation.x))
+				sk.set_bone_pose_rotation(jb, sk.get_bone_rest(jb).basis.get_rotation_quaternion() * Quaternion(Vector3.UP, h.jaw.rotation.y) * Quaternion(Vector3.RIGHT, h.jaw.rotation.x))
 		if h.has("pinch"):
 			for q in h.pinch:
 				q.rotation.y = float(q.get_meta("sx", 1.0)) * (0.25 - jaw_a * 1.1)
@@ -34,6 +36,13 @@ static func apply_parts(c, act: Dictionary) -> void:
 			h.lid.set_blend_shape_value(1, alert)
 		elif h.has("lid"):
 			h.lid.rotation.x = -0.3 + 1.5 * float(p.lids)
+		if h.has("gaze"):   # the globe turns under its lids towards a world point, as far as an eye goes
+			var g := Vector3.ZERO
+			if p.has("gaze_at"):
+				var d: Vector3 = (h.gaze.get_parent() as Node3D).global_transform.affine_inverse() * (p.gaze_at as Vector3)
+				g = Vector3(-atan2(d.y, Vector2(d.x, d.z).length()), atan2(d.x, maxf(d.z, 0.001)), 0)
+				g = g.limit_length(EYE_TURN) * float(p.get("gaze", 0.0))
+			h.gaze.rotation = g
 		if h.has("ear") and h.ear is Node3D:
 			_ear(h.ear, e, p, t)
 		elif h.has("sway") and h.sway is Node3D and h.sway != h.get("jaw"):

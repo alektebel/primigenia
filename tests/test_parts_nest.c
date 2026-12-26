@@ -37,11 +37,18 @@ static void dev_grant(void){
  char wings[CP_LINEAGE_BODY_CAP];strcpy(wings,f.body);
  char *t=strstr(wings,"pico");assert(t);memmove(t+11,t+4,strlen(t+4)+1);memcpy(t,"wing_glider",11);
  assert(strstr(wings,"wing_glider"));
+ {char cut[CP_LINEAGE_BODY_CAP];CpLineageForm g;strcpy(cut,wings);char *q;   /* what the creator's wing drawer writes */
+  const char *in="\"wing\":{\"span\":1.2,\"spars\":4,\"fold\":\"back\"},",*no="\"wing\":{\"span\":9},";
+  q=strstr(cut,"\"type\":\"wing_glider\"");if(!q)q=strstr(cut,"\"type\": \"wing_glider\"");assert(q);
+  size_t at=(size_t)(q-cut);strcpy(cut+at,in);strcat(cut,wings+at);assert(!cp_stage_genome_form(cut,&g));
+  strcpy(cut+at,no);strcat(cut,wings+at);assert(cp_stage_genome_form(cut,&g));}
  CpStageDebug bad={.op=CP_STAGE_DBG_GRANT,.a=CP_STAGE_PART_COUNT};assert(cp_stage_debug(&w,&bad)<0);
  bad.a=-2;assert(cp_stage_debug(&w,&bad)<0);
  w.social.dna_balance=500;
  assert(cp_stage_edit(&w,wings)==CP_STAGE_ERR_NOT_KNOWN);
  uint64_t h0=cp_stage_hash(&w);
+ {CpStageDebug found={.op=CP_STAGE_DBG_GRANT,.a=cp_stage_part_id("wing_glider"),.v=1};uint64_t bit=1ULL<<cp_stage_part_id("wing_glider"),own=w.parts.owned;
+  assert(cp_stage_debug(&w,&found)==0&&(w.parts.discovered&bit)&&w.parts.owned==own);}
  CpStageDebug g={.op=CP_STAGE_DBG_GRANT,.a=cp_stage_part_id("wing_glider")};assert(cp_stage_debug(&w,&g)==0);
  assert(cp_stage_hash(&w)!=h0&&(w.parts.owned>>g.a&1)&&(w.parts.discovered>>g.a&1)&&w.parts.level[g.a]==1);
  assert(cp_stage_edit(&w,wings)==0);          /* the creature keeps its wing */

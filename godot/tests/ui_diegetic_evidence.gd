@@ -337,7 +337,7 @@ func scene_low_health() -> void:
 	thaw()
 
 func scene_menu() -> void:
-	ui.set_paused(true)
+	ui.open_full_menu()
 	await settle(20)
 	await shot("menu")
 	ui.menu.column = 1

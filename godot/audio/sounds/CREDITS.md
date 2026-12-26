@@ -1,6 +1,6 @@
 # Valley audio
 
-All files are CC0 1.0, verified on the linked authors' publication pages on
+All files but the three `creator-*` ones (made here, last row) are CC0 1.0, verified on the linked authors' publication pages on
 2026-11-15. Licence: https://creativecommons.org/publicdomain/zero/1.0/
 Only individual audio files were downloaded; no packs, archives, SDKs or other
 assets were downloaded. The shipped Ogg files total 2,137,173 bytes (under 6 MB).
@@ -23,6 +23,8 @@ Runtime gain, position and playback-rate changes do not alter the source files.
 | `idle.ogg` | mikeask | [Monster](https://opengameart.org/content/monster-5), [Monster.wav](https://opengameart.org/sites/default/files/Monster.wav) | CC0 1.0 | First 0.65 s; 25 ms fade-in / 80 ms fade-out; mono, 24 kHz Vorbis quality 2. |
 | `aggro.ogg` | mikeask | [Monster](https://opengameart.org/content/monster-5), [Monster.wav](https://opengameart.org/sites/default/files/Monster.wav) | CC0 1.0 | First 2.4 s; same fades / encoding. |
 | `death.ogg` | mikeask | [Monster](https://opengameart.org/content/monster-5), [Monster.wav](https://opengameart.org/sites/default/files/Monster.wav) | CC0 1.0 | From 0.5 s for 2.8 s; same fades / encoding. |
+
+| `creator-take.ogg`, `creator-place.ogg`, `creator-remove.ogg` | This project | Synthesised by `tools/creator/make_sounds.py` from the reed timbre of `godot/audio/call_notes.gd`; no recording, no other game's sound | Project's own | Mono, 24 kHz Vorbis quality 2. |
 
 Reproduction of the edited files uses installed FFmpeg, `-ac 1 -ar 24000
 -c:a libvorbis -q:a 2`. Cry filter: `afade=t=in:d=0.025,areverse,

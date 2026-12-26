@@ -73,7 +73,11 @@ func t_standalone() -> void:
 	ok(left < 25 and left >= 0, "filled the body: %d DNA left" % left)
 	ok(not ui.can_afford("fauces"), "fauces (25) does not fit in %d" % left)
 	ok(ui.palette_buttons["fauces"].get_meta("fits") == false and ui.palette_buttons["fauces"].modulate.a < .9, "its palette entry is dimmed")
-	ok(ui.palette_buttons["fauces"].tooltip_text.contains(str(left)), "its tooltip says how much is left")
+	# A260.8 and .16: no sentence says it; the price does, in red
+	ok(_red_price("fauces") and not _red_price("ojo"), "its price is red, the price of an eye, which still fits, is not")
+	ui._palette_hover("fauces", true)
+	ok(ui.palette_buttons["fauces"].tooltip_text in ["", ui.i18n.part_name("fauces")], "its tooltip explains nothing: '%s'" % ui.palette_buttons["fauces"].tooltip_text)
+	ui._palette_hover("fauces", false)
 	# path 1: model add
 	var n0: int = m.doc.parts.size()
 	ok(m.add_part("fauces") == -1 and m.doc.parts.size() == n0, "model.add_part refuses")
@@ -81,7 +85,9 @@ func t_standalone() -> void:
 	# path 2: drag from the palette does not start
 	ui._palette_input(_press_event(), "fauces")
 	ok(ui._drag.get("kind", "") != "new", "dragging it out does not start")
-	ok(ui.hint_label.text.contains("25") and ui.hint_label.text.contains(str(left)), "the refusal line says what it costs and what is left: '%s'" % ui.hint_label.text)
+	await _frames(3)
+	ok(absf(ui.palette_buttons["fauces"].rotation) > 0.0, "the tile shakes its head")
+	ok(ui.hint_label.text == "" or not ui.hint_label.visible, "and no sentence comes with it: '%s'" % ui.hint_label.text)
 	ok(ui._pending_type == "", "a click on the palette does not arm a pending part")
 	# path 3: click-then-click with a pending type armed by other means
 	ui._pending_type = "fauces"
@@ -120,6 +126,9 @@ func t_standalone() -> void:
 			2: m.add_vertebra(rng.randi() % (m.doc.nodes.size() - 1))
 			3: if m.doc.parts.size() > 3: m.remove_part(rng.randi() % m.doc.parts.size())
 		ok(m.standalone_cost(m.doc) <= ui.DNA_BUDGET, "random add %d stays in budget (%d)" % [k, m.standalone_cost(m.doc)])
+
+func _red_price(id: String) -> bool:
+	return (ui.palette_buttons[id].get_node("Cost").get_theme_stylebox("normal") as StyleBoxFlat).bg_color == Color("e0533d")
 
 func _press_event() -> InputEventMouseButton:
 	var e := InputEventMouseButton.new()

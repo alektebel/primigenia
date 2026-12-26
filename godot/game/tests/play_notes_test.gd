@@ -31,7 +31,7 @@ func _play() -> void:
 func _report() -> void:
 	if play == "owner":
 		check(ui.end_card.open or fq.quest.finished(), "the owner's way of playing reaches the end (seed %d, tick %d, tasks %s, deaths %s)" % [seed_n, tick(), str(task_at), str(died_at)])
-		check(mound_clicks > 0 and mound_clicks <= 12, "the mound fell with %d clicks" % mound_clicks)
+		check(mound_clicks > 0 and mound_clicks <= 16, "the mound fell with %d clicks" % mound_clicks)      # was 12: its guards now come out in every visit (A265.2) and each fight ends the bite order
 		check(edited, "the creator was opened early")
 	print("play_notes play=%s seed=%d end tick=%d mound_clicks=%d mound_ticks=%d tasks=%s" % [play, seed_n, tick(), mound_clicks, tick() - mound_from if mound_from >= 0 else -1, str(task_at)])
 

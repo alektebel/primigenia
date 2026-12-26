@@ -9,6 +9,7 @@ const Quest := preload("res://game/stage/quest.gd")
 const BUDGET_TICKS := 20000          # about 3 times the slowest run seen (starting value)
 const STALL_TICKS := 1500            # the same goal for this long with no fight = stuck (the longest honest wait is the first raid, 900 ticks)
 
+var quality := "low"                 # the picture's tier (cine_test.gd films at others)
 var stills := ""
 var bare := false
 var meet := false
@@ -54,7 +55,7 @@ func _run() -> void:
 			lose = true
 		elif arg == "meet":
 			meet = true
-	game.settings.merge({"seed": seed_n, "first_loop": true, "wild": true, "herds": true, "quality": "low", "language": "es", "onboarding": 0}, true)
+	game.settings.merge({"seed": seed_n, "first_loop": true, "wild": true, "herds": true, "quality": quality, "language": "es", "onboarding": 0}, true)
 	if stills == "":
 		game.settings.grass = 0
 	RenderingServer.render_loop_enabled = false
@@ -235,6 +236,7 @@ func _do(g: Dictionary) -> void:
 		"edit":
 			await _grow_body()
 
+var spike := {}                # how the new part is set, when a film wants it seen from far
 func _grow_body() -> void:
 	if not _every(60):
 		return
@@ -246,7 +248,7 @@ func _grow_body() -> void:
 	if stills != "":
 		await frames(40)
 		await _still("editor")
-	editor.model.add_part("pua")
+	editor.model.add_part("pua", -1.0, NAN, spike)
 	editor._nest_refresh()
 	await frames(3)
 	if stills != "":

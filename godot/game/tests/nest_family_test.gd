@@ -233,7 +233,8 @@ func _run() -> void:
 	shown.sort()
 	var want := []
 	for r in stage.cur.parts.discovered:
-		want.append(str(r.id))
+		if not ed.parts_db.walks(str(r.id)):      # legs do not come or go in the alpha (A261)
+			want.append(str(r.id))
 	want.sort()
 	check(shown == want, "the palette shows exactly the found parts and the basics: %s" % str(shown))
 	check(shown.has("fire_gland") and shown.has("pico") and not shown.has("wing_vane"), "the new part is there, an unfound one is not")

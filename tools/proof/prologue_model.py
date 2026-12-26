@@ -221,6 +221,8 @@ def pickup(s, r):
 @T("the raider mound is broken")
 def mound_break(s, r):
     # stage_nest.c nest_break: state BROKEN, raid_kind=DONE, raider=0, parts.eggs+=eggs_held (egg back, NO event), pua found, +25 DNA.
+    # A265.2: who bites it does not matter: the player, or the pack beside them (cp_stage_nest_mate_bite): both end in nest_break. The tie breaks it both ways.
+    # A265.4: the raider that comes for the spined player afterwards (raid_kind SPINES) is a fight like any other: no egg, no task; the tie reads it as DONE.
     # quest.gd _remember: a broken raider mound sets egg_back (alpha fix). Old rule: it did not.
     if s.mound or s.lost:
         return []

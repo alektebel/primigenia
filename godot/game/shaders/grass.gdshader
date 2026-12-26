@@ -14,6 +14,8 @@ uniform int bare_n = 0;
 uniform vec4 trail = vec4(0.0);  // nest_markers.gd raid_trail: from xy to zw, the way the scout comes: trodden grass, so its body shows (all 0 = none)
 const float TRAIL_LOW = 0.18;    // STARTING VALUE: share of the height that is left on it
 uniform vec3 center = vec3(0.0);
+uniform float wide = 1.0;       // grass.gd LIGHT_WIDE
+uniform vec4 clear_at = vec4(0.0, 0.0, 0.0, 1.0);   // a cinematic's clearing: x, z, radius (0 = none), share of its height the grass keeps inside
 uniform sampler2D relief_tex : filter_linear, repeat_disable;   // A: baked sun visibility (PLAN-rock step 9)
 uniform float rock_shadows = 0.0;                               // 0 off (the default), 1 on
 // Island climate (island-realism M4): veg.B is the grass density (0 in desert and under closed canopy). use_veg 0 = a seed island: every blade stays.
@@ -63,6 +65,7 @@ void vertex() {
 		float tk = clamp(dot(base - trail.xy, tv) / dot(tv, tv), 0.0, 1.0);
 		mask *= mix(TRAIL_LOW, 1.0, smoothstep(0.7, 1.6, distance(base, trail.xy + tv * tk) + 0.35 * sin(base.x * 1.7 + base.y * 1.1)));
 	}
+	mask *= mix(clear_at.w, 1.0, smoothstep(clear_at.z * 0.45, clear_at.z + 0.001, length(base - clear_at.xy)));
 	float vg = mix(1.0, texture(veg_tex, (base + MAP_HALF) / (MAP_CELL * float(MAP_N))).b, use_veg);
 	float keep = step(cu.z * 0.85, vg);          // density: a blade stays when its own random number is under the grass map
 	float hg = mix(H_LO, H_HI, clump * 0.7 + 0.3 * fract(cu.z * 3.7)) * rolling * mask * fade * keep * mix(0.6, 1.0, vg);
@@ -105,7 +108,7 @@ void vertex() {
 	float bend = (0.1 + 0.15 * gust + 0.3 * wave) * p.y * p.y * hg;
 	float ang = cu.z * 44.0;
 	// Thin blades at the player's feet, wider ones far away: fewer blades there cover the same ground.
-	float wd = 0.05 * (0.7 + cu.z * 0.6) * (1.0 + 0.075 * d) * smoothstep(0.0, 0.35, fade) * step(0.008, hg);
+	float wd = 0.05 * wide * (0.7 + cu.z * 0.6) * (1.0 + 0.075 * d) * smoothstep(0.0, 0.35, fade) * step(0.008, hg);
 	float la = clump * 19.0 + cu.z * 2.4;       // a tuft leans about one way
 	vec2 lean = vec2(cos(la), sin(la)) * (0.15 + 0.35 * fract(cu.z * 5.3));
 	vec3 w = vec3(base.x + p.x * cos(ang) * wd + bend * 0.85, ground + p.y * hg, base.y + p.x * sin(ang) * wd + bend * 0.5);

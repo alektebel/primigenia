@@ -26,6 +26,9 @@ const CHUNK := TerrainData.CHUNK_CELLS * TerrainData.VISUAL_FACTOR   # default f
 const STEPS := [1, 2, 4, 8, 16, 32, 64]
 const THRESHOLDS := [130.0, 280.0, 600.0, 1200.0, 2400.0, 3800.0]   # metres; LOD i is used below THRESHOLDS[i]
 const HYSTERESIS := 0.10
+## The light tier uses every THRESHOLD at this share of its distance (alpha-shell, A266.6): the ground was its largest cost, with 1 m cells up to 130 m. STARTING VALUE:
+## docs/evidence/alpha-shell/ligero-*; the counts are in docs/briefs/alpha-shell-result.md (view_counts.gd).
+const LIGHT_REACH := 0.5
 const UPDATE_PERIOD := 0.25
 const UPDATE_MOVE := 20.0
 
@@ -39,22 +42,9 @@ var _last_update_pos := Vector3(1e9, 1e9, 1e9)
 var _timer := 0.0
 var _skirt_shader: Shader
 
-# Tier (1 low, 2 medium, 3 high) for a quality setting ("low", "medium", "high" or "auto") and a video adapter name. "auto" picks
-# medium on integrated and software GPUs (Radeon 7xxM/8xxM and "Radeon Graphics", Intel, llvmpipe, SwiftShader) and high otherwise.
+# Tier (1 low, 2 medium, 3 high) for a quality setting and a video adapter name: game/quality.gd decides.
 static func resolve_tier(quality: String, adapter: String) -> int:
-	match quality:
-		"low":
-			return 1
-		"medium":
-			return 2
-		"high":
-			return 3
-	var a := adapter.to_lower()
-	var re := RegEx.new()
-	re.compile("radeon(\\(tm\\))? ?(graphics|[78]\\d\\dm)")
-	if re.search(a) != null or a.contains("intel") or a.contains("llvmpipe") or a.contains("swiftshader") or a.contains("software"):
-		return 2
-	return 3
+	return preload("res://game/quality.gd").resolve(quality, adapter)
 
 # The light tier draws without multisampling: on a machine with no graphics card it is most of the frame (nest view 3.4 s -> 0.56 s, soak 4). The others keep the project's 4x.
 static func tier_msaa(t: int) -> Viewport.MSAA:
@@ -200,7 +190,7 @@ func build(terrain_data, baked_look: Dictionary = {}) -> void:
 			m.set_shader_parameter("MAP_HALF", data.half)
 			m.set_shader_parameter("lod_color", _lod_color(lod))
 			m.set_shader_parameter("lod_step", STEPS[lod])
-			m.set_shader_parameter("morph_range", THRESHOLDS[lod] if lod < THRESHOLDS.size() else 0.0)
+			m.set_shader_parameter("morph_range", THRESHOLDS[lod] * reach() if lod < THRESHOLDS.size() else 0.0)
 			m.set_shader_parameter("lod_debug", 0.0)
 			if lit:
 				_bind_look(m, look_tex, ground_ah, ground_nr)
@@ -280,12 +270,15 @@ static func aabb_distance(box: AABB, p: Vector3) -> float:
 	var c := p.clamp(box.position, box.end)
 	return p.distance_to(c)
 
+func reach() -> float:
+	return LIGHT_REACH if tier <= 1 else 1.0
+
 func update_lods(cam_pos: Vector3, force: bool = false) -> void:
 	if not force and cam_pos.distance_to(_last_update_pos) < UPDATE_MOVE:
 		return
 	_last_update_pos = cam_pos
 	for c in chunks:
-		var lod := lod_for(aabb_distance(c.aabb, cam_pos), c.lod)
+		var lod := lod_for(aabb_distance(c.aabb, cam_pos) / reach(), c.lod)
 		if lod != c.lod:
 			c.lod = lod
 			c.node.mesh = lod_meshes[lod]

@@ -81,22 +81,18 @@ func _run() -> void:
 	f = FileAccess.open(base + ".json", FileAccess.WRITE)
 	f.store_string(JSON.stringify(j))
 	f = null
-	var before := FileAccess.get_file_as_bytes(snap)
+	var before := FileAccess.get_file_as_bytes(base + ".json")
 	var mm = MainMenu.new()
 	root.add_child(mm)
 	await process_frame
 	check(mm.version_label != null and mm.version_label.text == game.VERSION and game.VERSION == "0.1.0-alpha", "the main menu shows the one version constant")
 	game.settings.language = "en"
-	mm.continue_game()
-	check(mm.notice_label.text == "This save is from an older version. Start a new game.", "old save: one English line: '%s'" % mm.notice_label.text)
-	game.settings.language = "es"
-	mm.notice_label.text = ""
-	mm.continue_game()
-	check(mm.notice_label.text == Strings.t("save_old") and mm.notice_label.text.begins_with("Esta partida"), "old save: the Spanish line")
-	check(game.pending_scenario.is_empty() and FileAccess.get_file_as_bytes(snap) == before, "old save: nothing loaded, file untouched")
-	check(not mm.notice_label.text.contains("newer"), "no engine text")
+	check(mm.continue_button == null and mm.play_button != null, "old save: no Continue, no words, only Start")
+	var aside := Array(DirAccess.get_files_at(Scenario.save_dir)).filter(func(n): return n.begins_with("slot1.old-"))
+	check(aside.size() == 1 and FileAccess.get_file_as_bytes(Scenario.save_dir + "/" + aside[0]) == before, "old save: its file is set aside as it was (%s)" % str(aside))
+	check(game.pending_scenario.is_empty(), "old save: nothing loaded")
 	mm.queue_free()
-	DirAccess.remove_absolute(base + ".json")
+	DirAccess.remove_absolute(Scenario.save_dir + "/" + aside[0])
 	DirAccess.remove_absolute(snap)
 	# 4. pause menu
 	var m = Menu.new()

@@ -37,6 +37,8 @@ var _sel_group: Node3D                # selection rings, rotation bead, leg hand
 var _rings: Array = []
 var _rot_bead: MeshInstance3D
 var _bead_hot := false
+const BEAD_PX := 9.0                  # radius on screen; starting value, 1.4 x stays inside HANDLE_PX (creator_solid_test bead)
+const JOINT_PX := 9.0                 # the blue knee and foot balls, radius on screen: the bead's size (starting value); studio.gd HANDLE_PX (14) answers round them (test_live_drag.gd joints)
 signal handle_shown(kind: String, fade_ms: float)
 signal head_target_changed(part: int)
 const BREATH_PERIOD := 3.4            # s per breath
@@ -65,7 +67,6 @@ var _hover_leg := -1
 var _hidden_part := -1
 var _pulses := {}                     # part index -> seconds left
 var _sel_time := 0.0
-var _highlight: StandardMaterial3D
 var _tri := {}                        # MeshInstance3D instance id -> TriangleMesh (cleared on rebuild)
 var _ctl = null
 var _adapter = null
@@ -87,11 +88,6 @@ func _init(_db: RefCounted = null) -> void:
 	_handles = Node3D.new()
 	_handles.name = "SpineHandles"
 	add_child(_handles)
-	_highlight = StandardMaterial3D.new()
-	_highlight.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_highlight.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_highlight.albedo_color = Color(1.0, 0.75, 0.29, 0.38)
-	_highlight.no_depth_test = true
 	_hover_mat = StandardMaterial3D.new()
 	_hover_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_hover_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -143,14 +139,26 @@ func _init(_db: RefCounted = null) -> void:
 
 # ------------------------------------------------------------------ interface
 func set_genome(doc: Dictionary) -> void:
+	var hand := _hand_down()
+	if _live and not hand:
+		_doc_key = ""                      # the hand let go: the body is built whole, even from the text it already shows
 	var key := JSON.stringify(doc)
 	if key == _doc_key and not genome.is_empty():
+		return
+	if hand and _set_live(doc):
+		_doc_key = key
+		genome_applied.emit()
 		return
 	var res: Dictionary = creature.load_genome(doc)
 	if not res.get("ok", false):
 		push_warning("creature view: genome rejected: %s" % [res.get("error", "?")])
 		return
 	_doc_key = key
+	_raw = doc.duplicate(true)
+	_live = false
+	if not hand:
+		_carried = -1
+		_turned = -1
 	genome = creature.genome
 	node_count = genome.nodes.size()
 	_tri.clear()
@@ -162,6 +170,87 @@ func set_genome(doc: Dictionary) -> void:
 	if _playing:
 		_start_loco()
 	genome_applied.emit()
+
+## ---- the part in the hand (docs/briefs/creator-live-drag.md). While the left button is down a step that changes one part moves that part only;
+## the body is built whole when the button comes up. Without a button (keys, wheel, undo, a script) every change builds whole, at once.
+var _live := false                    # what is drawn came from live steps: a full build is owed
+var _raw := {}                        # the document of the last accepted step
+var _carried := -1                    # part whose place is following the hand: nothing is drawn over it
+var _turned := -1                     # part the hand is turning, tilting or sizing: only its bead stays
+
+func _hand_down() -> bool:
+	return Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+
+func held_part() -> int:
+	return _carried if _carried >= 0 else _turned
+
+## The one part that differs between the last step and `doc`: {part, how: "move" | "shape" | "add" | "drop"}, or {}.
+func _one_part(doc: Dictionary) -> Dictionary:
+	if _raw.is_empty() or doc.size() != _raw.size():
+		return {}
+	for k in doc:
+		if k != "parts" and (not _raw.has(k) or doc[k] != _raw[k]):
+			return {}
+	var a: Array = _raw["parts"]
+	var b: Array = doc["parts"]
+	if absi(a.size() - b.size()) > 1:
+		return {}
+	var at := -1
+	for i in mini(a.size(), b.size()):
+		if a[i] != b[i]:
+			if at >= 0:
+				return {}
+			at = i
+	if a.size() != b.size():
+		return {} if at >= 0 else {"part": mini(a.size(), b.size()), "how": "add" if b.size() > a.size() else "drop"}
+	if at < 0 or a[at]["type"] != b[at]["type"]:
+		return {}
+	return {"part": at, "how": "move" if a[at]["t"] != b[at]["t"] or a[at]["ang"] != b[at]["ang"] else "shape"}
+
+## One step of a drag. False = this step needs the full build (which part the hand holds is noted either way).
+func _set_live(doc: Dictionary) -> bool:
+	var d := _one_part(doc)
+	if d.is_empty() or _playing or genome.is_empty():
+		return false
+	var i: int = d["part"]
+	match d["how"]:
+		"move", "add":
+			_carried = i
+		"drop":
+			_carried = -1
+		"shape":
+			if _carried != i:              # the size that follows the girth under a carried part is still carrying
+				_turned = i
+	var p: Dictionary = (_raw if d["how"] == "drop" else doc)["parts"][i]
+	if not creature.live_ok(p):
+		return false
+	var res: Dictionary = creature.parse_genome(doc, creature.asset_dir)
+	if not res["ok"]:
+		return false
+	_pulses.erase(i)
+	if d["how"] == "drop":
+		creature.live_drop(i, res["genome"])
+	else:
+		creature.live_place(i, res["genome"], _tri.get(creature.body_mesh.get_instance_id()))
+	_raw = doc.duplicate(true)
+	_live = true
+	genome = creature.genome
+	_apply_selection()
+	_update_sel_nodes()
+	_apply_hidden()
+	return true
+
+## The full build a live drag still owes.
+func _settle() -> void:
+	if not _live:
+		return
+	var doc := _raw
+	_live = false
+	_carried = -1
+	_turned = -1
+	_raw = {}                              # nothing to compare with: this one is built whole
+	_doc_key = ""
+	set_genome(doc)
 
 func get_genome() -> Dictionary:
 	return genome.duplicate(true)
@@ -207,9 +296,6 @@ func hit_body(origin: Vector3, dir: Vector3) -> Dictionary:
 	if h.is_empty():
 		return {}
 	var p: Vector3 = to_local(h.point)
-	var weld: Dictionary = creature.weld_pick(h.face, p)
-	if not weld.is_empty():
-		return weld
 	var rest: Array = creature.rest
 	var best := INF
 	var bt := 0.0
@@ -224,6 +310,12 @@ func hit_body(origin: Vector3, dir: Vector3) -> Dictionary:
 			best = d
 			bt = (i + u) / float(rest.size() - 1)
 			bpos = c
+	# A skull (mouth v3) searches its whole mount surface, 3 ms: not for a point whose nearest spine is well behind the head (HEAD_T - .14 is
+	# where that search begins; half as much again as margin).
+	if creature.jaw_bone < 0 or bt > Creature.HEAD_T - .21:
+		var weld: Dictionary = creature.weld_pick(h.face, p)
+		if not weld.is_empty():
+			return weld
 	var fr: Dictionary = creature.frames[int(round(bt * (rest.size() - 1)))]
 	var v := p - bpos
 	return {"t": bt, "ang": atan2(v.dot(fr.s), v.dot(fr.u)), "point": p}
@@ -283,7 +375,7 @@ const PICK_SMALL_PX := 48.0           # parts whose projected box is smaller tha
 ## Exact = the ray hits the part's mesh; padded = the pointer is inside the part's projected box grown to PICK_MIN_PX (small parts only).
 ## Order: exact before padded; then nearest to the camera, and within 5 % of that the smallest on screen first (padded areas: nearest centre first).
 ## Returns {part, exact, t, area} or {}.
-func pick_part(cam: Camera3D, pos: Vector2, min_px := PICK_MIN_PX) -> Dictionary:
+func pick_part(cam: Camera3D, pos: Vector2, min_px := PICK_MIN_PX, skip := -1) -> Dictionary:
 	var o := cam.project_ray_origin(pos)
 	var d := cam.project_ray_normal(pos)
 	var cands := []
@@ -297,7 +389,7 @@ func pick_part(cam: Camera3D, pos: Vector2, min_px := PICK_MIN_PX) -> Dictionary
 		entries.append([l.part_index, [l.upper, l.lower, l.foot]])
 	for entry in entries:
 		var idx: int = entry[0]
-		if idx == _hidden_part:
+		if idx == _hidden_part or idx == skip:
 			continue
 		var nodes: Array = entry[1]
 		var t := _part_hit(idx, nodes, o, d)
@@ -402,6 +494,8 @@ func part_anchor(index: int) -> Dictionary:
 	return {"pos": a.p, "normal": a.n, "up": a.u}
 
 func set_selection(index: int) -> void:
+	if _live and index == _selected:
+		return                             # every step of a drag says it again
 	_selected = index
 	_sel_time = 0.0
 	_apply_selection()
@@ -525,15 +619,17 @@ func _meshes_under(n: Node) -> Array:
 		out.append_array(_meshes_under(c))
 	return out
 
+## Only the part under the pointer is tinted. The selected one keeps its own colours (its ring marks it): a yellow wash hid the part just placed.
 func _apply_selection() -> void:
 	for mi in creature.mesh_instances():
 		(mi as MeshInstance3D).material_overlay = null
-	if _hover_part >= 0 and _hover_part != _selected:
+	if _hover_part >= 0 and _hover_part != _selected and not _covered(_hover_part):
 		for mi in _part_meshes(_hover_part):
 			(mi as MeshInstance3D).material_overlay = _hover_mat
-	if _selected >= 0:
-		for mi in _part_meshes(_selected):
-			(mi as MeshInstance3D).material_overlay = _highlight
+
+## Nothing may be drawn over this part: the hand carries it, or it is off the body.
+func _covered(i: int) -> bool:
+	return i >= 0 and (i == _carried or i == _hidden_part)
 
 func _tri_for(mi: MeshInstance3D) -> TriangleMesh:
 	var id := mi.get_instance_id()
@@ -622,6 +718,14 @@ func action_active(a: String) -> bool:
 	return _actions.has(a)
 
 func _process(dt: float) -> void:
+	if not _hand_down():
+		if _live:
+			_settle()
+		elif _carried >= 0 or _turned >= 0:   # a leg or a mouth was in the hand: already whole, its marks come back
+			_carried = -1
+			_turned = -1
+			_apply_selection()
+			_update_sel_nodes()
 	if _playing and _ctl != null:
 		_loco_step(minf(dt, 0.1))
 	_tick_spine(dt)
@@ -636,12 +740,16 @@ func set_hover_node(i: int) -> void:
 
 func set_active_node(i: int) -> void:
 	_active_node = i
+	if i < 0 and _hand_down():
+		_settle()                          # the same for a turn or a tilt
 
 func _tick_spine(dt: float) -> void:
 	var want := 1.0 if (_spine_on and not _playing) or _active_node >= 0 else 0.0
-	if want > 0 and _spine_alpha == 0:
+	if want > 0 and _spine_alpha == 0 and _carried < 0:
 		handle_shown.emit("vertebra_sphere", HANDLE_FADE * 1000.0)
 	_spine_alpha = move_toward(_spine_alpha, want, dt / HANDLE_FADE)
+	if _carried >= 0:                      # the chain (and the studio's arrows, which follow this) is drawn through the body, over the part
+		_spine_alpha = 0.0
 	var alpha := 1.0 - pow(1.0 - _spine_alpha, 2)
 	_vert_mat.albedo_color.a = alpha * .97
 	_cord_mat.albedo_color.a = alpha * .85
@@ -657,6 +765,9 @@ func _tick_spine(dt: float) -> void:
 func _tick_handles(dt: float) -> void:
 	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
 	var rp := _hover_part if _hover_part >= 0 else _selected
+	if _carried >= 0 or _turned >= 0 or _covered(rp):
+		rp = -1
+		_ring_alpha = 0.0                  # gone at once: a fading ring would stay behind the part
 	var want_ring := 1.0 if (rp >= 0 and rp < genome.get("parts", []).size() and not _playing) else 0.0
 	if want_ring > 0.0 and _ring_alpha <= .01:
 		handle_shown.emit("part_ring", HANDLE_FADE * 1000.0)
@@ -666,7 +777,7 @@ func _tick_handles(dt: float) -> void:
 		_ring_part = rp
 	_ring_green.visible = _ring_alpha > .01 and _ring_part >= 0 and _ring_part < genome.get("parts", []).size()
 	if _ring_green.visible and cam != null:
-		var ax := surface_axes(_ring_part)
+		var ax := surface_axes(_ring_part, _near_side(_ring_part, cam))
 		if ax.is_empty():
 			_ring_green.visible = false
 		else:
@@ -677,6 +788,15 @@ func _tick_handles(dt: float) -> void:
 			var b := Basis.looking_at(-toc, Vector3.UP)   # torus lies in XZ: rotate so its axis faces the camera
 			b = b * Basis(Vector3.RIGHT, PI / 2)
 			_ring_green.transform = Transform3D(b.scaled(Vector3.ONE * rad), pos)
+
+## The side of a pair that faces the camera (1 or -1): the far one would be drawn through the body.
+func _near_side(i: int, cam: Camera3D) -> int:
+	var p: Dictionary = genome.parts[i]
+	if int(p.get("single", 0)) != 0 and not _is_leg(p.type):
+		return int(p.single)
+	var one: Vector3 = to_global(creature.anchor(float(p.t), float(p.ang)).p)
+	var two: Vector3 = to_global(creature.anchor(float(p.t), -float(p.ang)).p)
+	return 1 if cam.global_position.distance_squared_to(one) <= cam.global_position.distance_squared_to(two) else -1
 
 ## The head turns to the part that was just placed (after a short reaction delay) and the creature flexes once.
 func look_at_part(i: int) -> void:
@@ -765,8 +885,14 @@ func set_hover_part(i: int) -> void:
 
 ## Hide (true) or show a part while it is dragged off the body.
 func hide_part(i: int, hidden: bool) -> void:
+	var was := _hidden_part
 	_hidden_part = i if hidden else -1
+	if i < 0 and _hand_down():
+		_settle()                          # Esc in the middle of a drag: the hand is empty although the button is down
 	_apply_hidden()
+	if was != _hidden_part:
+		_apply_selection()
+		_update_sel_nodes()
 
 func _apply_hidden() -> void:
 	for e in creature.parts:
@@ -781,6 +907,8 @@ func is_part_hidden(i: int) -> bool:
 
 ## Drop animation: the part pops (scale overshoot) for a moment.
 func pulse_part(i: int) -> void:
+	if not _hand_down():
+		_settle()                          # let go where it was taken: no new document came, and the pop belongs to the whole body
 	_pulses[i] = .45
 
 func _tick_pulses(dt: float) -> void:
@@ -790,12 +918,14 @@ func _tick_pulses(dt: float) -> void:
 		var sc := 1.0 + .28 * sin(k * PI) * k
 		for e in creature.parts:
 			if e.index == i:
-				(e.node as Node3D).scale = Vector3.ONE * sc
+				if not e.node.has_meta("rest_scale"):          # its own size: many parts are fitted by scaling the node, and ONE made them jump a third bigger after a drop
+					e.node.set_meta("rest_scale", (e.node as Node3D).scale)
+				(e.node as Node3D).scale = e.node.get_meta("rest_scale") * sc
 		if _pulses[i] <= 0.0:
 			_pulses.erase(i)
 			for e in creature.parts:
 				if e.index == i:
-					(e.node as Node3D).scale = Vector3.ONE
+					(e.node as Node3D).scale = e.node.get_meta("rest_scale", (e.node as Node3D).scale)
 
 func pulsing(i: int) -> bool:
 	return _pulses.has(i)
@@ -862,22 +992,23 @@ func _update_sel_nodes() -> void:
 	_rot_bead.visible = false
 	for c in _leg_group.get_children():
 		c.queue_free()
-	if _playing:
+	if _playing or _carried >= 0:
 		return
 	var hl := handle_leg()
 	if hl >= 0:
 		_build_leg_handles(hl)
-	if _selected < 0 or _selected >= genome.get("parts", []).size():
+	if _selected < 0 or _selected >= genome.get("parts", []).size() or _covered(_selected):
+		return
+	if _turned == _selected:               # only the bead the hand is on
+		if not _is_leg(genome.parts[_selected].type):
+			_rot_bead.visible = true
+			_rot_bead.position = rot_handle_pos(_selected)
 		return
 	var p: Dictionary = genome.parts[_selected]
 	var leg := _is_leg(p.type)
-	var centered := not leg and absf(sin(float(p.ang))) < .14
 	for i in 2:
 		var sg := 1 if i == 0 else -1
-		var r: MeshInstance3D = _rings[i]
-		r.visible = i == 0 or not centered
-		if not r.visible:
-			continue
+		var r: MeshInstance3D = _rings[i]          # shown by _tick_rings
 		var ax := surface_axes(_selected, sg)
 		var sc: float = float(p.get("w", .2)) * 2.4 if leg else .32 * float(p.get("size", 1.0))
 		var yv: Vector3 = ax.n
@@ -887,10 +1018,35 @@ func _update_sel_nodes() -> void:
 		_rot_bead.visible = true
 		_rot_bead.position = rot_handle_pos(_selected)
 
+## One ring at most on a part: the gold one marks the selected part only while the green one is on another, and only on the side that is seen.
+func _tick_rings() -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	var on: bool = cam != null and not _playing and _selected >= 0 and _selected < genome.get("parts", []).size() and _hover_part >= 0 \
+		and _hover_part != _selected and held_part() < 0 and not _covered(_selected)
+	var near := _near_side(_selected, cam) if on else 0
+	for i in 2:
+		(_rings[i] as Node3D).visible = near == (1 if i == 0 else -1)
+
+## Scale that draws a ball of .1 m as `px` pixels in radius where it stands, at any zoom and on any body.
+func _px_scale(ball: Node3D, px: float) -> float:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	if cam == null:
+		return 1.0
+	var depth := maxf(-(cam.global_transform.affine_inverse() * ball.global_position).z, .01)
+	return px * 2.0 * depth * tan(deg_to_rad(cam.fov) / 2.0) / maxf(get_viewport().get_visible_rect().size.y, 1.0) / .1
+
+func _tick_joints() -> void:
+	for n in _leg_group.get_children():
+		if n is MeshInstance3D and n.mesh is SphereMesh:
+			n.scale = Vector3.ONE * _px_scale(n, JOINT_PX)
+
 func _tick_selection(dt: float) -> void:
+	_tick_rings()
+	_tick_joints()
 	_sel_time += dt
 	if _rot_bead.visible:
-		var s := 1.4 if _bead_hot else 1.0
+		# As wide on screen at any zoom (docs/briefs/creator-flow.md C3), inside the 14 px that answer. It was a fixed 0.1 m: a ball over the whole part on a small body.
+		var s := (1.4 if _bead_hot else 1.0) * _px_scale(_rot_bead, BEAD_PX)
 		_rot_bead.scale = _rot_bead.scale.lerp(Vector3.ONE * s, 1.0 - pow(.001, dt))
 
 func set_bead_hot(on: bool) -> void:
@@ -928,10 +1084,11 @@ func _joint_mat(c: Color) -> StandardMaterial3D:
 	return m
 
 ## Knee and foot handles of the selected leg, both sides: [{joint: "k"|"f", side, pos, hip}].
+var fixed_legs := false                # the alpha's nest: knee and foot follow the leg's length, there is no joint to pull (A261.1)
 func leg_handles(index: int) -> Array:
 	var out := []
-	if index < 0 or index >= genome.get("parts", []).size():
-		return out
+	if fixed_legs or index < 0 or index >= genome.get("parts", []).size() or not genome.parts[index].has("f"):
+		return out                         # a fitted leg (sprinter, sucker, spring, hoof, gecko) takes its pose from the body: nothing to pull
 	for l in creature.legs:
 		if l.part_index != index:
 			continue
@@ -939,6 +1096,13 @@ func leg_handles(index: int) -> Array:
 		out.append({"joint": "k", "side": l.side, "pos": hip + l.rest_knee, "hip": hip})
 		out.append({"joint": "f", "side": l.side, "pos": hip + l.rest_foot, "hip": hip})
 	return out
+
+## Where the foot of a leg stands, on the side the ring of actuators opens on. Every kind of leg has one, with joints to pull or without.
+func leg_foot(index: int) -> Vector3:
+	for l in creature.legs:
+		if l.part_index == index and l.side == 1:
+			return creature.anchor(float(genome.parts[index].t), float(genome.parts[index].ang)).p + l.rest_foot
+	return part_anchor(index).get("pos", Vector3.ZERO)
 
 ## Joint handles belong to the hovered leg, else to the selected leg: any limb can be grabbed without selecting it.
 func set_hover_leg(i: int) -> void:
@@ -960,8 +1124,8 @@ func _build_leg_handles(index: int) -> void:
 	var by_side := {}
 	for h in hs:
 		var sm := SphereMesh.new()
-		sm.radius = _joint_size(.13, .02)   # owner 456212 "joints are too big": F10 option `joints`
-		sm.height = sm.radius * 2.0
+		sm.radius = .1                      # sized on screen by _tick_joints (owner 456212 "joints are too big")
+		sm.height = .2
 		var mi := MeshInstance3D.new()
 		mi.mesh = sm
 		mi.material_override = m
@@ -969,6 +1133,7 @@ func _build_leg_handles(index: int) -> void:
 		mi.name = "Joint_%s_%d" % [h.joint, h.side]
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_leg_group.add_child(mi)
+		mi.scale = Vector3.ONE * _px_scale(mi, JOINT_PX)
 		by_side[h.side] = by_side.get(h.side, [h.hip])
 		by_side[h.side].append(h.pos)
 	for side in by_side:

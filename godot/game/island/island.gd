@@ -28,6 +28,8 @@ const FlightMode := preload("res://game/player/flight_mode.gd")
 const ActorHost := preload("res://game/actors/actor_host.gd")
 const StageUI := preload("res://game/stage/stage_ui.gd")
 const Scenario := preload("res://devtools/scenario.gd")
+const SaveSlot := preload("res://game/stage/save_slot.gd")
+const Hold := preload("res://game/stage/hold.gd")
 const StrategicIcons := preload("res://game/island/strategic_icons.gd")
 const GroundMarks := preload("res://game/island/ground_marks.gd")
 const CellLegacy := preload("res://cell/cell_legacy.gd")
@@ -62,7 +64,11 @@ var player_input
 var chase
 var stage_ui
 var first_steps: Node            # FirstSteps: the guided start (game/stage/first_steps.gd)
+var cine: Node                   # Cine: the prologue's cinematics (game/stage/cine/cine_director.gd)
 var first_quest                  # FirstQuest: the task chain, the dig verb and the flame's burn (game/stage/first_quest.gd)
+var autosave: Node             # Autosave (game/stage/autosave.gd)
+var hold: Node                 # Hold (game/stage/hold.gd) while a continued game waits for the first press
+var _save_failed := false      # the save that was to be continued did not load: back to the start screen
 var ground_marks               # GroundMarks: the white circle where you click, the rings under creatures
 var _had_dest := false
 var _hover_id := -1            # the creature under the pointer (7.16): its ring shows after 0.25 s
@@ -83,6 +89,8 @@ var _mouse_held := false
 var _follow_clock := 0.0       # hold to follow: the mouse target is sent at most every FOLLOW_PERIOD s
 const FOLLOW_PERIOD := 0.15
 var _genome: Dictionary = {}
+var _family_genome: Dictionary = {}      # the body of the last evolution: the siblings keep its shape until the next one (A263.6); the paint is always the player's
+var _line_genome: Dictionary = {}        # the first body of the line: what the creator's handles measure from (A261.1)
 var _garfio_profile: Dictionary = {}   # kept so creatures spawned later (dev console, scenarios) get a body
 var gaze := PlantGaze.new()        # plants noticed by resting the pointer on them (brief creature-fixes 6)
 var _gaze_poll := 0.0
@@ -128,8 +136,11 @@ func set_sun_shadows(on: bool) -> void:
 	grass.set_sun_shadows(on)
 
 ## The nest follows the player's body: the hatchling gets a hatchling's nest, the Merodeador the full one (the C nest radius is not touched).
+## The size is the C body's: in the alpha a new shape does not change it (A261.3).
 func _nest_scale() -> float:
-	return props.nest_scale_for(float(Profile.body_radius_cm(_genome.get("nodes", []))))
+	var ents: Array = stage.cur.get("entities", []) if stage != null else []
+	var r := int(ents[0].get("radius_cm", 0)) if not ents.is_empty() else 0
+	return props.nest_scale_for(float(r if r > 0 else Profile.body_radius_cm(_genome.get("nodes", []))))
 
 var _grip: TuskGrip
 var _grip_host = null
@@ -210,6 +221,7 @@ var _phase_worker_us := 0
 var _frame_t := 0
 var _frame_phase := "environment"
 var _stage_was_paused := false
+var new_game := false            # a player's, from the start screen: no save, no scenario, no bench, no arena
 
 # The pieces that only depend on the terrain and the quality settings: Game parks them across a scene change.
 func kit_nodes() -> Dictionary:
@@ -225,6 +237,8 @@ func _phase(name: String) -> void:
 	_phase_t = now
 	Game.entry_phase(name)
 
+const FrameGuard := preload("res://game/frame_guard.gd")
+var frame_guard: Node = null       # lowers the picture when the game stays slow (A266.6)
 var _building := false             # the island is being built across frames (a loading screen is up): nothing runs yet
 
 ## With a loading screen up, the build yields a frame between its phases so the screen animates; without one it never suspends.
@@ -372,14 +386,25 @@ func build() -> void:
 	_building = false
 	if stage != null:
 		stage.paused = _stage_was_paused
+		if new_game:                 # A263: the theft, before the first tick; it ends in the player's own camera with the thief where the world has it
+			cine.curtain = Game.veil
+			cine.play("opening")
 	if not Game.applied_legacy.is_empty():      # the whisper starts when the loading screen hands over, not while it is up
 		stage_ui.ui.show_message(Strings.t("legacy_whisper", [Strings.t("legacy_cell_" + str(Game.applied_legacy.diet)), Strings.t("legacy_def_" + str(Game.applied_legacy.defense))]))
 	get_tree().process_frame.disconnect(_entry_frame)
+	if FrameGuard.wanted(Game.settings) and Game.bench == null:
+		frame_guard = FrameGuard.new()
+		frame_guard.name = "FrameGuard"
+		add_child(frame_guard)
+		frame_guard.setup(self, terrain_chunks.tier)
 	Game.report_entry(build_ms, build_cpu_ms, build_stall_ms, slowest_frames)
 	set_process(true)
 	Game.island_ready.emit()
 	Game.loop_event.emit("island_ready", {"ms": int(Game.entry_log[-1].ms) if not Game.entry_log.is_empty() else int(build_ms.get("total", 0)),
 		"phases": Game.entry_log[-1].phases if not Game.entry_log.is_empty() else build_ms, "entry": Game.entry_log.size()})
+	if _save_failed:
+		Game.forget_scenario()
+		Game.goto_menu.call_deferred()
 
 ## Dev builds: the player owns every part of the creature it brought (C debug op GRANT, part ids = the manifest order).
 func _grant_genome_parts(genome: Dictionary) -> void:
@@ -425,6 +450,8 @@ func _build_stage() -> void:
 		genome = CellLegacy.apply_genome(genome, Game.applied_legacy)
 	Game.creature_legacy = {}
 	_genome = genome
+	_family_genome = genome
+	_line_genome = genome
 	var pr := Profile.from_studio(genome, manifest)
 	if not pr.ok:
 		push_error("player genome has no combat profile: %s" % pr.error)
@@ -642,6 +669,10 @@ func _build_stage() -> void:
 	first_steps.name = "FirstSteps"
 	add_child(first_steps)
 	first_steps.setup(self)
+	cine = preload("res://game/stage/cine/cine_director.gd").new()
+	cine.name = "Cine"
+	add_child(cine)
+	cine.setup(self)
 	_update_actors(0.0)
 	await _slice()
 	_update_camera(0.0)
@@ -653,15 +684,30 @@ func _build_stage() -> void:
 	camera.cull_mask = 0xFFFFF
 	await _slice()
 	_phase("shader_warmup")
-	if not Game.pending_scenario.is_empty():
+	autosave = preload("res://game/stage/autosave.gd").new()
+	autosave.name = "Autosave"
+	add_child(autosave)
+	autosave.setup(self)
+	if Game.pending_scenario.is_empty():
+		if Game.autosave_allowed:
+			new_game = true
+			autosave.begin(true)
+	else:
 		var parsed: Dictionary = Game.pending_scenario
 		Game.pending_scenario = {}
 		var err := load_scenario(parsed)
 		if err != "":
 			Game.startup_error = err
 			push_error(err)
-			if stage_ui != null:
-				stage_ui.ui.show_message(Strings.t("continue_failed"), "warn")      # EV-3: the player used to land in a fresh world with no word
+			if bool(parsed.get("slot", false)):      # this world was built around the save's settings and body: it is no new game either
+				SaveSlot.set_aside(str(parsed.path), err)
+				_save_failed = true
+		elif bool(parsed.get("slot", false)) and Game.autosave_allowed:
+			autosave.begin(false)
+		if err == "" and bool(parsed.get("hold", false)) and Hold.wanted():
+			hold = Hold.new()
+			hold.setup(self, Game.veil)
+			add_child(hold)
 
 # --- scenarios and saves (devtools/scenario.gd) ------------------------------------------------------
 
@@ -689,10 +735,15 @@ func scenario_ctx() -> Dictionary:
 	var isl := {}
 	if stage.world.has_field():
 		var info: Dictionary = stage.world.field_info()
-		isl = {"id": Game.data.island_id, "seed": info.seed, "terrain_version": CporeTerrain.version(), "terrain_hash": info.hash}
-	var ctx := {"first_loop": bool(Game.settings.get("first_loop", false)), "pack": Game.pack_enabled(), "genome": _genome, "legacy": Game.applied_legacy, "island": isl, "camera": camera_state(), "plants": gaze.to_list()}
+		isl = {"id": Game.data.island_id, "seed": info.seed, "terrain_version": CporeTerrain.version(), "terrain_hash": info.hash,
+			"desc": SaveSlot.island_desc(int(info.seed), str(Game.data.island_id))}
+	var ctx := {"first_loop": bool(Game.settings.get("first_loop", false)), "pack": Game.pack_enabled(), "genome": _genome, "family_genome": _family_genome, "line_genome": _line_genome, "legacy": Game.applied_legacy, "island": isl, "camera": camera_state(), "plants": gaze.to_list()}
 	if first_quest != null:
 		ctx["quest"] = first_quest.to_dict()
+	if stage_ui != null:
+		ctx["facts"] = stage_ui.ui.facts.to_dict()
+	if cine != null:
+		ctx["cine"] = cine.to_list()
 	var dev = get_tree().root.get_node_or_null("Dev")
 	if dev != null and dev.has_method("tuning_state"):
 		ctx["tuning"] = dev.tuning_state()
@@ -706,18 +757,27 @@ func save_game() -> String:
 	if bool(stage.cur.get("parts", {}).get("lost", false)):
 		return Strings.t("save_lost")                # a lost lineage saved over the last good save made "return to the last save" load the end card again, for ever
 	stage.drain_orders()                              # the quest's reward payment is queued for the next tick; the file would hold the task done and the DNA unpaid
-	var ctx := scenario_ctx()
-	ctx["time"] = {"timescale": stage.timescale, "paused": false}      # saved during the editor or the hatch (the sim waits there): Continue must not start frozen
-	return Scenario.save(stage, ctx, "%s/%s" % [Scenario.save_dir, Scenario.SAVE_SLOT], "save", "")
+	autosave.save(true, true)
+	return "" if SaveSlot.last_ok else Strings.t("save_failed")
 
+## What a save holds beside the world. The sim waits during the creator and the hatch, and a kill plays in slow motion: Continue starts at the normal pace.
+func save_ctx() -> Dictionary:
+	var ctx := scenario_ctx()
+	ctx["time"] = {"timescale": 1.0, "paused": false}
+	var ed = stage_ui.nest_editor
+	if is_instance_valid(ed) and not ed.applied_genome.is_empty():
+		ctx["genome"] = ed.applied_genome        # a free repaint is in the world already, the body on the island is not rebuilt until the creator closes
+	return ctx
+
+## Back to the safe point: the last task done or the player's own Save.
 func load_game() -> String:
-	var parsed := Scenario.read("%s/%s" % [Scenario.save_dir, Scenario.SAVE_SLOT])
-	if not parsed.ok:
-		return parsed.error
-	return load_scenario(parsed)
+	var parsed: Dictionary = SaveSlot.open(true)
+	return load_scenario(parsed) if not parsed.is_empty() else "no save"
 
 # Applies a read() scenario to the running island. Returns "" or one readable sentence.
 func load_scenario(parsed: Dictionary) -> String:
+	if autosave != null and (parsed.has("alpha_beat") or str(parsed.dict.get("kind", "")) != "save"):
+		autosave.on = false                      # a dev scenario from here on: not the player's game
 	if parsed.has("alpha_beat"):
 		return Dev.fast_playtest.load_beat(parsed.alpha_beat) if Dev.fast_playtest != null else "alpha scenarios require dev tools"
 	var res := Scenario.load_into(parsed, stage, scenario_ctx())
@@ -728,6 +788,11 @@ func load_scenario(parsed: Dictionary) -> String:
 		stage.add_giant(preload("res://game/stage/pass_places.gd").obstacle(String(Game.data.island_id)))
 	Game.applied_legacy = d.get("legacy", {})
 	var genome: Dictionary = d.get("genome", {})
+	if not genome.is_empty():
+		var last: Dictionary = d.get("family_genome", {})
+		_family_genome = genome if last.is_empty() else last      # saves from before A263.6 do not say
+		var line: Dictionary = d.get("line_genome", {})
+		_line_genome = genome if line.is_empty() else line        # nor those from before A261: their body of now is the reference
 	var setup: Dictionary = stage.world.get_setup()
 	_place_props(setup)
 	if not genome.is_empty() and genome != _genome:
@@ -762,11 +827,16 @@ func load_scenario(parsed: Dictionary) -> String:
 		player_input.clear_destination()
 	if stage_ui != null:
 		stage_ui.ui.clear_selection()
+		if d.has("facts"):
+			stage_ui.ui.facts.from_dict(d.facts)
+		stage_ui.reloaded()
 	gaze.from_list(d.get("plants", []))
 	if first_quest != null:
 		first_quest.from_dict(d.get("quest", {}))
 	if first_steps != null:
 		first_steps.reloaded()
+	if cine != null:
+		cine.from_list(d.get("cine", []))
 	if chase != null:
 		restore_camera(d.get("camera", {}))
 	_update_actors(0.0)
@@ -792,16 +862,16 @@ func _species_body(species: int) -> Dictionary:
 func _species_scale(species: int) -> float:
 	return SPECIES_SCALE[clampi(species, 0, SPECIES_SCALE.size() - 1)]
 
-## The raiders of the first loop are drawn by their own circle (stage_setup.gd 0.42 / 0.48 / 0.67 m), but for the scouts: at 0.455 the egg was wider than the head that carried it
-## (A263.1). Drawn only: the circle stays 0.42 m, which is how the core knows a scout. thief_look_test.gd measures head, egg, clicks and bites.
-const SCOUT_CM := 42
-const THIEF_SCALE := 0.726           # as the raiders' leader, and as in the cinematic. STARTING VALUE
+## The raiders of the first loop, drawn by role and not by their circle (stage_setup.gd 0.42 / 0.48 / 0.67 m; the core tells them apart by it, so it stays): the scout is big enough for
+## the egg in its jaws (A263.1), the guards are bigger than the scout and the leader than the guards. STARTING VALUES: the owner judges them on the picture; thief_look_test.gd measures
+## head, egg, clicks and bites.
+const RAIDER_SCALE := {42: 0.726, 48: 0.80, 67: 0.90}          # by radius_cm
 func _drawn_scale(spawn: Dictionary) -> float:
 	var k := _species_scale(int(spawn.species))
 	if not bool(Game.settings.get("first_loop", false)) or int(spawn.species) != 2:
 		return k
 	var cm := int(spawn.profile.radius_cm)
-	return THIEF_SCALE if cm == SCOUT_CM else k * cm / 60.0
+	return RAIDER_SCALE.get(cm, k * cm / 60.0)
 
 # Creatures that appear after the build (console spawn, restored scenarios) get a body when their species has one.
 func _sync_hosts() -> void:
@@ -816,7 +886,8 @@ func _sync_hosts() -> void:
 		var body: Dictionary = _species_body(int(es[i].species)) if cousin.is_empty() else JSON.parse_string(cousin.body_json)
 		var profile: Dictionary = _garfio_profile if cousin.is_empty() else stage.world.get_setup().wild[i - 1].profile
 		if bool(es[i].get("family", false)):
-			body = _genome
+			body = _family_genome.duplicate(true)
+			body["skin"] = _genome.get("skin", {}).duplicate(true)
 			profile = stage.world.get_setup().wild[i - 1].profile
 		h.setup(body, i, profile, Callable(Game, "visual_ground"), Game.creature_cache)
 		h.set_meta("base_scale", 1.0 if bool(es[i].get("family", false)) else _drawn_scale(stage.world.get_setup().wild[i - 1]))
@@ -1244,6 +1315,7 @@ func _profile__process(delta: float) -> void:
 	Clouds.set_time(Time.get_ticks_msec() * 0.001)
 	if first_loop_markers != null and stage != null and not stage.cur.is_empty():
 		first_loop_markers.apply_state(stage.cur.get("nests", []))   # FL2: the raider mound's bar and remains
+		first_loop_markers.fit_bars(camera)
 		if chase != null and chase.occluders != null and first_loop_markers.broken.has("raider"):
 			chase.occluders.set_mound(first_loop_markers.markers["raider"].position, 0.0, 0.0, false)
 	if stage == null or _building:
@@ -1555,7 +1627,7 @@ func _click_ground(allow_pick: bool, mouse: Vector2, follow: bool = false) -> vo
 const SOLID_MIN_PX := 22.0      # STARTING VALUE: a reed far away still has this half width for the mouse (half of Apple's 44 pt target); review2_test
 
 ## The reed, the egg and the mound answer anywhere on what is drawn of them, not only at their foot. What stands in front wins; one of your own standing inside the mound
-## is not in front of it.
+## is not in front of it, nor is a dead body before a mound that stands.
 func _click_solid(mouse: Vector2, picked: Dictionary) -> bool:
 	if first_loop_markers == null:
 		return false
@@ -1569,7 +1641,10 @@ func _click_solid(mouse: Vector2, picked: Dictionary) -> bool:
 		if t < best_t:
 			best_t = t
 			best = s
-	if best.is_empty() or (not picked.is_empty() and float(picked.t) < best_t):
+	var body_first: bool = not picked.is_empty() and float(picked.t) < best_t
+	if body_first and best.get("kind", "") == "mound" and bool(stage.cur.entities[int(picked.id)].get("dead", false)):
+		body_first = false               # A265.2: while the mound stands, a guard lying before it does not take the click meant for the mound (solids() drops a broken one)
+	if best.is_empty() or body_first:
 		return false
 	var land = Pointer.march(from, dir, Callable(Game, "visual_ground"))
 	if land != null and from.distance_to(land) < best_t - 0.5:
@@ -1588,13 +1663,14 @@ func _walk_to_mound(at: Vector3, id: int) -> bool:
 const BITE_LEAD_S := 0.12       # the bite clip starts this long before its contact (action_layer.gd bite_at): the hit is seen and heard when the mouth lands
 
 ## A bite landed on the mound: the player bites, dust and splinters fly, the mound shakes, its bar drops, and it is heard. Visual only.
-func on_nest_bite(id: int) -> void:
+func on_nest_bite(id: int, by := 0) -> void:
 	for n in stage.cur.get("nests", []):
 		if int(n.id) != id or first_loop_markers == null:
 			continue
-		var from := Vector3(player_pos.x - float(n.x), 0.0, player_pos.z - float(n.z)).normalized()
+		var host = hosts.get(by)
+		var where: Vector3 = host.global_position if by != 0 and host != null else player_pos
+		var from := Vector3(where.x - float(n.x), 0.0, where.z - float(n.z)).normalized()
 		var at := Vector3(float(n.x), 0.0, float(n.z)) + from * 1.5
-		var host = hosts.get(0)
 		var tall: float = float(host.height()) if host != null else 1.0
 		at.y = Game.visual_ground(at.x, at.z) + clampf(tall * 0.6, 0.3, 1.2)
 		if host != null and host.layer() != null:
@@ -1602,7 +1678,7 @@ func on_nest_bite(id: int) -> void:
 		var land := func() -> void:
 			ImpactFx.contact(self, {"pos": at, "dir": -from, "size": tall, "amount": 13.0})
 			first_loop_markers.hit(str(n.kind))
-			if chase != null:
+			if chase != null and by == 0:           # the picture shakes for your own bites; a mate's are seen and heard (A265.2)
 				chase.add_trauma(PointerFeel.trauma_for("light", false))
 			var au = get_tree().root.get_node_or_null("Audio")
 			if au != null:

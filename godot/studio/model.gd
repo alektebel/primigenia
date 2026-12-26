@@ -4,6 +4,7 @@ extends RefCounted
 
 const Genome := preload("genome.gd")
 const PartsDB := preload("parts_db.gd")
+const Shape := preload("shape_limits.gd")
 
 signal changed(live: bool)       # document changed (live=true while a transaction is open)
 signal selection_changed
@@ -12,6 +13,8 @@ signal message(text: String)
 
 const MAX_HISTORY := 100
 const MAX_NODES_EDIT := 14   # same cap as the web studio's end-of-spine growth
+## A261: with a line set (the alpha's nest) every handle of the body stops where the creature would stop working, measured from the line's first body
+## (shape_limits.gd). Legs are then fixed but for their length. Without one (the creator of the start screen) the handles are free.
 
 var parts_db: RefCounted
 var doc: Dictionary = {}
@@ -91,9 +94,12 @@ func begin() -> void:
 	if _depth == 0:
 		_tx_start = snapshot()
 		_pull_rest = []
+		_press = {}
 	_depth += 1
 
 func end() -> void:
+	if _depth == 0:                        # the edit was cancelled or undone while the hand still held it
+		return
 	_depth -= 1
 	if _depth > 0:
 		return
@@ -118,6 +124,71 @@ func cancel() -> void:
 	_clamp_selection()
 	changed.emit(false)
 
+# ---------------------------------------------------------------- the line's limits
+var _shape: RefCounted = null
+var _loose: RefCounted = null             # a body that is not the first one reshaped (dev tools, an old save): it is its own reference
+var _read_key := ""
+var _read := {}
+var _press := {}                          # {what, doc, shape}: the body at the press, for the gestures that are computed from there
+var max_nodes := MAX_NODES_EDIT
+var chain_lo := CHAIN_LO
+var hips := Callable()                    # () -> the vertebrae the legs hang from, when shape_limits.gd knows better than the parts' t, which is stale while the spine grows
+var grown := [0, 0]                       # bend_end: vertebrae kept and generated (shape_limits.gd follows them)
+
+func set_line(first_body: Dictionary) -> void:
+	_shape = null if first_body.is_empty() else Shape.new(first_body, get_script().new(parts_db))
+	_loose = null
+	_read_key = ""
+
+func limited() -> bool:
+	return _shape != null
+
+func _held() -> RefCounted:
+	return _loose if _loose != null else _shape
+
+## The controls of the body now (shape_limits.gd read). Nothing is ever clamped here: a body beyond the limits stays as it is until a handle moves.
+func shape() -> Dictionary:
+	var key := JSON.stringify([doc.nodes, doc.parts.filter(func(p): return parts_db.is_leg(p.type)).map(func(p): return p.f)])
+	if key != _read_key:
+		var s: Dictionary = _shape.read(doc)
+		if not s.is_empty():
+			_loose = null
+		else:
+			s = _loose.read(doc) if _loose != null else {}
+			if s.is_empty():
+				_loose = Shape.new(doc, _shape.rig)
+				s = _loose.rest()
+		_read_key = key
+		_read = s
+	return _read
+
+func _reshape(from_doc: Dictionary, from: Dictionary, to: Dictionary) -> void:
+	if from_doc != doc:
+		doc = from_doc.duplicate(true)
+	if to != from:
+		_held().write(doc, from, to)
+	_touch()
+
+func _at_press(what: String) -> Dictionary:
+	if _press.get("what", "") != what:
+		_press = {"what": what, "doc": doc.duplicate(true), "shape": shape()}
+	return _press
+
+func _coord(address: float, s: Dictionary) -> float:
+	return Shape._lerp_at(_held().spine(s).at, address)
+
+## The legs' length: `dy` metres longer than the first body's, all of them together. The hips rise, the knees with them.
+func set_leg_length(dy: float) -> void:
+	if not limited():
+		return
+	begin()
+	var s := shape()
+	_reshape(doc, s, _held().leg_length(s, dy))
+	end()
+
+func _fixed_leg(i: int) -> bool:
+	return limited() and i >= 0 and i < doc["parts"].size() and parts_db.walks(doc["parts"][i]["type"])
+
 func can_undo() -> bool:
 	return _hist.size() > 0
 
@@ -125,6 +196,7 @@ func can_redo() -> bool:
 	return _fut.size() > 0
 
 func undo() -> bool:
+	cancel()
 	if _hist.is_empty():
 		return false
 	_fut.append(snapshot())
@@ -133,6 +205,7 @@ func undo() -> bool:
 	return true
 
 func redo() -> bool:
+	cancel()
 	if _fut.is_empty():
 		return false
 	_hist.append(snapshot())
@@ -192,10 +265,22 @@ func to_json() -> String:
 	return JSON.stringify(doc, " ", true)
 
 ## The display name. The species a creature belongs to stays in `species` (look only: which skull it wears), and goes away if the old name comes back.
+## Only a name every reader of the genome takes is kept: with a "<" in it the view refused each later change of the body, and past 79 bytes the core refused the evolution.
+const LEG_REACH := 20.0
+const NAME_BYTES := 79               # core/src/stage_genome.c text(): CpLineageForm.name[80], measured on the JSON text
+static func clean_name(n: String) -> String:
+	var out := ""
+	for c in n:
+		if c != "<" and c != ">" and c.unicode_at(0) >= 32:
+			out += c
+	while JSON.stringify(out).to_utf8_buffer().size() - 2 > NAME_BYTES:
+		out = out.left(-1)
+	return out
+
 func set_name_(n: String) -> void:
 	begin()
 	var kind := str(doc.get("species", doc.get("name", "")))
-	doc["name"] = n.substr(0, 80)
+	doc["name"] = clean_name(n)
 	if kind == "" or kind == doc["name"]:
 		doc.erase("species")
 	else:
@@ -248,7 +333,7 @@ func _refuse(what: String, d: Dictionary) -> void:
 	last_refusal = {"what": what, "cost": int(cost_fn.call(d)) if cost_fn.is_valid() else standalone_cost(d)}
 
 func add_part(type: String, t := -1.0, ang := NAN, params := {}) -> int:
-	if not parts_db.has(type) or doc["parts"].size() >= 256:
+	if not parts_db.has(type) or doc["parts"].size() >= 256 or (limited() and parts_db.walks(type)):
 		return -1
 	if budget_check.is_valid():
 		var cand: Dictionary = doc.duplicate(true)
@@ -278,7 +363,7 @@ func add_part(type: String, t := -1.0, ang := NAN, params := {}) -> int:
 # Starting values, checked against the starters' own hand-tuned part sizes (eye .26 at r .12) by tests/test_studio.gd.
 const REF_RADIUS := .4
 const SIZE_EXP := .85
-const CATEGORY_SIZE := {"details": .7, "arms": .9, "fins": 1.0}
+const CATEGORY_SIZE := {"details": .7, "arms": .9, "fins": 1.0, "weapons": 2.0}      # weapons twice as big, to be seen on a small body (A260.10, amends A73.1); starting value (test_hand spike_seen)
 
 ## Local spine radius at t (0 = tail tip, 1 = head), interpolated along the node polyline by arc length.
 func local_radius(t: float) -> float:
@@ -308,10 +393,20 @@ func local_height(t: float) -> float:
 		return float(N[0]["y"])
 	return lerpf(float(N[i]["y"]), float(N[i + 1]["y"]), f - i)
 
+## On a thin place (the end of a tail) a part is drawn at least this share of what the thickest place of the body would give it: a spike there came out a speck,
+## and a tail is a good place for spikes. Legs keep the thickness of the place. Starting value (test_hand tail_seen).
+const THIN_LEAST := .5
+const DRAWN_BY_GIRTH := ["pua", "cuerno", "placa", "cresta"]      # their builders (creature/pua.gd, exemplars.gd horn...) multiply by the thickness of the place once more
+
 func default_scale_at(type: String, t: float) -> float:
-	var cat: String = parts_db.by_id[type]["category"]
-	var k: float = pow(maxf(local_radius(t), .01) / REF_RADIUS, SIZE_EXP) * float(CATEGORY_SIZE.get(cat, 1.0))
-	return clampf(k, .1, PartsDB.RANGES["size"][1])
+	var at := maxf(local_radius(t), .01)
+	var k := pow(at / REF_RADIUS, SIZE_EXP)
+	if not parts_db.is_leg(type):
+		var thick := at
+		for n in doc.get("nodes", []):
+			thick = maxf(thick, float(n["r"]))
+		k = maxf(k, THIN_LEAST * pow(thick / REF_RADIUS, SIZE_EXP) * (thick / at if type in DRAWN_BY_GIRTH else 1.0))
+	return clampf(k * float(CATEGORY_SIZE.get(parts_db.by_id[type]["category"], 1.0)), .1, PartsDB.RANGES["size"][1])
 
 ## Scale a default part dictionary `p` (from parts_db.defaults) to the creature at its attach point. Legs scale reach (the
 ## knee and foot vectors) to the hip height and thickness to the radius; every other part scales size (and len).
@@ -337,16 +432,19 @@ func fit_default_size(p: Dictionary) -> void:
 func refit_part(i: int) -> void:
 	if i < 0 or i >= doc["parts"].size():
 		return
+	_fit_to_place(i)
+	_touch()
+
+func _fit_to_place(i: int) -> void:
 	var p: Dictionary = parts_db.defaults(doc["parts"][i]["type"])
 	p["t"] = doc["parts"][i]["t"]
 	fit_default_size(p)
 	for key in ["size", "len", "w", "k", "f"]:
 		if p.has(key):
 			doc["parts"][i][key] = p[key]
-	_touch()
 
 func remove_part(i: int) -> bool:
-	if i < 0 or i >= doc["parts"].size():
+	if i < 0 or i >= doc["parts"].size() or _fixed_leg(i):
 		return false
 	begin()
 	doc["parts"].remove_at(i)
@@ -360,21 +458,26 @@ func remove_part(i: int) -> bool:
 	end()
 	return true
 
-func place_part(i: int, t: float, ang: float) -> void:
+## `refit`: a new part also takes the size that fits the place, in the same change (one change per mouse event).
+func place_part(i: int, t: float, ang: float, refit := false) -> void:
 	if i < 0 or i >= doc["parts"].size():
 		return
 	begin()
 	var p: Dictionary = doc["parts"][i]
 	p["t"] = parts_db.eye_snap_t(p["type"], clampf(t, 0.0, 1.0))
 	p["ang"] = _fit_ang(p["type"], ang)
+	if refit:
+		_fit_to_place(i)
 	_touch()
 	end()
 
 ## Leg knee ("k") or foot ("f") position relative to the hip (web joint handles).
 func set_leg_joint(i: int, key: String, value: Array) -> void:
-	if key != "k" and key != "f":
+	if key != "k" and key != "f" or _fixed_leg(i):
 		return
 	begin()
+	for n in 3:                            # the genome's own limit (genome.gd parts.k/f): a pointer thrown far off the window made a leg no body accepts
+		value[n] = clampf(value[n], -LEG_REACH, LEG_REACH) if is_finite(value[n]) else doc["parts"][i][key][n]
 	doc["parts"][i][key] = value
 	_touch()
 	end()
@@ -388,7 +491,7 @@ func nudge_part(i: int, dt: float, dang: float) -> void:
 	end()
 
 func set_param(i: int, key: String, value: float) -> void:
-	if not PartsDB.RANGES.has(key):
+	if not PartsDB.RANGES.has(key) or _fixed_leg(i):
 		return
 	begin()
 	var p: Dictionary = doc["parts"][i]
@@ -408,6 +511,12 @@ func scale_part(i: int, factor: float) -> Dictionary:
 		return {}
 	var p: Dictionary = doc["parts"][i]
 	var out := {"kind": "size", "value": 0.0, "at_limit": false, "changed": false}
+	if _fixed_leg(i):                      # the wheel over a leg is the legs' length and nothing else (A261.1)
+		var was: float = shape().lift
+		var long := absf(float(p["f"][1]))
+		set_leg_length(was + long * (factor - 1.0))
+		var now: float = shape().lift
+		return {"kind": "reach", "value": long + now - was, "at_limit": false, "changed": absf(now - was) > 1e-6}
 	begin()
 	if parts_db.is_leg(p["type"]):
 		var r: Array = PartsDB.RANGES["w"]
@@ -524,6 +633,8 @@ static func point(n: Dictionary) -> Vector2:
 	return Vector2(n.z, n.y)
 
 func bend_limit(i: int, count: int) -> float:
+	if hips.is_valid():
+		return LEG_BEND if i in hips.call() else MAX_BEND
 	for part in doc.parts:
 		if parts_db.is_leg(part.type) and roundi(part.t * (count - 1)) == i:
 			return LEG_BEND
@@ -572,7 +683,7 @@ func _close_chain_pass(s: float, tail: bool) -> void:
 		var j := nodes.size() - 1 - k if tail else k
 		var current := point(nodes[j])
 		var link := prev - current if tail else current - prev
-		var length := clampf(link.length(), maxf(CHAIN_LO * s, CHAIN_ABS_MIN), CHAIN_HI * s)
+		var length := clampf(link.length(), maxf(chain_lo * s, CHAIN_ABS_MIN), CHAIN_HI * s)
 		var limit := bend_limit(j + 1 if tail else j - 1, nodes.size()) if k > 1 else PI
 		angle = clampf(clampf(link.angle(), -MAX_SLOPE, MAX_SLOPE), angle - limit, angle + limit)
 		pos += Vector2.from_angle(angle) * (-length if tail else length)
@@ -603,6 +714,13 @@ func move_node(i: int, y: float, z: float) -> int:
 ## not change the result. The fractional pivot weights both adjacent goals.
 func pull(address: float, target: Vector3) -> void:
 	begin()
+	if limited():
+		var press := _at_press("pull %.4f" % address)
+		var s: Dictionary = press.shape
+		if address > 0 and address < press.doc.nodes.size() - 1:
+			_reshape(press.doc, s, _held().back_pull(s, _coord(address, s), target.y - Column.sample(press.doc.nodes, address).y))
+		end()
+		return
 	if _pull_rest.is_empty():
 		_pull_rest = doc.nodes.duplicate(true)
 	var rest := _pull_rest
@@ -666,6 +784,14 @@ func bend_end(i: int, y: float, z: float) -> int:
 	if i != 0 and doc["nodes"].size() > 0 and i != doc["nodes"].size() - 1 and _depth == 0:
 		return i
 	var head: bool = i != 0
+	if limited():
+		begin()
+		end_capped = false
+		var press := _at_press("head" if head else "tail")
+		var at: Dictionary = press.doc.nodes[-1 if head else 0]
+		_reshape(press.doc, press.shape, _held().end_drag(press.shape, head, Vector2(z - at.z, y - at.y)))
+		end()
+		return doc["nodes"].size() - 1 if head else 0
 	var was_open := _depth > 0
 	begin()
 	if was_open:
@@ -705,7 +831,7 @@ func bend_end(i: int, y: float, z: float) -> int:
 	var d := p.distance_to(anchor)
 	var segs: int = maxi(1, int(round(d / spacing)))
 	end_capped = false
-	var room: int = maxi(0, MAX_NODES_EDIT - (a + 1) - 1)          # generated vertebrae that still fit besides the end node
+	var room: int = maxi(0, max_nodes - (a + 1) - 1)          # generated vertebrae that still fit besides the end node
 	if segs - 1 > room:
 		segs = room + 1
 		end_capped = true
@@ -729,6 +855,7 @@ func bend_end(i: int, y: float, z: float) -> int:
 			gen.pop_back()
 			end_capped = true
 			_refuse("vertebra", test_doc)
+	grown = [keep.size(), gen.size()]
 	keep.append_array(gen)
 	keep.append(end_node)
 	if not head:
@@ -741,21 +868,29 @@ func bend_end(i: int, y: float, z: float) -> int:
 
 func set_node_radius(i: int, r: float) -> void:
 	begin()
+	if limited():
+		var s := shape()
+		if i < doc["nodes"].size() - 1:        # the head keeps its size
+			_reshape(doc, s, _held().thicken(s, _coord(i, s), r / float(doc["nodes"][i]["r"])))
+		end()
+		return
 	doc["nodes"][i]["r"] = clampf(r, .03, 1.7)
 	_touch()
 	end()
 
 func can_add_vertebra() -> bool:
-	return doc["nodes"].size() < 32
+	return shape().mid < Shape.BOX.mid[1] if limited() else doc["nodes"].size() < 32
 
 func can_remove_vertebra() -> bool:
-	return doc["nodes"].size() > 4
+	return shape().mid > Shape.BOX.mid[0] if limited() else doc["nodes"].size() > 4
 
 ## Insert a vertebra after node i (midpoint of segment i..i+1).
 func add_vertebra(i: int) -> bool:
 	var N: Array = doc["nodes"]
 	if not can_add_vertebra() or i < 0 or i >= N.size() - 1:
 		return false
+	if limited():
+		return _trunk(1)
 	if budget_check.is_valid():
 		var cand: Dictionary = doc.duplicate(true)
 		cand["nodes"].append({"y": 0.0, "z": 0.0, "r": .1})
@@ -784,10 +919,20 @@ func add_vertebra(i: int) -> bool:
 	end()
 	return true
 
+## The trunk's own vertebra goes in and out at its middle, wherever the pointer was: that is the body that was measured.
+func _trunk(by: int) -> bool:
+	begin()
+	var s := shape()
+	_reshape(doc, s, _held().trunk(s, int(s.mid) + by))
+	end()
+	return true
+
 func remove_vertebra(i: int) -> bool:
 	var N: Array = doc["nodes"]
 	if not can_remove_vertebra() or i < 0 or i >= N.size():
 		return false
+	if limited():
+		return _trunk(-1)
 	begin()
 	N.remove_at(i)
 	_close_chain()

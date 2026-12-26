@@ -12,6 +12,7 @@ signal creature_clicked(id: int, world_pos: Vector3)
 
 const TerrainData := preload("res://game/island/terrain_data.gd")
 const TerrainCache := preload("res://game/island/terrain_cache.gd")
+const SafeFile := preload("res://game/safe_file.gd")
 const CliArgs := preload("res://devtools/cli_args.gd")
 const TestIsolation := preload("res://devtools/test_isolation.gd")
 ## The one version string: the main menu shows it; tools/ship presets carry the same text.
@@ -23,10 +24,10 @@ static var SETTINGS_PATH := TestIsolation.user("settings.cfg")
 # controls/strafe_latch: WASD is relative to the camera as it was when the keys changed (a held S or A runs
 # straight); off = the live camera (a held S circles). controls/tank: Spore-style steering, A/D turn the
 # creature, W forward, S reverse (overrides the latch).
-var settings: Dictionary = {"seed": 1, "grass": 252000, "flora_density": -1.0, "flora_lod_scale": 1.0, "quality": "auto", "sun_shadows": false, "wild": true,
+var settings: Dictionary = {"seed": 1, "grass": 252000, "flora_density": -1.0, "flora_lod_scale": 1.0, "quality": "auto", "quality_learnt": {}, "sun_shadows": false, "wild": true,
 	"controls/strafe_latch": true, "controls/tank": false, "camera/kick": true,
 	"ui_scale": 1.0, "language": "", "names_always": false, "numbers": false, "strong_outlines": false, "reduced_motion": false,
-	"onboarding": 0, "minimap": true, "edit_anywhere": false, "hint_dig_seen": false, "first_steps": true, "first_steps_done": "",
+	"onboarding": 0, "minimap": true, "edit_anywhere": false, "hint_dig_seen": false, "first_steps": true, "first_steps_done": "", "dodge_known": false, "cinematics": true,
 	"first_loop": true, "island": "auto", "valley/look": "dressed",
 	"renderer": "auto", "world_look": "clear", "camera/free_orbit": false}   # auto | forward_plus | compatibility, read at launch by RenderChoice (relaunches into Forward+ on discrete GPUs)
 var terrain: Dictionary = {}
@@ -41,13 +42,22 @@ var options_open := false # the F10 option HUD (devtools/tuning/options_hud.gd):
 var console_open := false # the dev console (devtools/console) sets this while it has the keyboard
 var ring_args: Dictionary = {}          # {preset} for the fight ring (devtools/ring), set by goto_ring (F10 > World > fight ring)
 var zoo_args: Dictionary = {}           # {morphs, course} for the locomotion zoo (devtools/zoo), set by the `zoo` console command
+var bench: Node = null                  # game/bench.gd while `--bench` runs: no guard, no settings written
 var pending_scenario: Dictionary = {}   # a read() scenario (devtools/scenario.gd) the island applies once it is built
 var startup_error := ""                 # set when a --scenario could not be loaded (read by the agent server and tests)
 var studio_dir := TestIsolation.user("studio")   # where the studio saves and Play looks for the newest creature (tests point it elsewhere)
 
 func _ready() -> void:
+	get_window().title = str(ProjectSettings.get_setting("application/config/name"))      # debug builds would say "(DEBUG)"
 	settings.merge(preload("res://game/player/camera_settings.gd").defaults())       # the player-set camera (briefs/camera-free.md)
 	load_settings()
+	var bench_quality: String = preload("res://game/bench.gd").asked()
+	if bench_quality != "":                # before the renderer is chosen: the tier decides it
+		persist_settings = false
+		settings.quality = bench_quality
+		settings.first_loop = true
+		settings.island = "greybox"
+		settings.seed = 1
 	if RenderChoice.maybe_relaunch():
 		get_tree().quit()
 		return
@@ -70,7 +80,7 @@ func set_valley_look(look: String) -> bool:
 
 func load_settings() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SETTINGS_PATH) != OK:
+	if cfg.load(SafeFile.readable(SETTINGS_PATH)) != OK:
 		return
 	for key in settings.keys():
 		if cfg.has_section_key("game", key):
@@ -91,10 +101,10 @@ func save_settings() -> void:
 	if not persist_settings:
 		return
 	var cfg := ConfigFile.new()
-	cfg.load(SETTINGS_PATH)  # keep other sections (audio)
+	cfg.load(SafeFile.readable(SETTINGS_PATH))  # keep other sections (audio)
 	for key in settings.keys():
 		cfg.set_value("game", key, settings[key])
-	cfg.save(SETTINGS_PATH)
+	SafeFile.write(SETTINGS_PATH, cfg.encode_to_text())
 
 func set_island(entry: Dictionary) -> void:
 	terrain = entry
@@ -170,6 +180,7 @@ func kit_key() -> Array:
 
 # Called before any scene change: if the running scene is an island, its kit nodes move out of it.
 func park_island() -> void:
+	_save_island()
 	var scene := get_tree().current_scene if is_inside_tree() else null
 	if scene == null or not scene.has_method("kit_nodes") or data == null:
 		return
@@ -200,7 +211,17 @@ func drop_kit() -> void:
 			n.free()
 	_kit = {}
 
+var autosave_allowed := true          # false when the island was opened from the command line (main.gd): the player's save is not written
+
+## The game on screen goes to disk: the scene changes or the window closes.
+func _save_island() -> void:
+	var scene := get_tree().current_scene if is_inside_tree() else null
+	if scene != null and scene.get("autosave") != null:
+		scene.autosave.leave()
+
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_save_island()
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_PREDELETE:
 		drop_kit()
 
@@ -231,9 +252,23 @@ func begin_creature(plain := false) -> void:
 func enter_island_new(_host: Control = null) -> void:
 	enter_island("cell")
 
+## The one place that puts the running game on disk before the program closes (stage/autosave.gd decides whether there is anything to save). "" = saved or nothing to save.
+func save_before_quit() -> String:
+	_save_island()
+	return "" if load("res://game/stage/save_slot.gd").last_ok else "the last write did not reach the disk"
+
+## Quit from the game: exactly what closing the window does, after saving.
+func quit_game() -> void:
+	var why := save_before_quit()
+	if why != "":
+		printerr("quit: the game was not saved: ", why)      # nothing on screen: the window is closing
+	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	get_tree().quit()
+
 func goto_menu() -> void:
 	explicit_creature = false
 	park_island()
+	autosave_allowed = true
 	get_tree().change_scene_to_file("res://game/menu/main_menu.tscn")
 
 # --- the island entry loading screen (game/loading/entry_veil.gd) ---------------------------------------------------------
@@ -464,7 +499,16 @@ func apply_scenario_settings() -> void:
 	if pending_scenario.is_empty():
 		return
 	var saved: Dictionary = pending_scenario.get("dict", {})
+	for k in ["first_loop", "island", "seed"]:
+		_before_scenario[k] = settings[k]
 	settings.first_loop = bool(saved.get("first_loop", false))
 	var saved_island: Dictionary = saved.get("island", {})
 	settings.island = str(saved_island.get("id", "star"))
 	settings.seed = int(saved_island.get("seed", settings.seed))
+
+var _before_scenario := {}
+
+## The save could not be loaded after all: the next new game is not built with its settings.
+func forget_scenario() -> void:
+	settings.merge(_before_scenario, true)
+	_before_scenario = {}

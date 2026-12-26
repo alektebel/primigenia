@@ -108,6 +108,27 @@ static void qt(void) {
 }
 static void run(int n) { for (int i = 0; i < n; i++) { cp_stage_step(&w, NULL); qt(); } }
 static int imin(int a, int b) { return a < b ? a : b; }
+/* A265.2: the player gives the first bite and then only stands there: the siblings beside them bite on. The same transition as a mound the player breaks alone. */
+static int mates_break_mound(void) {
+    for (int i = SC0; i <= LEADER_R; i++) if (!w.wild[i].dead) kill_op(i);
+    w.player.x = mound()->x - 3; w.player.z = mound()->z;
+    for (int j = 0; j < 3; j++) { w.wild[SIB0 + j].x = mound()->x - 4; w.wild[SIB0 + j].z = mound()->z + 2 * (j - 1); }
+    int mates = 0;
+    const int flags = w.debug_flags;
+    w.debug_flags &= ~CP_STAGE_FLAG_AI_OFF;                                /* the siblings act */
+    for (int t = 0; t < 1500 && mound()->state == CP_NEST_ALIVE; t++) {
+        if (w.active < 0 && w.order.verb == CP_STAGE_CONTINUE && !w.nests.bite_cd) {
+            CpStageInput in = { .verb = CP_STAGE_ATTACK, .target = CP_NEST_ID + RK, .move = CB_BITE };
+            cp_stage_order(&w, &in);
+        }
+        const uint32_t ev = w.ev_total;
+        run(1);
+        for (uint32_t k = ev; k < w.ev_total; k++) { const CpStageEvent *e = &w.events[k % CP_STAGE_MAX_EVENTS]; mates += e->type == CP_STAGE_EV_NEST && e->move == 0 && e->by > 0; }
+    }
+    w.debug_flags = flags;
+    CHECK(mates >= 6, "the siblings gave a good part of the bites");
+    return mound()->state == CP_NEST_BROKEN;
+}
 /* the state in the model's vocabulary (22 numbers, see F in prologue_model.py). A243.1: the herd's leader is whoever nest.leader names now. */
 static void absS(int o[NS]) {
     int sc = (!w.wild[SC0].dead) + (!w.wild[SC1].dead);
@@ -126,7 +147,7 @@ static void absS(int o[NS]) {
         if (in_pack(i)) gp++;
     }
     for (int i = SIB0; i < SIB0 + 3 && i < w.setup.n; i++) if (cp_stage_family(&w, i) && !w.wild[i].dead) { if (in_pack(i)) sp++; else so++; }
-    int v[NS] = { w.parts.lost ? 0 : w.parts.eggs, mound()->raid_kind, sc, ps >= 0, egg, mound()->state == CP_NEST_BROKEN, flag_egg, !w.wild[L].dead, gu, gx, 0, gb, gn, gp, sp, so,
+    int v[NS] = { w.parts.lost ? 0 : w.parts.eggs, mound()->raid_kind == CP_RAID_SPINES ? CP_RAID_DONE : mound()->raid_kind /* A265.4: a fight, not a raid: it takes no egg and opens or closes no task */, sc, ps >= 0, egg, mound()->state == CP_NEST_BROKEN, flag_egg, !w.wild[L].dead, gu, gx, 0, gb, gn, gp, sp, so,
                   imin(w.social.dna_total, NEED_MODEL), imin(w.social.dna_balance, PUA_COST_MODEL), EXTRA_UNITS_MODEL, w.ancestry.count > 1, done_mask, w.parts.lost };
     memcpy(o, v, sizeof v);
     if (v[NS - 1]) { int z[NS] = { 0 }; z[NS - 1] = 1; memcpy(o, z, sizeof z); }      /* the model has one LOST state */
@@ -311,6 +332,7 @@ int main(void) {
       CHECK(w.parts.eggs == 3, "a broken mound gives the egg back"); }
     { int s = steal(); (void)s; before(); CHECK(bite_mound_to_break(), "the mound breaks"); after("break-egg-on-scout", R_BREAK); CHECK(w.parts.eggs == 3, "even while the scout still walks"); }
     { world(7); before(); CHECK(bite_mound_to_break(), "the mound breaks"); after("break-plain", R_BREAK); }
+    { world(7); for (int i = SC0; i <= LEADER_R; i++) if (!w.wild[i].dead) kill_op(i); before(); CHECK(mates_break_mound(), "the pack breaks the mound"); after("break-by-the-pack", R_BREAK); }
     { int s = steal(); int t = mound()->raid_t; before(); while ((int)w.tick < t) run(1); run(1); after("sortie", R_SORTIE); CHECK(mound()->raid_kind == CP_RAID_GRAZER, "a sortie"); (void)s; }
     { int s = steal(); (void)s; int t = mound()->raid_t; while ((int)w.tick < t) run(1); run(1); before(); run(602); after("sortie-end", R_SORTIEEND); }
     { world(7); before(); cp_stage_parts_death(&w); after("death-1", R_DIE); CHECK(w.parts.eggs == 2 && !w.parts.lost, "a death costs an egg"); }

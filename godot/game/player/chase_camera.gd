@@ -116,6 +116,16 @@ var fight_auto_fov := 0.0           # the automatic field of view: only that one
 var family: Array = []              # Vector3(x, height, z) of the player's own near the fight: the view takes the side, then the elevation, from which they do not hide the foe
 const FAMILY_R := 0.7               # m: half the width of one of them across the line of sight (STARTING VALUE, fight_frame_test 'covered')
 var _lock_active := false
+# A266.3: in a fight the view never swings: its yaw goes at most FIGHT_TURN, the aim within the frame FIGHT_AIM_TURN, together under 40 degrees a second. What that leaves out of
+# the frame is brought back by a longer boom (lock_fit_boom), and what hides the player by a higher view (_covered). The player's own orbit is not held back.
+const FIGHT_TURN := 0.5585          # rad/s (32 deg/s): STARTING VALUE, fight_camera_test.gd (it reached 120 deg/s, hostile review 2)
+const FIGHT_AIM_TURN := 0.1222      # rad/s (7 deg/s): STARTING VALUE, the same test
+const FIGHT_LIFTS := [0.12, 0.25, 0.4, 0.58, 0.8, 0.95]     # rad: a fight against the mound's wall needs more than LIFT_STEPS
+const FIGHT_LIFT_TAU := 0.08        # s: STARTING VALUE: the player is hidden 0.3 s at the most
+var _fit := 0.0                     # m: the boom that holds both fighters in the frame, eased
+const FIGHT_AHEAD := 0.35           # s: the turn to come is looked at too, so the view is up before the wall is in it
+var _aim_off := 0.0                 # rad: how far the aim is turned from the line of the boom
+var _aim_held := false
 # Occlusion (CameraOccluders: tree trunks, bushes, rocks as cheap proxies; null = terrain only)
 var occluders = null
 var legacy := false            # test switch: the terrain-only, instantly shortened boom of before T4 (the before numbers of the camera test)
@@ -281,6 +291,7 @@ func reset_behind() -> void:
 # player: {x, z, yaw, speed}; enemy: {x, z} or null. Returns {position, target, yaw, pitch, distance, actual_distance}.
 func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float = 1.6) -> Dictionary:
 	_clock += dt
+	var yaw_was := view_yaw             # with the player's own orbit of this frame in it (orbit())
 	var moving: bool = float(player.speed) > 0.4
 	_stay = free_orbit or follow_mode == FOLLOW_STAYS or (follow_mode == FOLLOW_RUNNING and not (float(player.speed) > RUN_SHARE * top_speed or fighting or fight_blend > 0.3))
 	if moving and not orbit_active and not _stay:
@@ -299,6 +310,8 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 			lock_off = 0.0
 		else:
 			lock_line = lock_line + wrapf(line - lock_line, -PI, PI) * (1.0 - exp(-dt / LOCK_LINE_TAU) if dt > 0.0 else 1.0)
+	if _lock_active and not lock_now and fight_ref > 0.0:
+		yaw = view_yaw                    # the fight is over: the view stays where it is, and the free camera goes on from there
 	_lock_active = lock_now
 	_ease_lock(1.0 if lock_now else 0.0, dt)
 	if not lock_now and lock_blend < 0.002:
@@ -358,6 +371,8 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 	if lock_blend > 0.0:
 		var goal := lock_line + _lock_side * LOCK_SIDE + lock_off
 		view_yaw = yaw + wrapf(goal - yaw, -PI, PI) * lock_blend
+		if dt > 0.0 and fight_ref > 0.0:
+			view_yaw = yaw_was + clampf(wrapf(view_yaw - yaw_was, -PI, PI), -FIGHT_TURN * dt, FIGHT_TURN * dt)
 	else:
 		view_yaw = yaw + (0.0 if _stay else fight_blend * 0.85)       # a fight turns the view only in a returning mode
 	var desired := distance * (1.25 if aspect < 0.7 else 1.0)
@@ -416,6 +431,17 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 	if lock_now and fight_ref > 0.0:
 		want_lift = maxf(want_lift, _family_lift(enemy))
 	var lift_tau := 0.22 if want_lift > lift else LIFT_DOWN_TAU
+	if lock_now and dt > 0.0 and fight_ref > 0.0:
+		var ahead := view_yaw + wrapf(view_yaw - yaw_was, -PI, PI) / dt * FIGHT_AHEAD
+		var len := minf(float(boom), float(_cap)) if _cap != null else float(boom)
+		if _covered(tv, body, view_yaw, pitch + want_lift, len) or _covered(tv, body, ahead, pitch + want_lift, len):
+			lift_tau = FIGHT_LIFT_TAU
+			for extra: float in FIGHT_LIFTS:
+				if extra <= want_lift or pitch + extra > MAX_PITCH:
+					continue
+				want_lift = extra
+				if not _covered(tv, body, view_yaw, pitch + extra, len) and not _covered(tv, body, ahead, pitch + extra, len):
+					break
 	if _lift_hold > 0.0 and want_lift < lift:
 		_lift_hold -= dt
 		want_lift = lift
@@ -441,6 +467,15 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 	else:
 		_cap = minf(raw, lerpf(float(_cap), raw, 1.0 - exp(-dt / CAP_OUT_TAU)))
 	var length := minf(float(boom), float(_cap))
+	# Beside the mound the boom was cut short under a view that had risen over it, and a dash of 5 m left the frame with it: back as far as both fighters need, where nothing is in the way.
+	var need := 0.0
+	if lock_now and fight_ref > 0.0:
+		need = lock_fit_boom(tv, player, enemy, view_yaw, free_pitch, aspect)
+		if need > length and _covered(tv, body, view_yaw, free_pitch, need):
+			need = 0.0
+	_fit = need if dt <= 0.0 else lerpf(_fit, need, 1.0 - exp(-dt / (FIGHT_LIFT_TAU if need > _fit else 0.3)))
+	if fight_ref > 0.0:
+		length = maxf(length, _fit)
 	var pos := tv + dir * length
 	# Looking up: the camera sinks towards the ground (never under it) and its aim goes up past the horizon.
 	var up_amount := clampf((FLOOR_PITCH - look_pitch) / (FLOOR_PITCH - LOOK_MIN), 0.0, 1.0)
@@ -479,6 +514,16 @@ func update(player: Dictionary, enemy, fighting: bool, dt: float, aspect: float 
 	if lock_blend > 0.0 and fight_ref > 0.0 and look_pitch >= pitch - 1e-4:
 		var fh := deg_to_rad(fov_base + fov_add) * 0.5
 		aim = _fight_aim(pos, aim, player, h, fh, atan(tan(fh) * maxf(aspect, 0.2)))
+	if (lock_blend > 0.0 or _aim_held) and fight_ref > 0.0 and dt > 0.0 and look_pitch >= pitch - 1e-4 and mb <= 0.0:
+		var v := aim - pos
+		var off := wrapf(atan2(v.x, v.z) - view_yaw - PI, -PI, PI)
+		var held := _aim_off + clampf(wrapf(off - _aim_off, -PI, PI), -FIGHT_AIM_TURN * dt, FIGHT_AIM_TURN * dt)
+		_aim_held = absf(held - off) > 1e-4
+		aim = pos + v.rotated(Vector3.UP, held - off)
+		_aim_off = held
+	else:
+		_aim_off = wrapf(atan2(aim.x - pos.x, aim.z - pos.z) - view_yaw - PI, -PI, PI)
+		_aim_held = false
 	return {"fov_add": fov_add, "position": pos, "target": tv, "aim": aim, "look_pitch": look_pitch, "yaw": view_yaw, "pitch": pitch, "distance": boom, "actual_distance": length, "z": z, "roll": roll}
 
 # The shortest boom (from the look-at point `tgt`, along view_yaw / pitch) that keeps both fighters inside LOCK_FIT of the half frame.
@@ -617,6 +662,23 @@ func _free_length(tv: Vector3, body: Array, yaw_: float, pitch_: float, want: fl
 			best = minf(best, t * want)
 	return best
 
+## Is the player hidden from a camera there? Seen from the camera: _free_length starts at the body, and a body that touches the mound is inside its swept proxy, which then was no wall.
+func _covered(tv: Vector3, body: Array, yaw_: float, pitch_: float, len: float) -> bool:
+	var cam := tv + Vector3(sin(yaw_) * cos(pitch_), sin(pitch_), cos(yaw_) * cos(pitch_)) * len
+	cam.y = maxf(cam.y, ground.call(cam.x, cam.z) + 0.65)
+	if occluders != null:
+		cam.y = maxf(cam.y, occluders.floor_at(cam.x, cam.z))
+	return hidden(cam, body[0]) or hidden(cam, body[1])
+
+func hidden(cam: Vector3, p: Vector3) -> bool:
+	if occluders != null and occluders.between(cam, p):
+		return true
+	for i in range(1, 16):
+		var q := cam.lerp(p, i / 16.0)
+		if q.y < ground.call(q.x, q.z):
+			return true
+	return false
+
 # Terrain: the old rule (the boom ray stays 0.65 m over the ground) plus the lines from the creature's body and head to the camera.
 func _ground_length(tv: Vector3, dir: Vector3, want: float, body: Array = []) -> float:
 	var length := want
@@ -646,6 +708,7 @@ func cut() -> void:
 	target = null
 	boom = null
 	_cap = null
+	_aim_held = false
 	lift = 0.0
 	_cap_hold = 0.0
 	_lift_hold = 0.0

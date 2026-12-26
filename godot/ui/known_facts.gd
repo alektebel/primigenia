@@ -43,6 +43,15 @@ func learn(species: int, fact: int) -> bool:
 	learned_log.append({"species": species, "fact": fact})
 	return true
 
+func to_dict() -> Dictionary:
+	return _mask.duplicate()
+
+func from_dict(d: Dictionary) -> void:
+	_mask = {}
+	_watch = {}
+	for k in d:
+		_mask[int(k)] = int(d[k])
+
 ## The player sees a living creature of `species` at `dist` metres for `dt` seconds (call it every frame it is in view).
 func see(species: int, dist: float, dt: float) -> void:
 	if dist <= TEMPER_M:

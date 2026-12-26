@@ -307,7 +307,7 @@ static func finalize(root: Node) -> void:
 			if geo.uv.is_empty():
 				geo.compute_disc()
 		if root.has_meta("lid_segments"):
-			root.mesh = preload("res://creature/eye_looks.gd").lid_mesh(geo, root.get_meta("lid_segments"), root.get_meta("lid_radius"))
+			root.mesh = preload("res://creature/eye_looks.gd").lid_mesh(geo, root.get_meta("lid_segments"), root.get_meta("lid_radius"), root.get_meta("lid_look"))
 		else:
 			root.mesh = geo.to_mesh()
 	for c in root.get_children():

@@ -921,7 +921,7 @@ static void path_clear(CpStageWorld *w){
 static int profile_valid(const CpCombatProfile *p){
     for(int k=0;k<8;k++)if(p->extra[k]>5)return 0;
     if(p->carnivore>1)return 0;
-    return p->grip_traits<=63&&p->mouth<=5&&p->charge<=5&&p->spit<=5&&p->tail<=5&&p->guard<=5&&p->fire<=5&&isfinite(p->hp)&&p->hp>=1&&p->hp<=100000&&isfinite(p->stamina)&&p->stamina>=1&&p->stamina<=100000&&isfinite(p->speed)&&p->speed>=.5f&&p->speed<=12&&(p->radius_cm==0||(p->radius_cm>=CB_RADIUS_CM_MIN&&p->radius_cm<=CB_RADIUS_CM_MAX));
+    return p->grip_traits<=127&&p->mouth<=5&&p->charge<=5&&p->spit<=5&&p->tail<=5&&p->guard<=5&&p->fire<=5&&isfinite(p->hp)&&p->hp>=1&&p->hp<=100000&&isfinite(p->stamina)&&p->stamina>=1&&p->stamina<=100000&&isfinite(p->speed)&&p->speed>=.5f&&p->speed<=12&&(p->radius_cm==0||(p->radius_cm>=CB_RADIUS_CM_MIN&&p->radius_cm<=CB_RADIUS_CM_MAX));
 }
 void cp_stage_setup_default(CpStageSetup *s,uint32_t seed){
     memset(s,0,sizeof *s);
@@ -1170,6 +1170,21 @@ static void pack_leave(CpStageWorld *w,int k,int reason,int mode,int enemy_id){
 }
 /* Who may join: a living companion within R of the player and at least 30 % hp that is not timid, and not on a fight the player started
  * against a bonded creature or against its own species (today's rules for attacking a bonded creature or its kin stay). Timid ones flee. */
+/* A265.2: while the player's fight is over a mound they are breaking, one companion goes at each guard that fights (the one nearest to it: the one the guard is on); the others stay on the mound.
+ * 1 = slot k keeps biting the mound. */
+static int pack_at_mound(const CpStageWorld *w,int k){
+    if(cp_stage_nest_in_hand(w)<0)return 0;
+    int foes=1,out=0;
+    for(int f=1;f<CP_FIGHT_FOES&&w->fight.used;f++)foes+=w->fight.foe[f]>=0&&w->fight.mode[f]==CP_FOE_FIGHTING;
+    const CpStageCreature *g=&w->wild[w->active];
+    const float d=dist(&w->wild[w->pack.slot[k]],g);
+    for(int o=0;o<CP_PACK_MAX;o++){
+        if(o==k||w->pack.slot[o]<0)continue;
+        if(w->pack.mode[o]==CP_PACK_FIGHT||w->pack.mode[o]==CP_PACK_JOIN)out++;
+        else if(w->pack.mode[o]==CP_PACK_FOLLOW&&!(w->pack.left_mask>>o&1)){const float e=dist(&w->wild[w->pack.slot[o]],g);out+=e<d||(e==d&&o<k);}
+    }
+    return out>=foes;
+}
 static void pack_recruit(CpStageWorld *w){
     CpStagePack *pk=&w->pack;
     if(!pk->used||w->active<0)return;
@@ -1180,6 +1195,7 @@ static void pack_recruit(CpStageWorld *w){
         if(creature_is_dead(e)||dist(e,&w->player)>CP_PACK_JOIN_R)continue;
         if(pk->exempt_all||(pk->exempt_species>=0&&e->species==pk->exempt_species&&!cp_stage_family(w,i)))continue;
         if(e->hp<CP_PACK_HP_MIN*e->profile.hp)continue;
+        if(pack_at_mound(w,k))continue;
         if(CP_STAGE_SPECIES[e->species].temperament==CP_STAGE_TIMID&&!cp_stage_family(w,i)&&cp_stage_grazer_nest(w,i)<0){pk->mode[k]=CP_PACK_RETREAT;pk->timer[k]=CP_PACK_RETREAT_TICKS;continue;}
         if(w->combat.tick>=pack_join_delay(w,i)&&pack_in_arena(w,e)){if(pack_join(w,k)==0)continue;}   /* before the delay it runs in and waits at the edge */
         pk->mode[k]=CP_PACK_JOIN;
@@ -1458,7 +1474,7 @@ static void foe_promote(CpStageWorld *w,int k){
     for(int o=0;o<CP_PACK_MAX;o++)f->ftgt[o]=f->ftgt[o]==1?ck:f->ftgt[o]==ck?1:f->ftgt[o];
     w->active=f->foe[0];
 }
-static void wild_home(CpStageWorld *w,int i){w->wild[i].returning=1;}
+static void wild_home(CpStageWorld *w,int i){if(w->wild[i].returning!=CP_GAVE_UP)w->wild[i].returning=1;}   /* A277: one that gave up its chase still fights again */
 /* The kill bookkeeping finish_by does for the active foe, for a foe that dies while others fight on. */
 static void foe_killed(CpStageWorld *w,int i){
     CpStageCreature *e=&w->wild[i];
@@ -2059,15 +2075,15 @@ static void pointer_order(CpStageWorld *w,const CpStageInput *a){
 }
 /* A232 verb 25, the dash of the pointer fight: (hx,hz) = the world heading as CP_STAGE_HEADING, dir = the charge level 0..CB_PT_HEAVY_MAX. Instant, like LOCK: the dash starts in the combat world now and
  * the next step moves it; the standing order and the kept target are untouched, so the heading or the auto-bite carries on when it ends. Needs setup.pointer and a running fight
- * (CP_STAGE_ERR_DASH_RESERVED otherwise), a charge (CP_STAGE_ERR_ON_COOLDOWN), no stun or stagger (CP_STAGE_ERR_STAGGERED), no wind-up or active bite or dash running (CP_STAGE_ERR_BUSY);
- * a refusal changes nothing. A bite in its recovery is cancelled by the dash (starting value). */
+ * (CP_STAGE_ERR_DASH_RESERVED otherwise), a charge (CP_STAGE_ERR_ON_COOLDOWN), no stun or stagger (CP_STAGE_ERR_STAGGERED), no dash running (CP_STAGE_ERR_BUSY);
+ * a refusal changes nothing. A bite is cancelled by the dash in any of its phases (AL-23; until then only in its recovery). */
 static int dash_order(CpStageWorld *w,const CpStageInput *a){
     if(!w->setup.pointer||w->active<0)return CP_STAGE_ERR_DASH_RESERVED;
     if((a->hx==0&&a->hz==0)||a->dir<0||a->dir>CB_PT_HEAVY_MAX)return -1;
     CpStagePointer *p=&w->pt;
     const CpCombatCreature *c=&w->combat.c[0];
     if(c->stun_t>0||(c->move==CB_MOVE_NONE&&c->phase==CB_PH_RECOVERY))return CP_STAGE_ERR_STAGGERED;
-    if(cp_combat_pt_dashing(c)||(c->phase!=CB_PH_IDLE&&!(c->move!=CB_MOVE_NONE&&c->phase==CB_PH_RECOVERY)))return CP_STAGE_ERR_BUSY;
+    if(cp_combat_pt_dashing(c))return CP_STAGE_ERR_BUSY;
     if(p->dash_charges<=0)return CP_STAGE_ERR_ON_COOLDOWN;
     const int rc=cp_combat_pt_dash(&w->combat,0,a->hx,a->hz,a->dir);
     if(rc==CB_PT_DASH_HELPLESS)return CP_STAGE_ERR_STAGGERED;
@@ -2245,7 +2261,7 @@ static void finish_by(CpStageWorld *w,int outcome,int by){
         cp_stage_social_on_kill(w,id-1);
         cp_stage_parts_kill(w,id-1);
     }
-    else e->returning=1;
+    else wild_home(w,id-1);
     if(outcome==CP_STAGE_VICTORY)cp_stage_parts_win(w);
     if(outcome!=CP_STAGE_VICTORY){
         if(outcome==CP_STAGE_DEATH){
@@ -2255,8 +2271,8 @@ static void finish_by(CpStageWorld *w,int outcome,int by){
         else {if(w->ledger.enabled&&by==0)cp_stage_lineage_award(w,CP_DEED_FLED,1,id);ev_push(w,CP_STAGE_EV_FLED,by,id,-1,0,w->player.x,w->player.z);}
     }
     if(w->fight.used){   /* CR-1: the foes still walking in, waiting in the ring or fighting go home; the roster is cleared */
-        for(int k=1;k<CP_FIGHT_FOES;k++)if(w->fight.foe[k]>=0&&w->fight.mode[k]!=CP_FOE_FREE){w->wild[w->fight.foe[k]].returning=1;w->wild[w->fight.foe[k]].speed=0;}
-        for(int i=0;i<32;i++)if(w->fight.queue>>i&1u)w->wild[i].returning=1;
+        for(int k=1;k<CP_FIGHT_FOES;k++)if(w->fight.foe[k]>=0&&w->fight.mode[k]!=CP_FOE_FREE){wild_home(w,w->fight.foe[k]);w->wild[w->fight.foe[k]].speed=0;}
+        for(int i=0;i<32;i++)if(w->fight.queue>>i&1u)wild_home(w,i);
         cp_stage_fight_reset(w);
         w->combat.tok_on=0;
     }
@@ -2297,7 +2313,52 @@ static void pt_heading(CpCombatAction *o,int tgt,float ux,float uy,float fwd,flo
 /* The filter of one foe's order. `have` says whether `act` holds an order this tick; returns whether the (possibly replaced) order is to be given. It counts the chase (out of its reach,
  * moving toward the player, idle) and gives up at CP_PT_GIVEUP_AT; while it holds off (give-up, or the reposition after an attack with the player within CP_PT_REPO_FAR) an idle foe holds
  * or circles (a strafe at the gap it has: the face-off movement has no backward step) instead of attacking or closing in. */
+/* A277: the raiders that defend a living mound do not follow the player farther than CP_NEST_CHASE_M from it. A raider gives up in the tick that leaves
+ * both it and the player beyond the line (one of them was inside before), so it does not turn back and forth on the line, and a fight that begins beyond it (the thief at the player's nest, A263.2; the raider that comes after the mound, A265.4, whose mound is broken) is not touched, nor is a raider on its sortie.
+ * No field of its own: `returning` holds CP_GAVE_UP. */
+static float mound_far(const CpStageNest *n,const CpStageCreature *e){return length(e->x-n->x,e->z-n->z);}
+static uint32_t chase_inside(const CpStageWorld *w){
+    uint32_t in=0;
+    if(!w->setup.pointer||!w->nests.used)return 0;
+    for(int i=0;i<w->setup.n&&i<32;i++){
+        const int k=cp_stage_raider_nest(w,i);
+        if(k>=0&&w->nests.nest[k].state==CP_NEST_ALIVE&&!creature_is_dead(&w->wild[i])&&
+           (mound_far(&w->nests.nest[k],&w->wild[i])<CP_NEST_CHASE_M||mound_far(&w->nests.nest[k],&w->player)<CP_NEST_CHASE_M))in|=1u<<i;
+    }
+    return in;
+}
+static void chase_line(CpStageWorld *w,uint32_t inside){
+    if(!w->setup.pointer||!w->nests.used)return;
+    for(int i=0;i<w->setup.n&&i<32;i++){
+        const int k=cp_stage_raider_nest(w,i);
+        CpStageCreature *e=&w->wild[i];
+        if(k<0||creature_is_dead(e)||w->nests.nest[k].state!=CP_NEST_ALIVE)continue;
+        const CpStageNest *n=&w->nests.nest[k];
+        if(e->returning==CP_GAVE_UP){
+            if(mound_far(n,&w->player)<CP_NEST_CHASE_M&&w->respawn_ticks==0){e->returning=0;w->social.c[i].aggro_ticks=180;}   /* back inside: it comes at the player again, for as long as a herd stays angry (AGGRO_TICKS, stage_social.c) */
+            continue;
+        }
+        if(!(inside>>i&1u)||mound_far(n,e)<CP_NEST_CHASE_M||mound_far(n,&w->player)<CP_NEST_CHASE_M)continue;
+        if(((uint32_t)n->raider>>i&1u)||cp_stage_pack_slot(w,i)>=0||w->social.c[i].bonded)continue;
+        e->returning=CP_GAVE_UP;
+        if(w->active<0||!w->fight.used)continue;
+        w->fight.queue&=~(1u<<i);
+        const int fk=cp_stage_foe_slot(w,i);
+        if(fk<0)continue;
+        if(w->fight.mode[fk]==CP_FOE_JOINING){w->fight.foe[fk]=-1;w->fight.mode[fk]=CP_FOE_FREE;w->fight.fci[fk]=-1;}
+        else if(w->fight.fci[fk]>=0)cp_combat_pt_stagger(&w->combat,w->fight.fci[fk],0);   /* what it had begun is cancelled */
+    }
+}
 static int pt_foe_order(CpStageWorld *w,int wid,int ci,int tgt,CpCombatAction *act,int have){
+    if(w->wild[wid].returning==CP_GAVE_UP){   /* A277: it walks home and does nothing else */
+        const CpStageCreature *e=&w->wild[wid];
+        const float hx=e->home_x-e->x,hz=e->home_z-e->z,l=length(hx,hz);
+        cp_combat_fo_lock(&w->combat,ci,-1);
+        *act=(CpCombatAction){0};
+        if(l<1.f)return 1;
+        act->verb=CB_V_MOVE;act->dir=-1;act->heading_x=(int16_t)(hx/l*32767.f);act->heading_y=(int16_t)(hz/l*32767.f);
+        return 1;
+    }
     CpStagePointer *p=&w->pt;
     const CpCombatCreature *c=&w->combat.c[ci],*pl=&w->combat.c[0];
     if(tgt!=0||!c->alive||!pl->alive)return have;
@@ -2408,7 +2469,8 @@ static void pt_friend_act(CpStageWorld *w,int k,int multi){
         CpCombatPreview pv;
         cp_combat_preview(&w->combat,ci,CB_BITE,tc,&pv);
         const float sg=pv.gap-cp_combat_body_radius(&w->combat.c[ci].prof);   /* surface gap: the wind-up is 5 ticks, a foe at the edge of the reach is gone by then (it slides 1.2 m from every player bite), so a bite is committed only when the foe is this close */
-        if(cd==0&&pv.in_reach&&sg<=CP_PT_FRIEND_COMMIT_M){fa.verb=CB_V_ATTACK;fa.move=CB_BITE;}
+        if(cp_combat_scout_warns(&w->combat.c[tc]))fa.verb=CB_V_IDLE;   /* A265.1: the pack stands back while the thief warns: the player gets a bite to dodge */
+        else if(cd==0&&pv.in_reach&&sg<=CP_PT_FRIEND_COMMIT_M){fa.verb=CB_V_ATTACK;fa.move=CB_BITE;}
         else fa.verb=(pv.in_reach&&cd>0)?CB_V_IDLE:CB_V_APPROACH;
     }
     cp_combat_order(&w->combat,ci,&fa);
@@ -2502,6 +2564,11 @@ static void fight(CpStageWorld *w){
                 if(!pv.in_reach)a.verb=CB_V_APPROACH;
             }
             else if(p->bite_cd==0){a.verb=CB_V_ATTACK;a.move=CB_BITE;a.hold=(uint8_t)(p->heavy&7);}
+            {   /* A265.1: the auto-bite does not walk the player back into the thief's bite: after a dodge it waits where the dash ended until the thief has struck */
+                const CpCombatCreature *me=&w->combat.c[0],*t=&w->combat.c[1];
+                if(t->move==CB_BITE&&t->phase!=CB_PH_RECOVERY&&t->verb_target==0&&cp_combat_is_scout_profile(&t->prof)&&
+                   length(t->x-me->x,t->y-me->y)-cp_combat_body_radius(&t->prof)-cp_combat_body_radius(&me->prof)>CB_PT_REACH_M)a.verb=CB_V_IDLE;
+            }
         }
         if(in->verb==CP_STAGE_ATTACK&&in->move!=CB_BITE)a.hold=(uint8_t)((in->dir&7)==1?1:0);   /* a spit or roar keeps its held-key flag under the pointer encoding */
     }
@@ -2514,7 +2581,8 @@ static void fight(CpStageWorld *w){
         0
     };
     const int multi=w->fight.used;
-    const int foe=multi?(w->pack.used?foe_pick(w,0):0):(w->pack.used?pack_foe(w):0);   /* A108: whom the wild goes for (always the player without companions) */
+    const int foe=cp_stage_raid_spines(w,w->active)?0:multi?(w->pack.used?foe_pick(w,0):0):(w->pack.used?pack_foe(w):0);   /* A265.4: the one that came for the spined player bites nobody else: that is how it learns about them */
+      /* A108: whom the wild goes for (always the player without companions) */
     if(multi)for(int k=0;k<CP_PACK_MAX;k++)if(w->pack.mode[k]==CP_PACK_FIGHT&&w->pack.cidx[k]>=0)friend_pick(w,k);   /* CR-1: each companion picks its foe */
     if(faceoff_on(w)){   /* A164: the player locks the active wild one, the wild one its foe, a companion the wild one */
         cp_combat_fo_lock(&w->combat,0,1);cp_combat_fo_lock(&w->combat,1,foe);
@@ -2574,6 +2642,7 @@ static void fight(CpStageWorld *w){
     int fpre_move[CP_PACK_MAX]={0},fpre_phase[CP_PACK_MAX]={0};
     if(w->setup.pointer&&w->pack.used)for(int k=0;k<CP_PACK_MAX;k++)if(w->pack.mode[k]==CP_PACK_FIGHT&&w->pack.cidx[k]>=0){fpre_move[k]=w->combat.c[w->pack.cidx[k]].move;fpre_phase[k]=w->combat.c[w->pack.cidx[k]].phase;}
     cp_combat_step_pt(&w->combat,ptopen);
+    if(cp_stage_raid_spines(w,w->active)&&cp_combat_scout_warns(&w->combat.c[1]))w->combat.c[1].kbx=w->combat.c[1].kby=0;   /* A265.4: a bite does not push it out of the one it is giving: it has to meet the spines */
     if(w->setup.pointer)pt_post(w,ptf,ptn);
     if(w->setup.pointer&&w->pack.used)pt_friends_post(w,fpre_move,fpre_phase);   /* A232.3: bite clocks, rest, heal */
     if(w->setup.pointer){w->pt.dash_state=dash_tick;w->pt.dash_invuln=cp_combat_pt_invuln(&w->combat.c[0]);}
@@ -2930,6 +2999,48 @@ static void pack_home(CpStageWorld *w,int k){
     pk->path_n[k]=pk->path_i[k]=0;
     w->wild[pk->slot[k]].returning=1;
 }
+/* A266.4: the player hatches again and whoever was in the pack when they died, alive, is with them: from the edge of the picture at the farthest, on their way in. Nobody is sung to again. */
+static void pack_return(CpStageWorld *w){
+    CpStagePack *pk=&w->pack;
+    const float nx=w->setup.nest_x,nz=w->setup.nest_z;
+    for(int k=0;k<CP_PACK_MAX;k++){
+        const int i=pk->slot[k];
+        if(i<0||w->wild[i].dead||w->wild[i].hp<=0)continue;
+        CpStageCreature *e=&w->wild[i];
+        const float ux=e->x-nx,uz=e->z-nz,d=length(ux,uz);
+        if(d>CP_PACK_RETURN_M)for(int j=0;j<36;j++){                       /* the side it was on, else turning away from it */
+            const float a=(float)((j+1)/2*(j&1?1:-1))*10.f*.0174532925199433f,c=cosf(a),s=sinf(a);
+            const float x=nx+(ux*c-uz*s)/d*CP_PACK_RETURN_M,z=nz+(ux*s+uz*c)/d*CP_PACK_RETURN_M;
+            if(cp_stage_water_depth(w,x,z)>.001f||!cp_stage_walkable_from_nest(w,x,z))continue;
+            e->x=x;e->z=z;e->speed=0;e->goal_x=x;e->goal_z=z;
+            break;
+        }
+        pk->mode[k]=CP_PACK_FOLLOW;pk->timer[k]=0;pk->path_n[k]=pk->path_i[k]=0;e->returning=0;
+    }
+}
+/* A265.2: a companion helps the player break a mound: it takes a side of it (the three slots stand a quarter turn apart, the player holds the fourth) and bites it on a clock read from the
+ * world's tick and its slot. No state of its own. Returns 1 when it was moved here. */
+static int pack_mound(CpStageWorld *w,int i,int k){
+    const int m=cp_stage_nest_in_hand(w);
+    if(m<0)return 0;
+    CpStageCreature *e=&w->wild[i];
+    const CpStageNest *n=&w->nests.nest[m];
+    const float reach=cp_combat_body_radius(&e->profile)+CP_NEST_REACH,d=length(n->x-e->x,n->z-e->z);
+    float ux=w->player.x-n->x,uz=w->player.z-n->z;const float l=length(ux,uz);
+    if(l<.01f){ux=1;uz=0;}else{ux/=l;uz/=l;}
+    const float sx=k==0?-uz:k==1?uz:-ux,sz=k==0?ux:k==1?-ux:-uz;
+    const float tx=n->x+sx*reach*.8f,tz=n->z+sz*reach*.8f;
+    float jog,run;
+    pack_gaits(w,e,&jog,&run);
+    const int there=d<=reach;
+    if(!there||(w->active<0&&length(tx-e->x,tz-e->z)>1.f)){if(pack_go(w,i,k,tx,tz,there?jog:run,jog)&&!there&&w->pack.timer[k]<30&&++w->pack.timer[k]%10==9)w->pack.path_n[k]=w->pack.path_i[k]=0;}
+    else{
+        w->pack.path_n[k]=w->pack.path_i[k]=0;w->pack.timer[k]=0;
+        walk(w,e,n->x-e->x,n->z-e->z,0,jog);
+    }
+    if(there&&(w->tick+(uint32_t)(k*CP_NEST_MATE_TICKS/CP_PACK_MAX))%CP_NEST_MATE_TICKS==0)cp_stage_nest_mate_bite(w,i,m);
+    return 1;
+}
 /* Follow, wait or give up. Returns 1 when the companion was moved here, 0 when it runs the ordinary wild loop (it gave up and roams home). */
 static int pack_follow(CpStageWorld *w,int i,int k){
     CpStageCreature *e=&w->wild[i];
@@ -2941,6 +3052,7 @@ static int pack_follow(CpStageWorld *w,int i,int k){
         pk->mode[k]=CP_PACK_FOLLOW;e->returning=0;pk->timer[k]=0;   /* the player is back: it follows again */
     }
     if(d>CP_PACK_GIVE_UP){pack_home(w,k);return 0;}
+    if(pack_mound(w,i,k))return 1;
     float jog,run;
     pack_gaits(w,e,&jog,&run);
     const float gap=1.5f*(cp_combat_body_radius(&e->profile)+cp_combat_body_radius(&p->profile));   /* never in the player's way */
@@ -3074,6 +3186,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
         {float tx,tz;if(cp_stage_raid_motion(w,i,&tx,&tz)){
             float jog,run;pack_gaits(w,e,&jog,&run);
             if(cp_stage_raid_carries(w,i))run*=CP_RAID_CARRY_K;
+            if(cp_stage_raid_spines(w,i))run*=CP_SPINES_RUN_K;
             /* Same planner as the pack, with a waypoint in the creature's existing
              * roam goal. Replan only at a waypoint or every 20 ticks [S, raid e2e]. */
             CpSteerBody body;cp_steer_creature(&w->motion,e,&body);
@@ -3093,6 +3206,7 @@ static void wild_tick(CpStageWorld *w,int skip,int engage){
             /* A263.2: a scout with the egg does not turn to fight because somebody 20 m behind it means to bite: it has to be caught */
             const float near=cp_stage_raid_carries(w,i)?fminf(engage_range(w),CP_RAID_GRAB_M):engage_range(w);
             if(targeted&&engage&&w->active<0&&!w->cooldown_ticks&&dist(&w->player,e)<near)start(w,i);
+            else if(engage&&w->active<0&&!w->cooldown_ticks&&cp_stage_raid_spines(w,i)&&dist(&w->player,e)<CP_SPINES_BITE_M)start(w,i);   /* A265.4: this one comes for the player */
             continue;
         }}
         {float tx,tz;if(cp_stage_grazer_motion(w,i,&tx,&tz)){
@@ -3190,6 +3304,7 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
     int32_t lineage_x=(int32_t)(w->player.x*100),lineage_z=(int32_t)(w->player.z*100);
     int run_moved=0;
     int skip=w->active,engage=w->active<0&&w->respawn_ticks==0&&!w->falling;
+    const uint32_t chase_in=chase_inside(w);   /* A277 */
     w->accepted[0]=w->accepted[1]=0;
     w->combat.n_ev=0;
     w->blocked_reason=0;
@@ -3207,6 +3322,7 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
             w->player.hp=w->player.profile.hp;
             w->player.stamina=w->player.profile.stamina;
             w->player.speed=0;
+            if(w->setup.pointer&&w->pack.used)pack_return(w);
         }
     }
     else if(w->falling){fall_tick(w);}
@@ -3417,6 +3533,7 @@ uint64_t cp_stage_step(CpStageWorld *w,const CpStageInput *input){
     if(w->active>=0)engage=0;
     wild_tick(w,skip,engage);
     bodies_separate(w);
+    chase_line(w,chase_in);
     giant_step(w);
     cp_stage_lineage_tick(w,lineage_x,lineage_z);
     if(w->debug_flags&CP_STAGE_FLAG_INF_STAMINA){   /* debug: never tired (run bar, move stamina, the fight's creature); hp is not touched */
@@ -4148,12 +4265,19 @@ int cp_stage_debug(CpStageWorld *w,const CpStageDebug *d){
         case CP_STAGE_DBG_GRANT:{
             if(d->a<-1||d->a>=CP_STAGE_PART_COUNT)return -1;
             for(int p=d->a<0?0:d->a,end=d->a<0?CP_STAGE_PART_COUNT:d->a+1;p<end;p++){
-                w->parts.discovered|=1ULL<<p;w->parts.owned|=1ULL<<p;
+                w->parts.discovered|=1ULL<<p;
+                if(d->v==1.f)continue;               /* found, not paid: what the first quest and a kill give */
+                w->parts.owned|=1ULL<<p;
                 if(w->parts.level[p]<1)w->parts.level[p]=1;
             }
             w->parts.used=1;
             break;
         }
+        case CP_STAGE_DBG_BARE:
+            if(w->active>=0)return -2;
+            w->player.profile.grip_traits&=(uint16_t)~CB_TRAIT_THORNS;
+            w->setup.player.grip_traits&=(uint16_t)~CB_TRAIT_THORNS;
+            break;
         default:return -1;
     }
     w->hash=cp_stage_hash(w);

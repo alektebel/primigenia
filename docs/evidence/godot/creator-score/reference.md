@@ -16,6 +16,8 @@ The game view is **y 299..872** (573 px, found by the row-brightness edges), not
 | part_rotate | f351 (14.5) | 0.62 | 0.59, 0.43 | 15 | 0 | yes | 0.13 | no | big blue/white rotate gizmo ring around the part |
 | final | f1620 (67.0) | 0.50 | 0.58, 0.37 | 13 | 2 | no | 0.13 | no | last editor frame, 118/255, creature smaller after many adds |
 
+The final height is not a target for us any more: the reference backs its camera off as the body grows, ours stays where the player left it (A260.11). `score.py` compares our last height with our first, and the camera's distance too.
+
 Extra, not scored: `finish_painted` f1815: box [147, 41, 388, 518], height 0.83 of the view; no pedestal and no UI after the paint step (our editor has no equivalent yet).
 
 ## Timing (frame stepping at 24.17 fps, 1 frame = 41 ms)

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Primigenia
+Exec=primigenia.x86_64
+Icon=primigenia
+Categories=Game;
+StartupWMClass=Primigenia
+Terminal=false

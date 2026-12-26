@@ -526,7 +526,9 @@ func _loop_befriend(second := false) -> void:
 		# a replacement call (the first friend was lost, A243.1) waits for a regrown reed: the pacing window is for the plain second invitation
 		if count == 3:
 			loop_replaced = true
-		check(loop_replaced or (loop_recruit >= 1500 and loop_recruit <= 3600), "FL5 recruit pacing 1500–3600 ticks")
+		# who breaks the mound first is through it with the pack in under half a minute (A265.2: about 26 s here, 60 s alone before) and calls the herd right after
+		var least := 900 if loop_order == "nest_first" else 1500
+		check(loop_replaced or (loop_recruit >= least and loop_recruit <= 3600), "FL5 recruit pacing %d–3600 ticks (%d)" % [least, loop_recruit])
 	else:
 		loop_friend = tick()
 		check(_in_pack(friend), "first grazer travels in pack")
@@ -687,7 +689,8 @@ func _loop_evolve() -> void:
 		replay_from = 0
 	await frames(30)
 	check(_editor() == null, "spines accepted at nest")
-	check(loop_evolve >= 2700 and loop_evolve <= 5400, "FL5 evolution pacing 2700–5400 ticks")
+	var least := 1600 if loop_order == "nest_first" else 2700
+	check(loop_evolve >= least and loop_evolve <= 5400, "FL5 evolution pacing %d–5400 ticks (%d)" % [least, loop_evolve])
 	check(fq.log.any(func(row): return str(row.id) == "evolve"), "FL5 quest records evolution with owned spines")
 	if seed_n == 1 and loop_order == "friend_first" and loop_island == "greybox" :
 		# The end card opens the valley with no new chain (review-feel F4). This file is the start of the old Further chain for first_quest_e2e, so it is put on it here.

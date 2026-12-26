@@ -244,7 +244,7 @@ CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/):
 - "Tyrannosaurus Rex.Skull and jaw." by ramon.gonzalez.cabrera (lower jaw),
   https://sketchfab.com/3d-models/tyrannosaurus-rexskull-and-jaw-8ead7e1ec1c5401ba8cbc06727d6e7e8
 - "Lowpoly Animal Skulls - 1" by Loïc Norgeot, made from originals in the collection of UVic Libraries (skull outlines of the
-  bear, moose, young elk and beaver; lower jaw of the bear),
+  bear, moose, caribou, young elk and beaver; lower jaw of the bear),
   https://sketchfab.com/3d-models/lowpoly-animal-skulls-1-2938b8237531482d9750ce2717fbe099
 - "Purussaurus" by Wenac 2.0 (skull outline),
   https://sketchfab.com/3d-models/purussaurus-6afa382e554a4118a16ee3201057aaac

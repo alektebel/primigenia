@@ -109,6 +109,7 @@ func _idle_screens() -> void:
 	ui.set_paused(true)
 	await frames(20)
 	await _still("pausa")
+	ui.open_full_menu()
 	ui.menu.activate("settings")
 	await frames(20)
 	await _still("ajustes")

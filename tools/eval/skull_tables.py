@@ -21,6 +21,7 @@ PLAN = {
     "hippo": dict(bw="elk", ht="elk", L=3.45, zn=1.8, wmax=.30, tip=.03, lips=1.45, nose=.9),
     "horse": dict(bw="horse", ht="horse", L=4.8, zn=2.9, wmax=.2, tip=.03, lips=1.2, nose=.7),
     "browser": dict(bw="moose", ht="moose", L=5.4, zn=4.9, wmax=.18, tip=.03, lips=1.15, nose=.75),
+    "coloso": dict(bw="caribou", ht="moose", L=4.3, zn=2.5, wmax=.235, tip=.03, lips=1.6, nose=1.0),
     "ape": dict(bw="gorilla", ht="gorilla", L=3.2, zn=1.4, wmax=.30, tip=.03, lips=1.12, nose=.72, fill=True, ramp=(.42, .34)),
     "lizard": dict(bw="komodo", ht="caiman", L=3.2, zn=1.35, wmax=.30, tip=.0, lips=1.0, nose=.0, ramp=(.31, .42), v=10.5),
     "boar": dict(bw="babirusa", ht="archaeotherium", L=3.3, zn=1.6, wmax=.29, tip=.03, lips=1.0, nose=.5, v=1),

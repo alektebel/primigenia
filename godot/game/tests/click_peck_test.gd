@@ -57,16 +57,23 @@ func _run() -> void:
 	game = root.get_node("Game")
 	game.persist_settings = false
 	game.settings.grass = 500
+	game.settings.first_loop = false     # the old island and its starter B, and the face-off fight, as in play_test.gd: the prologue has neither the peck nor these slots
+	game.pointer_mode = false
+	var ready := [false]
+	game.island_ready.connect(func() -> void: ready[0] = true, CONNECT_ONE_SHOT)
 	var entry := TerrainCache.load_entry(TerrainCache.game_params(1))
 	if entry.is_empty():
 		entry = TerrainCache.build(TerrainCache.game_params(1), CporeTerrain.new())
 	game.set_island(entry)
 	game.goto_island()
-	for i in 9000:
+	var t_open := Time.get_ticks_msec()
+	while not ready[0] and Time.get_ticks_msec() - t_open < 240000:      # wall clock: the island loads in the background (17 s here), and 9000 frames without a picture are over before it
 		await process_frame
-		if game.stage != null and current_scene != null and current_scene.get("stage_ui") != null:
-			break
 	await settle(20)
+	if not ready[0] or current_scene == null or current_scene.get("stage_ui") == null:
+		check(false, "the island opens")
+		quit(1)
+		return
 	island = current_scene
 	stage = game.stage
 	sui = island.stage_ui

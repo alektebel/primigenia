@@ -229,6 +229,23 @@ func set_paused(on: bool) -> void:
 		if p:
 			p.stream_paused = on
 
+## The volume was changed while the game is paused and silent: one click at the new volume, then silence again.
+const SAMPLE_S := 0.3
+var _samples := 0
+func sample() -> void:
+	AudioServer.set_bus_mute(0, bool(settings.values["mute"]))
+	var was := paused
+	paused = false                       # ui_click keeps quiet behind a pause; this one is the point of it
+	ui_click()
+	paused = was
+	if not is_inside_tree():
+		return
+	_samples += 1
+	var mine := _samples
+	await get_tree().create_timer(SAMPLE_S).timeout
+	if mine == _samples:
+		apply_settings()
+
 # --- pointer fight cues (pointer-5): the existing sounds, pitched; one volume setting (Game.settings "pointer/volume", 0..1.5, default 1) -------------------------
 const POINTER_CUES := {
 	"hit_heavy": ["hit", 0.75, 0.7],       # cue: [file, volume, pitch]; a light hit is the stock combat_event (hurt 0.35 + the size-pitched hit)

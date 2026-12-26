@@ -61,9 +61,15 @@ func run() -> void:
 	var nodes := []
 	for e in vc.creature.parts:
 		if e.index == eye:
-			nodes.append(e.node)
+			nodes.append(e.node.find_child("Globe", true, false))      # what a person aims at; the box of the whole eye has the skirt of its lids in it
 			break  # Aim at one eye. The centre of the pair can be bare skin.
 	var c: Vector2 = vc._screen_box(ui.camera, nodes).get_center()
+	var near := c                                     # seen edge-on there is a gap of 2 to 4 px between lid and globe (it was there before the eye was sunk): up to 6 px beside it is the eye too
+	for k in 25:
+		var q := c + Vector2(k % 5 - 2, k / 5 - 2) * 3.0
+		if vc.pick_part(ui.camera, q).get("part", -1) == eye and (near == c or q.distance_to(c) < near.distance_to(c)):
+			near = q
+	c = near
 	_mouse(ui, c, true, false)
 	check(ui._drag.get("kind") == "part" and m.selected == eye, "press starts a drag on the eye")
 	_mouse(ui, c + Vector2(30, -30), false, true)

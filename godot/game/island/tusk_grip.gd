@@ -1,6 +1,5 @@
 extends RefCounted
-## The stolen egg in the thief's mouth, in play (A263.1). The same grip as the opening cinematic (branch ui/cinematics, game/stage/cine/cine_tusks.gd, same numbers): when the two
-## branches meet, one file is enough. How an egg sits between two tusks (creature/jaw_nipper.gd, the Espinodo): worked out once from the meshes of this body at this size, not from a number somebody typed. The
+## The stolen egg in the thief's mouth, in play (A263.1) and in the films (game/stage/cine/cine_puppet.gd). How an egg sits between two tusks (creature/jaw_nipper.gd, the Espinodo): worked out once from the meshes of this body at this size, not from a number somebody typed. The
 ## tusks go under the widest part, as a cup holds an egg; it leans back against the mouth, and both close until they touch. Look only.
 
 const H := 0.36 / 0.5                # half thickness over half height of the game's egg (game/island/egg.gd)
@@ -99,6 +98,17 @@ func from_head() -> Transform3D:
 	var sk: Skeleton3D = _body.skeleton
 	return sk.get_bone_global_pose(_body.head_bone).affine_inverse() * sk.get_bone_global_pose(_bone_id) * (_bone.global_transform.affine_inverse() * _face.global_transform) * centre
 
+## The way the tusks point, in the same frame (the films).
+func face_from_head() -> Basis:
+	return from_head().basis * centre.basis.inverse()
+
+func now() -> float:
+	return _pivots[0].rotation.y / float(_pivots[0].get_meta("sx", 1.0))
+
+func put(a: float) -> void:
+	for q in _pivots:
+		q.rotation.y = float(q.get_meta("sx", 1.0)) * a
+
 ## m between the shell and each tusk with the meshes as they are drawn (tests).
 func measure(egg: Transform3D, size: float, h: float) -> Array:
 	var out := []
@@ -111,8 +121,7 @@ func measure(egg: Transform3D, size: float, h: float) -> Array:
 
 ## Called after the body moved this frame (its rig opens and closes the tusks by itself): closes them on the egg and gives the egg's place, `h` metres tall.
 func carry(h: float) -> Transform3D:
-	for q in _pivots:
-		q.rotation.y = float(q.get_meta("sx", 1.0)) * ang
+	put(ang)
 	var sk: Skeleton3D = _body.skeleton
 	var t: Transform3D = (sk.global_transform * sk.get_bone_global_pose(_body.head_bone) * from_head()).orthonormalized()
 	return Transform3D(t.basis * h, t.origin)

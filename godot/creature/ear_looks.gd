@@ -16,6 +16,7 @@ const BY_NAME := {
 	"Acechalunas": "leaf",               # night ambusher that finds prey by sound: a bat's or fennec's broad ears (ears at the size the heuristic allows)
 	"Starter A: Grazer-hunter": "round", # the generalist starter: a bear's / mouse's friendly round ear
 	"Starter B: Lean runner": "pointed", # long-legged runner: a wolf's / greyhound's upright pointed ear
+	"Coloso": "laid",                    # the old giant: a rhinoceros's thick leaf, laid back along the neck; from the front its edge shows, not its cup
 	"Atalaya": "pointed",                # dusk sentinel that stands motionless on a cliff shelf: a deer's / fox's alert upright ear
 	"Hondero": "tufted",                 # canyon-rim hunter of Saltarroca stragglers: a caracal's / lynx's tufted ear
 	"Lanudo": "droop",                   # woolly grazer of the frost mesa: a sheep's / goat's hanging ear
@@ -52,6 +53,7 @@ const PARAMS := {
 	"tuft": 0.0,        # [0 - 1] strands of dark hair at the tip, as a share of .35 x the ear length (lynx, caracal)
 	"rag": .015,        # [0 - .06] irregularity of the edge (fur or skin edge)
 	"pit": .55,         # [0 - 1] how dark and how deep the ear opening at the base of the cup is
+	"shade": 0.0,       # [0 - .8] how much darker the inside is than the skin
 	"neck": 1.0,        # [.6 - 1.6] size of the muscle mound against the root
 }
 
@@ -71,6 +73,9 @@ const LOOKS := {
 	# Otter, Lutra lutra, and hippopotamus, Hippopotamus amphibius: a small thick rounded flap stuck out sideways, set low, fat rim, no ridge.
 	"small": {"len_lo": .4, "len_hi": .62, "aspect": .9, "base": .36, "wide_at": .5, "point": .05, "cup": .12, "thick": 0.24, "rim": .85,
 		"folds": 0, "set": 0.0, "out": 1.05, "face": 0.8, "rag": .02, "pit": .35, "neck": 1.15},
+	# Black rhinoceros, Diceros bicornis: a short thick leaf; laid back, its hollow turned to the side and behind.
+	"laid": {"len_lo": .5, "len_hi": .9, "aspect": .5, "base": .34, "wide_at": .4, "point": .45, "cup": .3, "thick": 0.2, "rim": .7,
+		"folds": 0, "set": .85, "out": .55, "face": .15, "rag": .02, "pit": .8, "neck": 1.2, "shade": .5},
 	# Beagle, Canis familiaris, and domestic goat, Capra hircus: a broad flap attached high on the skull that hangs over beside the cheek.
 	"droop": {"len_lo": .6, "len_hi": .95, "aspect": .7, "base": .44, "wide_at": .4, "point": .15, "cup": .12, "thick": 0.13, "rim": .5,
 		"folds": 1, "fold_amp": .35, "set": .8, "out": .75, "face": 1.4, "droop": .95, "rag": .02, "pit": .4, "neck": 1.1},
